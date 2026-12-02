@@ -12,6 +12,7 @@ REPO = Path(__file__).resolve().parent
 GITHUB_REPO = 'Angel-pig-1/eu-china-policy-db'
 TITLES = {
     'CNKI': '知网中欧与欧洲研究文献',
+    'CNOPEN': '公开中文中欧与欧洲研究文献',
     'LAW': '欧洲法律政策原文',
     'TT': '国际智库中欧研究',
     'EUUS': '欧美关系文献',
@@ -39,7 +40,7 @@ def main():
     for row in rows:
         groups[row['资料线']].append(row)
     for prefix, items in sorted(groups.items()):
-        tag = 'longterm-' + {'CNKI': 'cnki', 'LAW': 'law', 'TT': 'thinktank', 'EUUS': 'euus'}[prefix]
+        tag = 'longterm-' + {'CNKI': 'cnki', 'CNOPEN': 'cnki', 'LAW': 'law', 'TT': 'thinktank', 'EUUS': 'euus'}[prefix]
         remote = assets(tag)
         if remote is None:
             gh(['release', 'create', tag, '--repo', GITHUB_REPO, '--title', TITLES[prefix], '--notes', '公开来源资料附件；来源及本地校验信息见中欧长程资料清单。'])
@@ -48,7 +49,7 @@ def main():
         for row in items:
             name = unquote(Path(urlparse(row['附件']).path).name)
             if name not in remote:
-                source_dir = {'CNKI': '知网文献', 'LAW': '欧洲法律政策', 'TT': '国际智库研究', 'EUUS': '欧美关系'}[row['资料线']]
+                source_dir = {'CNKI': '知网文献', 'CNOPEN': '中文公开研究', 'LAW': '欧洲法律政策', 'TT': '国际智库研究', 'EUUS': '欧美关系'}[row['资料线']]
                 pending.append((ROOT / source_dir / row['本地文件'], name))
         print(prefix, '远端', len(remote), '待上传', len(pending), flush=True)
         for start in range(0, len(pending), 4):

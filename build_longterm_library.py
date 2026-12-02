@@ -12,10 +12,11 @@ from urllib.parse import quote
 ROOT = Path('/Users/angel/Desktop/中欧长程资料')
 REPO = Path(__file__).resolve().parent
 OUT = REPO / 'longterm_data.js'
-TODAY = '2026-11-05'
+TODAY = '2026-12-03'
 
 SOURCES = [
     ('CNKI', ROOT / '知网文献', '01', '中欧关系', 'CN', 'longterm-cnki'),
+    ('CNOPEN', ROOT / '中文公开研究', '01', '中欧关系', 'CN', 'longterm-cnki'),
     ('LAW', ROOT / '欧洲法律政策', '04', '欧洲法律', 'EU', 'longterm-law'),
     ('TT', ROOT / '国际智库研究', '01', '中欧关系', 'INTL', 'longterm-thinktank'),
     ('EUUS', ROOT / '欧美关系', '06', '欧美关系', 'INTL', 'longterm-euus'),
@@ -163,7 +164,7 @@ def entry_for(prefix, root, coll, coll_name, side, tag, row):
     source = first(row, '来源', '期刊', 'source', 'journal')
     if not institution:
         institution = source
-    kind = {'CNKI': '学术论文', 'LAW': '法律法规', 'TT': '智库报告', 'EUUS': '专题文献'}[prefix]
+    kind = {'CNKI': '学术论文', 'CNOPEN': '学术论文', 'LAW': '法律法规', 'TT': '智库报告', 'EUUS': '专题文献'}[prefix]
     if prefix == 'TT' and relative.startswith('05_开放学术论文/'):
         kind = '学术论文'
     if prefix == 'TT' and relative.startswith('06_大学与工作论文/'):
