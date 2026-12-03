@@ -256,6 +256,7 @@ def main():
             writer.writerows(rows)
     counts = {prefix: sum(e['id'].startswith(prefix + '-') for e in entries) for prefix, *_ in SOURCES}
     print('入库', len(entries), counts, '未入库', len(unavailable))
+    subprocess.run(['python3', str(REPO / 'build_archive_summary.py')], check=True)
 
 
 if __name__ == '__main__':

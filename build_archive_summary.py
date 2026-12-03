@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+import hashlib
+import json
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent
+
+
+def load_const(filename, name):
+    text = (REPO / filename).read_text(encoding='utf-8')
+    match = re.search(r'const\s+' + re.escape(name) + r'\s*=\s*', text)
+    if not match:
+        raise ValueError('未找到数据常量：' + filename + ' / ' + name)
+    return json.JSONDecoder().raw_decode(text[match.end():])[0]
+
+
+def main():
+    policies = load_const('data.js', 'DATA') + load_const('legal_data.js', 'LEGAL')
+    speeches_text = (REPO / 'leadership_data.js').read_text(encoding='utf-8')
+    lead_start = speeches_text.index('const LEAD=') + len('const LEAD=')
+    lead = json.JSONDecoder().raw_decode(speeches_text[lead_start:].lstrip())[0]
+    policy_start = speeches_text.index('const LEAD_POLICY=') + len('const LEAD_POLICY=')
+    lead_policy = json.JSONDecoder().raw_decode(speeches_text[policy_start:].lstrip())[0]
+    policies += lead_policy
+    library = (load_const('library_data.js', 'LIB') + load_const('era_data.js', 'ERA') +
+               load_const('longterm_data.js', 'LONGTERM') + lead)
+
+    years = sorted({str(d.get('date', ''))[:4] for d in policies if d.get('date')})
+    yearly = [{
+        'year': year,
+        'EU': sum(str(d.get('date', '')).startswith(year) and d.get('side') == 'EU' for d in policies),
+        'CN': sum(str(d.get('date', '')).startswith(year) and d.get('side') == 'CN' for d in policies),
+    } for year in years]
+    coll_order = ['01', '02', '03', '04', '05', '06', '07']
+    collections = []
+    for coll in coll_order:
+        entries = [d for d in library if d.get('coll') == coll]
+        if entries:
+            collections.append({'no': coll, 'name': entries[0]['collName'], 'count': len(entries)})
+
+    recent = []
+    for is_library, entries in [(False, policies), (True, library)]:
+        for d in entries:
+            if not d.get('date'):
+                continue
+            recent.append({
+                'id': d['id'], 'date': str(d['date']), 'side': d.get('side') or 'INTL',
+                'title': d.get('title') if is_library else (d.get('nameZh') or d.get('name')),
+                'subtitle': (d.get('inst') or d.get('originalTitle') or d.get('collName')) if is_library else d.get('name'),
+                'page': 'library' if is_library else 'policies',
+            })
+    recent.sort(key=lambda d: d['date'], reverse=True)
+    latest_date = max(d['date'] for d in recent)
+    summary = {
+        'policies': {
+            'total': len(policies), 'EU': sum(d.get('side') == 'EU' for d in policies),
+            'CN': sum(d.get('side') == 'CN' for d in policies), 'years': yearly,
+        },
+        'library': {'total': len(library), 'collections': collections},
+        'latestDate': latest_date, 'latest': recent[:5],
+    }
+    payload = json.dumps(summary, ensure_ascii=False, separators=(',', ':'))
+    (REPO / 'archive_summary.js').write_text('const ARCHIVE_SUMMARY=' + payload + ';\n', encoding='utf-8')
+    version = hashlib.sha256(payload.encode()).hexdigest()[:10]
+    index = REPO / 'index.html'
+    html = index.read_text(encoding='utf-8')
+    html = re.sub(r'archive_summary\.js\?v=[^"\']+', 'archive_summary.js?v=' + version, html)
+    index.write_text(html, encoding='utf-8')
+    print('首页摘要', len(payload), '字符；政策', len(policies), '文献', len(library), '最新', latest_date)
+    import subprocess
+    subprocess.run(['python3', str(REPO / 'build_library_bundle.py')], check=True)
+
+
+if __name__ == '__main__':
+    main()

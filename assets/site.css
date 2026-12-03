@@ -1957,6 +1957,22 @@ html.dark .hero-map { opacity: 0.30; }
   .hero-index, .yearly-chart, .latest-list, .stats-grid > *, .panel,
   .detail-meta-cell, .original-frame-wrap, .coll-cell, .detail-pane { background: var(--surface); }
 }
+@media (max-width: 900px), (pointer: coarse) {
+  body, html.dark body { background-attachment: scroll; }
+  body::after { position: absolute; bottom: auto; height: 100dvh; }
+  .btn, .icon-btn, .tag-chip, .filter-chip, .index-actions a, .section-head .more,
+  .search-control input, .select-control select, .segmented, .tablist,
+  .detail-meta-cell, .original-frame-wrap {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .hero-index, .yearly-chart, .latest-list, .stats-grid > *, .panel, .coll-cell {
+    -webkit-backdrop-filter: blur(14px) saturate(130%);
+    backdrop-filter: blur(14px) saturate(130%);
+  }
+  .site-header, .filter-bar { -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+  .detail-pane { -webkit-backdrop-filter: blur(20px) saturate(135%); backdrop-filter: blur(20px) saturate(135%); }
+}
 @media print {
   body::after { display: none; }
   .hero-map { display: none; }

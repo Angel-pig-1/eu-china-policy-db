@@ -97,6 +97,7 @@ def main():
         if updated != html:
             html_path.write_text(updated, encoding='utf-8')
     print('领导讲话', len(speeches), '最新政策', len(policies), '合计', len(rows))
+    subprocess.run(['python3', str(REPO / 'build_archive_summary.py')], check=True)
 
 
 if __name__ == '__main__':
