@@ -26,7 +26,12 @@
     return Object.keys(s).sort();
   })();
   var minYear = YEARS[0], maxYear = YEARS[YEARS.length - 1];
-  var latest = DATA_ALL.reduce(function (a, b) { return a.date > b.date ? a : b; });
+  var RECENT_ALL = DATA_ALL.map(function (d) { return { record: d, isLibrary: false }; })
+    .concat(LIB_ALL.map(function (d) { return { record: d, isLibrary: true }; }))
+    .filter(function (entry) { return Boolean(entry.record.date); });
+  var latest = RECENT_ALL.reduce(function (a, b) {
+    return String(a.record.date) > String(b.record.date) ? a : b;
+  }).record;
 
   function yearCount(y, side) {
     return DATA_ALL.filter(function (d) { return d.date.slice(0, 4) === y && d.side === side; }).length;
@@ -76,16 +81,22 @@
       '</div></div>';
   }).join('');
 
-  /* ---------- 最新政策（前 5） ---------- */
-  var latest5 = DATA_ALL.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).slice(0, 5);
-  document.getElementById('latest-list').innerHTML = latest5.map(function (d) {
-    return '<li><a class="latest-item" href="policies.html?id=' + encodeURIComponent(d.id) + '">' +
+  /* ---------- 全库最新收录（前 5） ---------- */
+  var latest5 = RECENT_ALL.slice().sort(function (a, b) {
+    return String(b.record.date).localeCompare(String(a.record.date));
+  }).slice(0, 5);
+  document.getElementById('latest-list').innerHTML = latest5.map(function (entry) {
+    var d = entry.record;
+    var page = entry.isLibrary ? 'library' : 'policies';
+    var title = entry.isLibrary ? d.title : (d.nameZh || d.name);
+    var subtitle = entry.isLibrary ? (d.inst || d.originalTitle || d.collName) : d.name;
+    var side = d.side || 'INTL';
+    var badgeClass = side === 'EU' ? 'badge-eu' : side === 'CN' ? 'badge-cn' : 'badge-src';
+    return '<li><a class="latest-item" href="' + page + '.html?id=' + encodeURIComponent(d.id) + '">' +
       '<span class="li-date">' + esc(Site.formatDate(d.date)) + '</span>' +
-      '<span class="row-badge-slot">' +
-        '<span class="badge badge-' + d.side.toLowerCase() + '">' + d.side + '</span>' +
-      '</span>' +
-      '<span><span class="li-title">' + esc(d.nameZh || d.name) + '</span>' +
-      '<span class="li-sub">' + esc(d.name) + '</span></span>' +
+      '<span class="row-badge-slot"><span class="badge ' + badgeClass + '">' + esc(side) + '</span></span>' +
+      '<span><span class="li-title">' + esc(title) + '</span>' +
+      '<span class="li-sub">' + esc(subtitle) + '</span></span>' +
     '</a></li>';
   }).join('');
 

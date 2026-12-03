@@ -19,7 +19,12 @@
   var nCN = sideCount('CN');
   var nPol = DATA_ALL.length;
   var nLib = LIB_ALL.length;
-  var latest = DATA_ALL.reduce(function (a, b) { return a.date > b.date ? a : b; });
+  var RECENT_ALL = DATA_ALL.map(function (d) { return { record: d, isLibrary: false }; })
+    .concat(LIB_ALL.map(function (d) { return { record: d, isLibrary: true }; }))
+    .filter(function (entry) { return Boolean(entry.record.date); });
+  var latest = RECENT_ALL.reduce(function (a, b) {
+    return String(a.record.date) > String(b.record.date) ? a : b;
+  }).record;
 
   var YEARS = (function () {
     var s = {};
@@ -63,7 +68,7 @@
   });
 
   /* ---------- 指标 ---------- */
-  document.getElementById('stats-asof').textContent = '数据截至 ' + latest.date;
+  document.getElementById('stats-asof').textContent = '资料日期截至 ' + latest.date;
   document.getElementById('stats-grid').innerHTML = [
     { num: nPol, lbl: '政策总数' },
     { num: nEU, lbl: 'EU 政策' },
@@ -126,13 +131,20 @@
   document.getElementById('framings-rank').innerHTML = rankHTML(topFramings, 'neutral');
   document.getElementById('industries-rank').innerHTML = rankHTML(topIndustries, 'neutral');
 
-  /* ---------- 最新六项政策 ---------- */
-  var latest6 = DATA_ALL.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).slice(0, 6);
-  document.getElementById('latest6').innerHTML = latest6.map(function (d) {
-    return '<a class="compact-item" href="policies.html?id=' + encodeURIComponent(d.id) + '">' +
+  /* ---------- 全库最新六项收录 ---------- */
+  var latest6 = RECENT_ALL.slice().sort(function (a, b) {
+    return String(b.record.date).localeCompare(String(a.record.date));
+  }).slice(0, 6);
+  document.getElementById('latest6').innerHTML = latest6.map(function (entry) {
+    var d = entry.record;
+    var page = entry.isLibrary ? 'library' : 'policies';
+    var title = entry.isLibrary ? d.title : (d.nameZh || d.name);
+    var side = d.side || 'INTL';
+    var badgeClass = side === 'EU' ? 'badge-eu' : side === 'CN' ? 'badge-cn' : 'badge-src';
+    return '<a class="compact-item" href="' + page + '.html?id=' + encodeURIComponent(d.id) + '">' +
       '<span class="ci-date">' + esc(Site.formatDate(d.date)) + '</span>' +
-      '<span class="badge badge-' + d.side.toLowerCase() + '" style="flex-shrink:0">' + d.side + '</span>' +
-      '<span class="ci-title">' + esc(d.nameZh || d.name) + '</span>' +
+      '<span class="badge ' + badgeClass + '" style="flex-shrink:0">' + esc(side) + '</span>' +
+      '<span class="ci-title">' + esc(title) + '</span>' +
     '</a>';
   }).join('');
 })();

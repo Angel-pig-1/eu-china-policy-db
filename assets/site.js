@@ -506,7 +506,7 @@
     var mount = document.getElementById('site-footer');
     if (!mount) return;
     var stats = opts.stats || '';
-    var year = opts.latestYear ? String(opts.latestYear).slice(0, 4) : '';
+    var latestDate = opts.latestYear ? String(opts.latestYear) : '';
     mount.className = 'site-footer';
     mount.innerHTML =
       '<div class="footer-inner">' +
@@ -514,7 +514,7 @@
           '<a class="brand" href="index.html">' + brandMark() +
             '<span class="brand-text"><span class="brand-name">CEA</span>' +
             '<span class="brand-sub">中欧档案</span></span></a>' +
-          '<p class="footer-meta">' + escapeHTML(stats) + (year ? ' · 数据截至 ' + escapeHTML(year) : '') + '</p>' +
+          '<p class="footer-meta">' + escapeHTML(stats) + (latestDate ? ' · 数据截至 ' + escapeHTML(latestDate) : '') + '</p>' +
         '</div>' +
         '<nav class="footer-nav" aria-label="页脚导航">' +
           NAV.slice(0, 4).map(function (n) {
