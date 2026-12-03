@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path('/Users/angel/Desktop/中欧长程资料')
 BATCH = ROOT / '2026-12-03_并行补充'
+BATCH_ID = '20261203'
 SOURCES = {
     'LAW_EU': BATCH / '01_欧盟法律政策',
     'LAW_COUNTRY': BATCH / '02_欧洲各国法律',
@@ -78,6 +79,8 @@ def law_folder(row):
         folder = '03_知识产权'
     elif re.search(r'能源|绿色|climate|energy|fusion', text, re.I):
         folder = '05_环境气候与能源'
+    elif re.search(r'药品|药用|medicinal|pharmaceutical', text, re.I):
+        folder = '10_公共卫生与消费者'
     elif re.search(r'科研|创新|research|innovation', text, re.I):
         folder = '08_教育科研'
     elif re.search(r'移民|庇护|边境|外交|安全|防务|immigration|asylum|China-Strategie', text, re.I):
@@ -112,14 +115,32 @@ def speech_topic(topic):
 
 
 def language(country):
-    return {'德国': '德语', '法国': '法语', '西班牙': '西班牙语', '意大利': '意大利语',
-            '荷兰': '荷兰语', '瑞典': '瑞典语', '英国': '英语'}.get(country, '英语')
+    languages = {
+        '德国': '德语', '法国': '法语', '西班牙': '西班牙语', '意大利': '意大利语', '荷兰': '荷兰语',
+        '瑞典': '瑞典语', '英国': '英语', '爱尔兰': '英语', '葡萄牙': '葡萄牙语', '丹麦': '丹麦语',
+        '芬兰': '芬兰语', '波兰': '波兰语', '捷克': '捷克语', '斯洛伐克': '斯洛伐克语',
+        '斯洛文尼亚': '斯洛文尼亚语', '匈牙利': '匈牙利语', '罗马尼亚': '罗马尼亚语',
+        '保加利亚': '保加利亚语', '希腊': '希腊语', '爱沙尼亚': '爱沙尼亚语', '拉脱维亚': '拉脱维亚语',
+        '立陶宛': '立陶宛语', '克罗地亚': '克罗地亚语', '奥地利': '德语', '比利时': '法语/荷兰语',
+        '卢森堡': '法语/德语', '马耳他': '马耳他语', '塞浦路斯': '希腊语', '冰岛': '冰岛语',
+        '挪威': '挪威语', '瑞士': '德语/法语/意大利语', '安道尔': '加泰罗尼亚语', '列支敦士登': '德语',
+        '摩纳哥': '法语', '圣马力诺': '意大利语', '梵蒂冈': '意大利语', '阿尔巴尼亚': '阿尔巴尼亚语',
+        '科索沃': '阿尔巴尼亚语', '白俄罗斯': '白俄罗斯语/俄语', '摩尔多瓦': '罗马尼亚语',
+        '黑山': '黑山语', '北马其顿': '马其顿语', '塞尔维亚': '塞尔维亚语', '乌克兰': '乌克兰语',
+        '俄罗斯': '俄语', '亚美尼亚': '亚美尼亚语', '阿塞拜疆': '阿塞拜疆语', '格鲁吉亚': '格鲁吉亚语',
+        '哈萨克斯坦': '哈萨克语', '土耳其': '土耳其语',
+    }
+    return languages.get(country, '英语')
 
 
 def main():
     staged = []
     for kind, folder in SOURCES.items():
         for row in read_rows(folder / 'manifest.csv'):
+            status = row.get('状态', '')
+            if not (status == '成功' or ('已下载' in status and '失败' not in status)):
+                print('跳过未下载记录', kind, row.get('中文题名', row.get('标题', '')))
+                continue
             source = folder / row['本地文件']
             if not source.is_file() or not source.open('rb').read(8).startswith(b'%PDF-'):
                 raise ValueError('PDF缺失或文件头无效：' + str(source))
@@ -168,7 +189,8 @@ def main():
     added = {key: 0 for key in TARGETS}
 
     for kind, row, source in staged:
-        target_key = 'LAW' if kind.startswith('LAW_') else kind
+        target_key = ('LAW' if kind.startswith('LAW_') else 'TT' if kind.startswith('TT_')
+                      else 'SPEECH' if kind.startswith('SPEECH') else kind)
         if norm(row['标题']) in titles[target_key] or norm(row['中文题名']) in titles[target_key]:
             print('跳过同题', target_key, row['中文题名'])
             continue
@@ -218,7 +240,7 @@ def main():
             relative = row['国家/地区'] + '/' + row['机构'] + '/领导讲话/' + source.name
             link(source, folder / relative)
             record = {
-                '编号': 'BATCH-20261203-' + str(added['SPEECH'] + 1).zfill(3), '中文题名': row['中文题名'],
+                '编号': 'BATCH-' + BATCH_ID + '-' + str(added['SPEECH'] + 1).zfill(3), '中文题名': row['中文题名'],
                 '原文标题': row['标题'], '人物': person, '职务': role or row['机构'],
                 '国家/机构': row['国家/地区'] + '/' + row['机构'], '主题': speech_topic(row['主题']),
                 '场合': row['主题'].split('；')[0], '日期': row['日期'], '官方落地页': row['落地页'],
