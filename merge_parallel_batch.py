@@ -206,7 +206,8 @@ def main():
 
     for kind, row, source in staged:
         target_key = ('LAW' if kind.startswith('LAW_') else 'TT' if kind.startswith('TT_')
-                      else 'SPEECH' if kind.startswith('SPEECH') else kind)
+                      else 'SPEECH' if kind.startswith('SPEECH') else 'EUUS' if kind.startswith('EUUS')
+                      else 'CNOPEN' if kind.startswith('CNOPEN') else kind)
         if norm(row['标题']) in titles[target_key] or norm(row['中文题名']) in titles[target_key]:
             print('跳过同题', target_key, row['中文题名'])
             continue

@@ -21,15 +21,17 @@ TITLES = {
 
 
 def gh(args):
-    return subprocess.run(['gh'] + args, check=True, text=True, stdout=subprocess.PIPE).stdout
+    return subprocess.run(['gh'] + args, check=True, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout
 
 
 def assets(tag):
     try:
         data = json.loads(gh(['release', 'view', tag, '--repo', GITHUB_REPO, '--json', 'assets']))
         return {item['name'] for item in data['assets']}
-    except subprocess.CalledProcessError:
-        return None
+    except subprocess.CalledProcessError as exc:
+        if 'release not found' in (exc.stderr or '').lower():
+            return None
+        raise
 
 
 def main():
