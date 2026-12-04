@@ -160,7 +160,7 @@ def main():
                 row['SHA256'] = match.group(1).lower() if match else ''
             row.setdefault('作者', '')
             status = row.get('状态', '')
-            if not (status == '成功' or ('已下载' in status and '失败' not in status)):
+            if not (status == '成功' or (('已下载' in status or '已恢复' in status) and '失败' not in status)):
                 print('跳过未下载记录', kind, row.get('中文题名', row.get('标题', '')))
                 continue
             source = folder / row['本地文件']
@@ -306,11 +306,12 @@ def main():
         titles[target_key].add(norm(row['中文题名']))
         added[target_key] += 1
 
-    for key, rows in list(target_rows.items()):
-        successful_titles = set()
+    successful_titles = set()
+    for rows in target_rows.values():
         for row in rows:
             if not failed_record(row):
                 successful_titles.update(title_keys(row))
+    for key, rows in list(target_rows.items()):
         target_rows[key] = [row for row in rows if not (failed_record(row) and title_keys(row) & successful_titles)]
 
     for key, rows in target_rows.items():
