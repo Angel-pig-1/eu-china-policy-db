@@ -32,7 +32,7 @@ def main():
         'EU': sum(str(d.get('date', '')).startswith(year) and d.get('side') == 'EU' for d in policies),
         'CN': sum(str(d.get('date', '')).startswith(year) and d.get('side') == 'CN' for d in policies),
     } for year in years]
-    coll_order = ['01', '02', '03', '04', '05', '06', '07']
+    coll_order = ['01', '02', '03', '04', '05', '06', '07', '08']
     collections = []
     for coll in coll_order:
         entries = [d for d in library if d.get('coll') == coll]
@@ -52,21 +52,34 @@ def main():
             })
     recent.sort(key=lambda d: d['date'], reverse=True)
     latest_date = max(d['date'] for d in recent)
+
+    def top_values(field, limit):
+        counts = {}
+        for d in policies:
+            for raw in d.get(field, []):
+                value = str(raw).strip()
+                if value:
+                    counts[value] = counts.get(value, 0) + 1
+        return [{'name': name, 'count': count} for name, count in
+                sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:limit]]
+
     summary = {
         'policies': {
             'total': len(policies), 'EU': sum(d.get('side') == 'EU' for d in policies),
             'CN': sum(d.get('side') == 'CN' for d in policies), 'years': yearly,
         },
         'library': {'total': len(library), 'collections': collections},
-        'latestDate': latest_date, 'latest': recent[:5],
+        'latestDate': latest_date, 'latest': recent[:5], 'latest6': recent[:6],
+        'framings': top_values('framings', 8), 'industries': top_values('industries', 12),
     }
     payload = json.dumps(summary, ensure_ascii=False, separators=(',', ':'))
     (REPO / 'archive_summary.js').write_text('const ARCHIVE_SUMMARY=' + payload + ';\n', encoding='utf-8')
     version = hashlib.sha256(payload.encode()).hexdigest()[:10]
-    index = REPO / 'index.html'
-    html = index.read_text(encoding='utf-8')
-    html = re.sub(r'archive_summary\.js\?v=[^"\']+', 'archive_summary.js?v=' + version, html)
-    index.write_text(html, encoding='utf-8')
+    for filename in ['index.html', 'stats.html']:
+        html_path = REPO / filename
+        html = html_path.read_text(encoding='utf-8')
+        html = re.sub(r'archive_summary\.js\?v=[^"\']+', 'archive_summary.js?v=' + version, html)
+        html_path.write_text(html, encoding='utf-8')
     print('首页摘要', len(payload), '字符；政策', len(policies), '文献', len(library), '最新', latest_date)
     import subprocess
     subprocess.run(['python3', str(REPO / 'build_library_bundle.py')], check=True)

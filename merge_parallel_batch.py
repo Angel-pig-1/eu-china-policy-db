@@ -137,6 +137,18 @@ def main():
     staged = []
     for kind, folder in SOURCES.items():
         for row in read_rows(folder / 'manifest.csv'):
+            if '国家/地区' not in row:
+                row['国家/地区'] = row.get('国家', '')
+            if '主题' not in row:
+                row['主题'] = row.get('领域', '')
+            if '落地页' not in row:
+                row['落地页'] = row.get('官方落地页', '')
+            if '核验说明' not in row:
+                row['核验说明'] = row.get('验证说明', '')
+            if not row.get('SHA256'):
+                match = re.search(r'SHA256[=：\s]+([0-9a-fA-F]{64})', row.get('核验说明', ''))
+                row['SHA256'] = match.group(1).lower() if match else ''
+            row.setdefault('作者', '')
             status = row.get('状态', '')
             if not (status == '成功' or ('已下载' in status and '失败' not in status)):
                 print('跳过未下载记录', kind, row.get('中文题名', row.get('标题', '')))

@@ -20,6 +20,7 @@ SOURCES = [
     ('LAW', ROOT / '欧洲法律政策', '04', '欧洲法律', 'EU', 'longterm-law'),
     ('TT', ROOT / '国际智库研究', '01', '中欧关系', 'INTL', 'longterm-thinktank'),
     ('EUUS', ROOT / '欧美关系', '06', '欧美关系', 'INTL', 'longterm-euus'),
+    ('DATA', ROOT / '公开数据镜像', '08', '公开数据', 'INTL', 'open-data'),
 ]
 
 
@@ -88,8 +89,8 @@ def validate_file(path, expected_pages=0, expected_size=0):
     if not path.is_file() or path.stat().st_size < 100:
         raise ValueError('文件不存在或内容为空')
     suffix = path.suffix.lower()
-    if suffix not in {'.pdf', '.caj'}:
-        raise ValueError('仅收录 PDF 或 CAJ，当前格式：' + suffix)
+    if suffix not in {'.pdf', '.caj', '.csv', '.json', '.zip', '.xlsx'}:
+        raise ValueError('不支持的文件格式：' + suffix)
     if suffix == '.pdf' and expected_pages > 0 and expected_size == path.stat().st_size:
         return 'pdf', expected_pages
     with path.open('rb') as f:
@@ -110,9 +111,15 @@ def validate_file(path, expected_pages=0, expected_size=0):
         if pages < 1:
             raise ValueError('pdfinfo 两次限时解析均未取得有效页数')
         return 'pdf', pages
-    if not (header.startswith(b'%CAJ') or header.startswith(b'CAJ') or header.startswith(b'{\\rtf')):
-        raise ValueError('CAJ 文件头未通过校验')
-    return 'caj', 0
+    if suffix == '.caj':
+        if not (header.startswith(b'%CAJ') or header.startswith(b'CAJ') or header.startswith(b'{\\rtf')):
+            raise ValueError('CAJ 文件头未通过校验')
+        return 'caj', 0
+    if suffix in {'.zip', '.xlsx'} and not header.startswith(b'PK'):
+        raise ValueError('ZIP/XLSX 文件头未通过校验')
+    if suffix == '.json':
+        json.loads(path.read_text(encoding='utf-8-sig'))
+    return suffix[1:], 0
 
 
 def entry_for(prefix, root, coll, coll_name, side, tag, row):
@@ -164,7 +171,7 @@ def entry_for(prefix, root, coll, coll_name, side, tag, row):
     source = first(row, '来源', '期刊', 'source', 'journal')
     if not institution:
         institution = source
-    kind = {'CNKI': '学术论文', 'CNOPEN': '学术论文', 'LAW': '法律法规', 'TT': '智库报告', 'EUUS': '专题文献'}[prefix]
+    kind = {'CNKI': '学术论文', 'CNOPEN': '学术论文', 'LAW': '法律法规', 'TT': '智库报告', 'EUUS': '专题文献', 'DATA': '公开数据集'}[prefix]
     if prefix == 'TT' and relative.startswith('05_开放学术论文/'):
         kind = '学术论文'
     if prefix == 'TT' and relative.startswith('06_大学与工作论文/'):
@@ -172,7 +179,7 @@ def entry_for(prefix, root, coll, coll_name, side, tag, row):
     if prefix == 'LAW' and re.search(r'战略|政策|规划|strategy|policy', title + ' ' + original, re.I):
         kind = '政策文件'
     landing = first(row, '落地页', '官方落地页', '知网详情URL', '来源URL', '详情URL', 'landing', 'url', 'src')
-    pdf_url = first(row, 'PDF URL', 'PDF地址', 'pdf_url', 'download_url')
+    pdf_url = first(row, 'PDF URL', 'PDF地址', 'pdf_url', 'download_url', '下载URL')
     keywords = first(row, '关键词', '检索词', 'keywords', 'tags')
     digest = hashlib.sha1((prefix + ':' + relative).encode()).hexdigest()[:10].upper()
     remote_name = asset_name(path.name)

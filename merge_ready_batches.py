@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+import merge_parallel_batch as merge
+
+BASE = merge.ROOT / '2026-12-04_长程补充'
+merge.BATCH = BASE
+merge.BATCH_ID = '20261204READY'
+merge.SOURCES = {
+    'LAW_CAUCASUS': BASE / 'round2/09_高加索与跨洲国家',
+    'TT_DATABASE': BASE / 'round2/10_公开数据库镜像',
+    'SPEECH_NORDIC': BASE / 'round3/04_领导讲话',
+    'CNOPEN': BASE / 'round3/06_中文公开研究',
+    'TT_HISTORY': BASE / 'round3/03_国际智库与学术',
+    'LAW_LEGISLATION': BASE / 'round3/01_欧盟法律政策',
+}
+merge.SOURCES = {kind: path for kind, path in merge.SOURCES.items() if (path / 'manifest.csv').exists()}
+merge.main()
