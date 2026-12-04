@@ -27,7 +27,8 @@ TARGETS = {
 
 
 def norm(value):
-    return re.sub(r'[^a-z0-9一-鿿]', '', unicodedata.normalize('NFKC', value or '').lower())
+    normalized = unicodedata.normalize('NFKC', value or '').lower()
+    return ''.join(char for char in normalized if char.isalnum())
 
 
 def read_rows(path):
