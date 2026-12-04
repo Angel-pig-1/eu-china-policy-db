@@ -306,6 +306,13 @@ def main():
         titles[target_key].add(norm(row['中文题名']))
         added[target_key] += 1
 
+    for key, rows in list(target_rows.items()):
+        successful_titles = set()
+        for row in rows:
+            if not failed_record(row):
+                successful_titles.update(title_keys(row))
+        target_rows[key] = [row for row in rows if not (failed_record(row) and title_keys(row) & successful_titles)]
+
     for key, rows in target_rows.items():
         write_rows(TARGETS[key] / 'manifest.csv', rows)
     print('总库实际新增', added, '合计', sum(added.values()))
