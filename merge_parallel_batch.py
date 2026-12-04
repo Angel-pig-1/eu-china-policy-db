@@ -204,6 +204,16 @@ def main():
     for key, rows in target_rows.items():
         titles[key] = {norm(row.get('标题') or row.get('中文题名')) for row in rows}
     added = {key: 0 for key in TARGETS}
+    used_speech_ids = {row.get('编号', '') for row in target_rows['SPEECH']}
+
+    def next_speech_id():
+        sequence = 1
+        while True:
+            candidate = 'BATCH-' + BATCH_ID + '-' + str(sequence).zfill(3)
+            if candidate not in used_speech_ids:
+                used_speech_ids.add(candidate)
+                return candidate
+            sequence += 1
 
     for kind, row, source in staged:
         target_key = ('LAW' if kind.startswith('LAW_') else 'TT' if kind.startswith('TT_')
@@ -258,7 +268,7 @@ def main():
             relative = row['国家/地区'] + '/' + row['机构'] + '/领导讲话/' + source.name
             link(source, folder / relative)
             record = {
-                '编号': 'BATCH-' + BATCH_ID + '-' + str(added['SPEECH'] + 1).zfill(3), '中文题名': row['中文题名'],
+                '编号': next_speech_id(), '中文题名': row['中文题名'],
                 '原文标题': row['标题'], '人物': person, '职务': role or row['机构'],
                 '国家/机构': row['国家/地区'] + '/' + row['机构'], '主题': speech_topic(row['主题']),
                 '场合': row['主题'].split('；')[0], '日期': row['日期'], '官方落地页': row['落地页'],

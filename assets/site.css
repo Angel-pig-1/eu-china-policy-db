@@ -1273,6 +1273,12 @@ html.dark .nav-link[aria-current="page"] { color: var(--accent); }
 .app-head { padding: 18px var(--pad-page) 14px; border-bottom: none; }
 .app-title { font-size: 27px; letter-spacing: -0.035em; }
 .app-desc { font-family: var(--sans); font-size: 13px; color: var(--muted); }
+.page-back { margin: 0 0 8px; font-size: 13px; line-height: 1.4; }
+.app-head > .page-back { max-width: var(--content-max); margin-right: auto; margin-left: auto; }
+.page-back a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; color: var(--muted); text-decoration: none; }
+.page-back a:hover { color: var(--text); }
+.page-back a:active { opacity: 0.55; }
+.page-back a:focus-visible { outline: 2px solid var(--muted); outline-offset: 3px; border-radius: 4px; }
 .filter-bar { border-bottom-color: var(--line); }
 .filter-toggle { display: none; }
 .advanced-filters { display: contents; }
