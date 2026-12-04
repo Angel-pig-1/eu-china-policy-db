@@ -154,8 +154,12 @@ def main():
                 print('跳过未下载记录', kind, row.get('中文题名', row.get('标题', '')))
                 continue
             source = folder / row['本地文件']
-            if not source.is_file() or not source.open('rb').read(8).startswith(b'%PDF-'):
-                raise ValueError('PDF缺失或文件头无效：' + str(source))
+            if not source.is_file():
+                raise ValueError('PDF缺失：' + str(source))
+            with source.open('rb') as source_file:
+                header = source_file.read(1024)
+            if b'%PDF-' not in header:
+                raise ValueError('PDF文件头无效：' + str(source))
             if source.stat().st_size != int(row['文件大小（字节）']) or sha256(source) != row['SHA256']:
                 raise ValueError('文件大小或SHA256不一致：' + str(source))
             result = subprocess.run(['pdfinfo', str(source)], check=True, capture_output=True, text=True, timeout=20)

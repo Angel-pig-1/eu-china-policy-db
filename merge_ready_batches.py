@@ -11,6 +11,7 @@ merge.SOURCES = {
     'CNOPEN': BASE / 'round3/06_中文公开研究',
     'TT_HISTORY': BASE / 'round3/03_国际智库与学术',
     'LAW_LEGISLATION': BASE / 'round3/01_欧盟法律政策',
+    'LAW_BALKAN': BASE / 'round2/08_巴尔干与东欧',
 }
 merge.SOURCES = {kind: path for kind, path in merge.SOURCES.items() if (path / 'manifest.csv').exists()}
 merge.main()
