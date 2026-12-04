@@ -24,6 +24,9 @@ merge.SOURCES = {
     'TT_RECOVERY': BASE / 'round3/14_智库失败恢复',
     'LAW_COE': BASE / 'round3/13_公约与失败法律恢复',
     'LAW_MEMBER_RECOVERY': BASE / 'round3/17_成员国失败法律恢复',
+    'LAW_LATEST_DEC': BASE / 'round3/18_十二月最新文献/法律',
+    'TT_LATEST_DEC': BASE / 'round3/18_十二月最新文献/智库',
+    'SPEECH_LATEST_DEC': BASE / 'round3/18_十二月最新文献/讲话',
 }
 merge.SOURCES = {kind: path for kind, path in merge.SOURCES.items() if (path / 'manifest.csv').exists()}
 merge.main()
