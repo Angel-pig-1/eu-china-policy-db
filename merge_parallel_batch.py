@@ -36,6 +36,15 @@ def read_rows(path):
         return list(csv.DictReader(f))
 
 
+def failed_record(row):
+    status = (row.get('状态') or row.get('下载状态') or '').lower()
+    return any(word in status for word in ['失败', '无法', '未下载', '不存在', '待下载', 'failed', 'error'])
+
+
+def title_keys(row):
+    return {norm(row.get(field)) for field in ['标题', '中文题名', '原文标题', '校验标题'] if row.get(field)}
+
+
 def write_rows(path, rows):
     with path.open('w', encoding='utf-8-sig', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
@@ -200,9 +209,25 @@ def main():
     print('跨库去重', len(duplicate_hashes), '份，待合并', len(staged), '份')
 
     target_rows = {key: read_rows(folder / 'manifest.csv') for key, folder in TARGETS.items()}
+    for key, rows in list(target_rows.items()):
+        successful_titles = set()
+        for row in rows:
+            if not failed_record(row):
+                successful_titles.update(title_keys(row))
+        retained = [row for row in rows if not (failed_record(row) and title_keys(row) & successful_titles)]
+        if len(retained) != len(rows):
+            print('清理已恢复的旧失败题录', key, len(rows) - len(retained), '条')
+        target_rows[key] = retained
     titles = {}
     for key, rows in target_rows.items():
-        titles[key] = {norm(row.get('标题') or row.get('中文题名')) for row in rows}
+        successful_rows = []
+        for row in rows:
+            status = (row.get('状态') or row.get('下载状态') or '').lower()
+            failed = any(word in status for word in ['失败', '无法', '未下载', '不存在', '待下载', 'failed', 'error'])
+            succeeded = any(word in status for word in ['成功', '已下载', 'downloaded', 'verified', 'success', 'ok'])
+            if succeeded and not failed:
+                successful_rows.append(row)
+        titles[key] = {norm(row.get('标题') or row.get('中文题名')) for row in successful_rows}
     added = {key: 0 for key in TARGETS}
     used_speech_ids = {row.get('编号', '') for row in target_rows['SPEECH']}
 
