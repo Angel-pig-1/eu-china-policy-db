@@ -13,6 +13,7 @@ merge.SOURCES = {
     'LAW_LEGISLATION': BASE / 'round3/01_欧盟法律政策',
     'LAW_BALKAN': BASE / 'round2/08_巴尔干与东欧',
     'EUUS_HISTORY': BASE / 'round3/05_欧美关系',
+    'LAW_GAPS': BASE / 'round3/02_成员国缺口',
 }
 merge.SOURCES = {kind: path for kind, path in merge.SOURCES.items() if (path / 'manifest.csv').exists()}
 merge.main()
