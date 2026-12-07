@@ -29,6 +29,7 @@ merge.SOURCES = {
     'SPEECH_LATEST_DEC': BASE / 'round3/18_十二月最新文献/讲话',
     'TT_DOI_RECOVERY': BASE / 'round3/19_学术DOI恢复',
     'TT_REMAINING': BASE / 'round3/21_智库剩余恢复',
+    'LAW_FINAL': BASE / 'round3/20_法律缺件收尾',
 }
 merge.SOURCES = {kind: path for kind, path in merge.SOURCES.items() if (path / 'manifest.csv').exists()}
 merge.main()

@@ -12,7 +12,7 @@ from urllib.parse import quote
 ROOT = Path('/Users/angel/Desktop/中欧长程资料')
 REPO = Path(__file__).resolve().parent
 OUT = REPO / 'longterm_data.js'
-TODAY = '2026-12-05'
+TODAY = '2026-12-08'
 
 SOURCES = [
     ('CNKI', ROOT / '知网文献', '01', '中欧关系', 'CN', 'longterm-cnki'),
