@@ -181,6 +181,7 @@ def entry_for(prefix, root, coll, coll_name, side, tag, row):
     landing = first(row, '落地页', '官方落地页', '知网详情URL', '来源URL', '详情URL', 'landing', 'url', 'src')
     pdf_url = first(row, 'PDF URL', 'PDF地址', 'pdf_url', 'download_url', '下载URL')
     keywords = first(row, '关键词', '检索词', 'keywords', 'tags')
+    country = first(row, '国家/地区', '国家')
     digest = hashlib.sha1((prefix + ':' + relative).encode()).hexdigest()[:10].upper()
     remote_name = asset_name(path.name)
     if path.name.isascii():
@@ -199,7 +200,7 @@ def entry_for(prefix, root, coll, coll_name, side, tag, row):
         'type': kind,
         'inst': institution,
         'authors': authors,
-        'tags': list(dict.fromkeys([x for x in [category, keywords] if x])),
+        'tags': list(dict.fromkeys([x for x in [category, keywords, country] if x])),
         'originalTitle': original,
         'file': 'https://github.com/Angel-pig-1/eu-china-policy-db/releases/download/' + tag + '/' + quote(remote_name),
         'fmt': fmt,

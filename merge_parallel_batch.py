@@ -163,7 +163,11 @@ def main():
             if not (status == '成功' or (('已下载' in status or '已恢复' in status) and '失败' not in status)):
                 print('跳过未下载记录', kind, row.get('中文题名', row.get('标题', '')))
                 continue
-            source = folder / row['本地文件']
+            relative = row['本地文件']
+            source = folder / relative
+            if not source.is_file():
+                alternatives = [folder.parent / relative, BATCH / relative]
+                source = next((candidate for candidate in alternatives if candidate.is_file()), source)
             if not source.is_file():
                 raise ValueError('PDF缺失：' + str(source))
             with source.open('rb') as source_file:
