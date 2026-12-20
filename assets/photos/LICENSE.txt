@@ -1,0 +1,33 @@
+CEA 中欧档案 — 首页影像来源与许可
+
+以下照片均来自 Wikimedia Commons。本站版本仅作等比例裁切、缩放和 JPEG 压缩，未改变照片内容。
+核验及获取日期：2026-12-20
+
+1. assets/photos/eu-flags.jpg
+   内容：欧盟委员会大楼前的欧盟旗帜
+   原题：European Commission flags.jpg
+   作者：Sébastien Bertrand
+   来源：https://commons.wikimedia.org/wiki/File:European_Commission_flags.jpg
+   许可：Creative Commons Attribution 2.0 Generic (CC BY 2.0)
+   许可证：https://creativecommons.org/licenses/by/2.0/
+   原始出处：https://www.flickr.com/photos/tiseb/4592786358/
+
+2. assets/photos/european-parliament.jpg
+   内容：斯特拉斯堡欧洲议会会议厅
+   原题：European Parliament Strasbourg Hemicycle - Diliff.jpg
+   作者：Diliff
+   来源：https://commons.wikimedia.org/wiki/File:European_Parliament_Strasbourg_Hemicycle_-_Diliff.jpg
+   许可：Creative Commons Attribution-ShareAlike 3.0 Unported (CC BY-SA 3.0)
+   许可证：https://creativecommons.org/licenses/by-sa/3.0/
+   本站裁切及缩放版本依同一 CC BY-SA 3.0 许可提供。
+
+3. assets/photos/research-library.jpg
+   内容：大学图书馆书架与馆藏整理（历史照片）
+   原题：Interior of University of Texas at Arlington Library (10003723).jpg
+   作者/机构：University of Texas at Arlington Photograph Collection
+   来源：https://commons.wikimedia.org/wiki/File:Interior_of_University_of_Texas_at_Arlington_Library_(10003723).jpg
+   原始馆藏：https://library.uta.edu/digitalgallery-beta/img/10003723
+   许可：Creative Commons Attribution 4.0 International (CC BY 4.0)
+   许可证：https://creativecommons.org/licenses/by/4.0/
+
+Wikimedia Commons 是文件托管与来源核验平台，并非上述照片的统一版权方；各照片权利与许可以其上列来源页为准。
