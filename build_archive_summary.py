@@ -32,7 +32,7 @@ def main():
         'EU': sum(str(d.get('date', '')).startswith(year) and d.get('side') == 'EU' for d in policies),
         'CN': sum(str(d.get('date', '')).startswith(year) and d.get('side') == 'CN' for d in policies),
     } for year in years]
-    coll_order = ['01', '02', '03', '04', '05', '06', '07', '08']
+    coll_order = ['01', '02', '03', '04', '06', '07', '08']
     collections = []
     for coll in coll_order:
         entries = [d for d in library if d.get('coll') == coll]

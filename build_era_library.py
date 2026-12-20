@@ -159,9 +159,16 @@ def resource_type(row):
     }.get(kind, '培训资料')
 
 
+def research_pdf(row):
+    if row['type'] != 'pdf':
+        return False
+    title = row['title'].strip().lstrip('-–— ').strip()
+    return not re.match(r'^(?:[A-Z0-9]+\s+)?programme$|^list of (?:possible speakers|training providers)$', title, re.I)
+
+
 def main():
     with (ROOT / 'manifest.csv').open(encoding='utf-8-sig', newline='') as f:
-        rows = [r for r in csv.DictReader(f) if r['status'] != 'failed' and r['type'] != 'mp4']
+        rows = [r for r in csv.DictReader(f) if r['status'] != 'failed' and research_pdf(r)]
     entries = []
     copied = 0
     for row in rows:
@@ -184,11 +191,12 @@ def main():
             file_value = str(target.relative_to(REPO))
         year = year_of(row)
         category = re.sub(r'^\d+_', '', row['category'])
+        kind_name = '法律教学手册' if resource_type(row) == '培训手册' else '法律研究资料'
         entries.append({
             'id': row['id'], 'title': display_title(row), 'date': year, 'year': year,
-            'side': 'EU', 'coll': '05', 'collName': 'ERA 法律培训', 'cat': category,
-            'type': resource_type(row), 'inst': '欧洲法律学院（ERA）',
-            'tags': [category, row['subcategory']], 'file': file_value,
+            'side': 'EU', 'coll': '04', 'collName': '欧洲法律', 'cat': category,
+            'type': kind_name, 'inst': '欧洲法律学院（ERA）',
+            'tags': [category, row['subcategory'], 'ERA'], 'file': file_value,
             'fmt': kind if downloaded else 'online',
             'sizeKB': round(int(row['size']) / 1024) if row['size'] else 0,
             'src': row['url'], 'external': external, 'hosted': hosted,
