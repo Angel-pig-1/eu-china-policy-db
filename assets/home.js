@@ -48,7 +48,7 @@
 
   document.getElementById('coll-grid').innerHTML = library.collections.map(function (d) {
     return '<a class="coll-cell" href="library.html?coll=' + esc(d.no) + '">' +
-      '<span class="coll-no">COLL. ' + esc(d.no) + '</span><h3>' + esc(d.name) + '</h3>' +
+      '<span class="coll-no">专题 ' + esc(d.no) + '</span><h3>' + esc(d.name) + '</h3>' +
       '<span class="coll-count">' + d.count + ' 条文献</span><span class="coll-arrow">进入专题 →</span></a>';
   }).join('');
 })();

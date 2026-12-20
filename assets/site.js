@@ -474,26 +474,32 @@
   }
 
   /* ---------------- 页脚 ---------------- */
-  function initFooter(opts) {
-    opts = opts || {};
+  function initFooter() {
     var mount = document.getElementById('site-footer');
     if (!mount) return;
-    var stats = opts.stats || '';
-    var latestDate = opts.latestYear ? String(opts.latestYear) : '';
     mount.className = 'site-footer';
     mount.innerHTML =
       '<div class="footer-inner">' +
-        '<div class="footer-brand">' +
-          '<a class="brand" href="index.html">' + brandMark() +
-            '<span class="brand-text"><span class="brand-name">CEA</span>' +
-            '<span class="brand-sub">中欧档案</span></span></a>' +
-          '<p class="footer-meta">' + escapeHTML(stats) + (latestDate ? ' · 数据截至 ' + escapeHTML(latestDate) : '') + '</p>' +
+        '<div class="footer-main">' +
+          '<div class="footer-identity">' +
+            '<a href="index.html" aria-label="返回中欧档案首页"><img class="footer-seal" src="assets/brand-color.png" width="124" height="124" alt="北外欧洲研究徽章"></a>' +
+            '<div><a class="footer-site-name" href="index.html">中欧档案</a>' +
+            '<p class="footer-institution">北京外国语大学<br>欧盟与区域发展研究中心</p></div>' +
+          '</div>' +
+          '<nav class="footer-nav" aria-label="页脚导航">' +
+            NAV.slice(0, 4).map(function (n) {
+              return '<a class="nav-link" href="' + n.href + '">' + n.label + '</a>';
+            }).join('') +
+          '</nav>' +
+          '<div class="footer-wechat">' +
+            '<a href="assets/wechat-qr.png" target="_blank" rel="noopener" aria-label="查看官方微信公众号二维码"><img src="assets/wechat-qr.png" width="174" height="174" alt="BFSU欧洲研究微信公众号二维码" loading="lazy" decoding="async"></a>' +
+            '<div><p>官方微信公众号</p><span>BFSU欧洲研究</span></div>' +
+          '</div>' +
         '</div>' +
-        '<nav class="footer-nav" aria-label="页脚导航">' +
-          NAV.slice(0, 4).map(function (n) {
-            return '<a class="nav-link" href="' + n.href + '">' + n.label + '</a>';
-          }).join('') +
-        '</nav>' +
+        '<div class="footer-legal">' +
+          '<p>本站仅供学术研究使用；所收录文献、图片等资料的著作权及相关权利归原作者或原权利人所有，请在授权范围内使用并注明原始来源。</p>' +
+          '<p>本站页面设计、栏目编排及自制内容归北京外国语大学欧盟与区域发展研究中心所有；网站说明由本中心负责解释和修订。如有权利异议，请联系本中心核实处理。<a href="assets/photos/LICENSE.txt">影像授权说明</a></p>' +
+        '</div>' +
       '</div>';
   }
 
