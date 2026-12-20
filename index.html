@@ -11,7 +11,7 @@
 <link rel="preload" as="image" href="assets/photos/eu-china-hero.jpg" type="image/jpeg" fetchpriority="high">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17.5' fill='%23f2f2ef' stroke='%23082d4f' stroke-width='2'/%3E%3Cellipse cx='20' cy='20' rx='17.5' ry='7.5' fill='none' stroke='%23082d4f' stroke-width='1.2'/%3E%3Ccircle cx='27.5' cy='13' r='4' fill='%23c24e32'/%3E%3Ccircle cx='11.5' cy='26.5' r='4' fill='%23c24e32'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/site.css?v=20261220-light3">
-<link rel="stylesheet" href="assets/editorial.css?v=20261220-6">
+<link rel="stylesheet" href="assets/editorial.css?v=20261220-7">
 </head>
 <body>
 <a class="skip-link" href="#main">跳至主要内容</a>
@@ -19,10 +19,9 @@
 
 <main id="main">
   <section class="hero">
-    <img class="hero-photo" src="assets/photos/eu-china-hero.jpg" width="1920" height="1277" alt="" aria-hidden="true" loading="eager" fetchpriority="high" decoding="async">
+    <img class="hero-photo" src="assets/photos/eu-china-hero.jpg" width="1920" height="1277" alt="" aria-hidden="true" loading="eager" fetchpriority="high" decoding="sync">
     <div class="hero-inner">
       <div class="hero-left">
-        <p class="kicker">ARCHIVE · EU — CHINA POLICY DATABASE</p>
         <div class="hero-title-lockup">
           <h1 id="hero-title">中欧<br><em>档案库</em></h1>
           <img class="hero-title-mark" src="assets/brand-color.png" width="156" height="156" alt="" aria-hidden="true">
@@ -42,10 +41,7 @@
       </div>
 
       <aside class="hero-right hero-index" aria-label="档案索引">
-        <div class="hero-index-head">
-          <h2>档案索引</h2>
-          <span>INDEX</span>
-        </div>
+        <div class="hero-index-head"><h2>档案索引</h2></div>
         <div class="index-stats" id="index-stats"></div>
         <div class="index-actions">
           <a href="policies.html">政策原文 <span>→</span></a>
@@ -56,11 +52,10 @@
     </div>
   </section>
 
-  <section class="section mission-band" aria-label="档案使命">
+  <section class="section mission-band" aria-labelledby="mission-title">
     <div class="mission-title">
       <span class="mission-rule" aria-hidden="true"></span>
-      <p class="kicker">OUR ARCHIVE</p>
-      <h2>以原始档案<br>连接欧洲研究</h2>
+      <h2 id="mission-title">以原始档案<br>连接欧洲研究</h2>
     </div>
     <div class="mission-copy">
       <p>集中整理中欧政策、欧洲法律、领导人讲话与智库研究，为专业研究提供可检索、可阅读、可追溯的原文入口。</p>
@@ -70,21 +65,20 @@
 
   <section class="section section--photos" aria-labelledby="photo-section-title">
     <div class="section-head">
-      <div><span class="section-number">01</span><h2 id="photo-section-title">档案聚焦</h2></div>
-      <span class="en">IN FOCUS</span>
+      <div><h2 id="photo-section-title">档案聚焦</h2></div>
     </div>
     <div class="photo-grid">
       <a class="photo-card" href="policies.html">
         <div class="photo-frame"><img src="assets/photos/eu-flags.jpg" width="1600" height="1000" alt="欧盟委员会大楼前悬挂的欧盟旗帜" loading="lazy" decoding="async"></div>
-        <div class="photo-card-body"><span class="photo-kicker">EU INSTITUTIONS</span><h3>政策与机构文件</h3><span class="photo-card-link">进入政策库 <span aria-hidden="true">↗</span></span></div>
+        <div class="photo-card-body"><h3>政策与机构文件</h3><span class="photo-card-link">进入政策库 <span aria-hidden="true">↗</span></span></div>
       </a>
       <a class="photo-card" href="library.html?coll=04">
         <div class="photo-frame"><img src="assets/photos/european-parliament.jpg" width="1600" height="1000" alt="斯特拉斯堡欧洲议会会议厅全景" loading="lazy" decoding="async"></div>
-        <div class="photo-card-body"><span class="photo-kicker">LAW & GOVERNANCE</span><h3>欧洲法律与治理</h3><span class="photo-card-link">浏览法律文献 <span aria-hidden="true">↗</span></span></div>
+        <div class="photo-card-body"><h3>欧洲法律与治理</h3><span class="photo-card-link">浏览法律文献 <span aria-hidden="true">↗</span></span></div>
       </a>
       <a class="photo-card" href="library.html?coll=01">
         <div class="photo-frame"><img src="assets/photos/research-library.jpg" width="1600" height="1000" alt="大学图书馆内整理馆藏的历史照片" loading="lazy" decoding="async"></div>
-        <div class="photo-card-body"><span class="photo-kicker">RESEARCH COLLECTIONS</span><h3>专题研究文献</h3><span class="photo-card-link">浏览研究文献 <span aria-hidden="true">↗</span></span></div>
+        <div class="photo-card-body"><h3>专题研究文献</h3><span class="photo-card-link">浏览研究文献 <span aria-hidden="true">↗</span></span></div>
       </a>
     </div>
     <p class="photo-credits"><a href="assets/photos/LICENSE.txt">影像来源与开放许可 <span aria-hidden="true">↗</span></a></p>
@@ -92,8 +86,7 @@
 
   <section class="section section--chart" aria-label="年度政策统计">
     <div class="section-head">
-      <div><span class="section-number">02</span><h2>年度政策收录</h2></div>
-      <span class="en">POLICIES PER YEAR</span>
+      <div><h2>年度政策收录</h2></div>
       <a class="more" href="policies.html">全部政策 →</a>
     </div>
     <div class="legend" style="margin-bottom:18px">
@@ -106,8 +99,7 @@
   <div class="home-lower-grid">
     <section class="section section--latest" aria-label="最新收录">
       <div class="section-head">
-        <div><span class="section-number">03</span><h2>最新收录</h2></div>
-        <span class="en">LATEST</span>
+        <div><h2>最新收录</h2></div>
         <a class="more" href="library.html">进入文献库 →</a>
       </div>
       <ul class="latest-list" id="latest-list"></ul>
@@ -115,8 +107,7 @@
 
     <section class="section section--collections" aria-label="文献专题">
       <div class="section-head">
-        <div><span class="section-number">04</span><h2>文献专题</h2></div>
-        <span class="en">COLLECTIONS</span>
+        <div><h2>文献专题</h2></div>
         <a class="more" href="library.html">全部专题 →</a>
       </div>
       <div class="coll-grid" id="coll-grid"></div>
@@ -126,7 +117,7 @@
 
 <div id="site-footer"></div>
 <script src="archive_summary.js?v=1020c80287"></script>
-<script src="assets/site.js?v=20261220-light2"></script>
+<script src="assets/site.js?v=20261220-quiet1"></script>
 <script src="assets/home.js?v=20261204-perf1"></script>
 </body>
 </html>

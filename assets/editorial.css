@@ -753,3 +753,79 @@ html[data-cea-dark] .hero-cta .btn-primary:hover { background: #edcf83 !importan
   .hero-photo { object-position: 50% 38%; }
   .hero::after { background: linear-gradient(90deg, rgb(5 22 37 / 0.88), rgb(5 25 43 / 0.74)), linear-gradient(0deg, rgb(4 19 32 / 0.82), transparent 76%); }
 }
+
+/* Quiet editorial hierarchy: fewer rules, fewer labels, consistent type. */
+.utility-bar { border-bottom: 0; }
+.utility-inner { justify-content: flex-start; }
+.main-nav .nav-link { font-size: 14px; font-weight: 700; }
+.hero-title-lockup { margin-bottom: 22px; }
+.hero h1 { font-size: clamp(58px, 5.6vw, 80px); font-weight: 700; }
+.hero-lede { margin: 0 0 24px; font-size: 16px; font-weight: 500; line-height: 1.65; }
+.hero-index { padding: 0; border: 0; background: transparent; }
+.hero-index-head { margin-bottom: 20px; padding: 0; border: 0; }
+.hero-index-head h2 { font-size: 27px; font-weight: 700; }
+.index-stats { margin-bottom: 22px; }
+.index-stat { padding: 15px 18px; border: 0; background: transparent; }
+.index-stat .num { font-family: var(--sans); font-size: clamp(38px, 3.4vw, 48px); font-weight: 700; line-height: 1.05; }
+.index-stat .lbl { margin-top: 9px; color: #fff; font-size: 14px; font-weight: 500; }
+.index-actions { gap: 20px; }
+.index-actions a { padding: 12px 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 14px; font-weight: 650; text-align: left; }
+.index-actions a:hover { color: var(--archive-gold); background: transparent; }
+.index-actions a:hover span { color: var(--archive-gold); }
+.section { padding-top: 58px; padding-bottom: 58px; }
+.mission-band, .section--photos, .section--chart, .section--latest { border: 0; }
+.mission-title { padding-left: 26px; }
+.mission-title h2 { font-size: clamp(36px, 3.6vw, 48px); font-weight: 700; line-height: 1.22; }
+.mission-copy p { color: var(--text); font-size: 17px; font-weight: 450; line-height: 1.85; }
+.text-link { margin-top: 22px; padding-bottom: 5px; border-bottom-width: 1px; font-size: 15px; }
+.section-head { margin-bottom: 28px; }
+.section-head h2 { font-size: clamp(30px, 3vw, 42px); font-weight: 700; line-height: 1.2; }
+.section-head .more { font-size: 14px; font-weight: 650; }
+.photo-grid { gap: 26px; }
+.photo-card { border: 0; }
+.photo-card-body { padding: 24px 24px 0; }
+.photo-card h3 { min-height: 66px; margin: 0 0 20px; font-family: var(--sans); font-size: 24px; font-weight: 700; line-height: 1.4; letter-spacing: 0; }
+.photo-card-link { margin: 0 -24px; padding: 16px 24px; border-top-color: rgb(255 255 255 / 0.35); font-size: 13px; font-weight: 700; }
+.photo-credits { margin-top: 18px; }
+.yearly-chart { padding: 6px 0 0; border: 0; background: transparent; }
+.latest-item { padding-left: 0; padding-right: 0; }
+.latest-item:hover { background: transparent; }
+.li-title { font-size: 16px; font-weight: 600; }
+.coll-grid { gap: 12px 28px; border: 0; }
+.coll-cell { min-height: 112px; padding: 18px 0; border: 0; background: transparent; }
+.coll-cell h3 { font-size: 22px; font-weight: 700; }
+.coll-cell:hover { background: transparent; }
+.coll-cell:hover h3 { color: var(--accent-strong); }
+.coll-cell:hover .coll-no, .coll-cell:hover .coll-count { color: var(--muted); }
+.coll-cell:hover .coll-arrow { color: var(--accent-strong); }
+.site-footer { border-top: 0; }
+@media (max-width: 900px) {
+  .hero-index { padding: 26px 0 0; border: 0; background: transparent; }
+  .index-stat { padding: 14px 10px; }
+  .section--latest { border: 0; }
+  .photo-card-body { padding: 22px 22px 0; }
+  .photo-card-link { margin: 0 -22px; padding-left: 22px; padding-right: 22px; }
+}
+@media (max-width: 600px) {
+  .hero-title-lockup { margin-bottom: 18px; }
+  .hero h1 { font-size: 50px; }
+  .hero-lede { font-size: 15px; }
+  .hero-index { padding-top: 22px; }
+  .hero-index-head { margin-bottom: 12px; }
+  .hero-index-head h2 { font-size: 24px; }
+  .index-stats { margin-bottom: 12px; }
+  .index-stat .num { font-size: 36px; }
+  .index-stat .lbl { font-size: 13px; }
+  .index-actions { gap: 16px; }
+  .index-actions a { font-size: 13px; }
+  .section { padding-top: 42px; padding-bottom: 42px; }
+  .mission-title { padding-left: 20px; }
+  .mission-title h2 { font-size: 34px; }
+  .mission-copy p { font-size: 16px; }
+  .section-head { margin-bottom: 24px; }
+  .section-head h2 { font-size: 30px; }
+  .photo-grid { gap: 24px; }
+  .photo-card h3 { min-height: 0; font-size: 23px; }
+  .coll-cell { min-height: 104px; }
+  .coll-cell h3 { font-size: 20px; }
+}

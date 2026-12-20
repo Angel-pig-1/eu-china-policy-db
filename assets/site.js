@@ -269,7 +269,6 @@
     mount.innerHTML =
       '<div class="utility-bar"><div class="utility-inner">' +
         '<span>北京外国语大学 · 欧盟与区域发展研究中心</span>' +
-        '<span>EU–CHINA POLICY ARCHIVE</span>' +
       '</div></div>' +
       '<div class="header-inner">' +
         '<a class="brand" href="index.html" aria-label="CEA 中欧档案，返回首页">' +
