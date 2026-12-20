@@ -16,9 +16,9 @@
   document.getElementById('hero-search-icon').innerHTML = Site.icon('search');
 
   var indexStats = [
-    { num: policies.total + library.total, lbl: '档案总条目' },
-    { num: policies.total, lbl: '政策记录' },
-    { num: library.total, lbl: '文献条目' },
+    { num: policies.total, lbl: '政策索引' },
+    { num: library.total, lbl: '文献档案' },
+    { num: library.collections.length, lbl: '文献专题' },
     { num: latestDate.slice(5).replace('-', '.'), lbl: '最近收录 ' + latestDate.slice(0, 4) }
   ];
   document.getElementById('index-stats').innerHTML = indexStats.map(function (s) {
