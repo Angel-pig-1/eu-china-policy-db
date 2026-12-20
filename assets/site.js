@@ -493,7 +493,7 @@
           '</nav>' +
           '<div class="footer-wechat">' +
             '<a href="assets/wechat-qr.png" target="_blank" rel="noopener" aria-label="查看官方微信公众号二维码"><img src="assets/wechat-qr.png" width="174" height="174" alt="BFSU欧洲研究微信公众号二维码" loading="lazy" decoding="async"></a>' +
-            '<div><p>官方微信公众号</p><span>BFSU欧洲研究</span></div>' +
+            '<div><p>北外欧盟中心</p><span>官方微信公众号</span></div>' +
           '</div>' +
         '</div>' +
         '<div class="footer-legal">' +
