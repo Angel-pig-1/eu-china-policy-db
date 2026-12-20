@@ -151,36 +151,6 @@
     return d.getFullYear() + '-' + m + '-' + day;
   }
 
-  /* ---------------- 主题 ---------------- */
-  function currentTheme() {
-    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-  }
-  function applyTheme(mode, persist) {
-    var root = document.documentElement;
-    if (mode === 'dark') root.classList.add('dark');
-    else root.classList.remove('dark');
-    if (persist) {
-      try { localStorage.setItem('ices-theme', mode); } catch (e) { /* 隐私模式等 */ }
-    }
-    var btn = document.querySelector('[data-theme-toggle]');
-    if (btn) {
-      btn.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
-      btn.setAttribute('aria-label', mode === 'dark' ? '切换到浅色模式' : '切换到深色模式');
-      btn.innerHTML = icon(mode === 'dark' ? 'sun' : 'moon');
-    }
-    var themeMeta = document.querySelector('meta[name="theme-color"][data-current-theme]');
-    if (!themeMeta) {
-      themeMeta = document.createElement('meta');
-      themeMeta.setAttribute('name', 'theme-color');
-      themeMeta.setAttribute('data-current-theme', '');
-      document.head.appendChild(themeMeta);
-    }
-    themeMeta.setAttribute('content', '#102d49');
-  }
-  function toggleTheme() {
-    applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
-  }
-
   /* ---------------- 可中断的触摸滑动关闭 ---------------- */
   function enableSwipeDismiss(element, options) {
     if (!element || !options || typeof options.onDismiss !== 'function') return;
@@ -283,7 +253,7 @@
   ];
 
   function brandMark() {
-    return '<img class="brand-mark" src="assets/brand-blue.png" alt="" width="60" height="60" loading="eager" decoding="async">';
+    return '<img class="brand-mark" src="assets/brand-color.png" alt="" width="60" height="60" loading="eager" decoding="async">';
   }
 
   function initHeader(activeKey) {
@@ -313,13 +283,9 @@
           '<button type="submit" aria-label="提交检索">' + icon('search') + '</button>' +
         '</form>' +
         '<div class="header-actions">' +
-          '<button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="切换主题"></button>' +
           '<button type="button" class="icon-btn menu-btn" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">' + icon('menu') + '</button>' +
         '</div>' +
       '</div>';
-
-    applyTheme(currentTheme(), false);
-    mount.querySelector('[data-theme-toggle]').addEventListener('click', toggleTheme);
 
     var menuBtn = mount.querySelector('[data-menu-toggle]');
     var menu = document.createElement('dialog');
@@ -546,8 +512,6 @@
     todayStamp: todayStamp,
     initHeader: initHeader,
     initFooter: initFooter,
-    applyTheme: applyTheme,
-    toggleTheme: toggleTheme,
     enableSwipeDismiss: enableSwipeDismiss,
     reduceMotion: reduceMotion
   };
