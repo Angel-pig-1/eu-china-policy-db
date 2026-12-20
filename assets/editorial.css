@@ -649,3 +649,45 @@ html.dark .hero-cta .btn-primary {
   background: var(--archive-gold) !important;
 }
 html.dark .hero-cta .btn-primary:hover { background: #edcf83 !important; }
+
+/* Documentary photography */
+.section--photos { background: var(--surface); border-bottom: 1px solid var(--line); }
+.photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.photo-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  background: var(--archive-navy);
+  border: 1px solid var(--archive-navy);
+  text-decoration: none;
+}
+.photo-frame { aspect-ratio: 8 / 5; overflow: hidden; background: #dce3e8; }
+.photo-frame img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.photo-card-body { flex: 1; padding: 20px 22px 18px; }
+.photo-kicker { display: block; margin-bottom: 10px; color: #c9d6e1; font-family: var(--sans); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; }
+.photo-card h3 { margin: 0 0 22px; color: #fff; font-family: var(--serif); font-size: clamp(21px, 2vw, 27px); line-height: 1.35; letter-spacing: 0.02em; }
+.photo-card-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 14px;
+  border-top: 1px solid rgb(255 255 255 / 0.25);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.05em;
+}
+.photo-card-link span { color: var(--archive-gold); font-size: 18px; }
+.photo-card:hover, .photo-card:focus-visible { background: var(--archive-blue); }
+.photo-card:focus-visible { outline: 3px solid var(--archive-gold); outline-offset: 3px; }
+.photo-credits { margin: 15px 0 0; text-align: right; font-size: 11px; }
+.photo-credits a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.photo-credits a:hover { color: var(--accent-strong); }
+@media (max-width: 900px) { .photo-grid { gap: 16px; } .photo-card-body { padding: 17px 16px 15px; } }
+@media (max-width: 600px) {
+  .photo-grid { grid-template-columns: 1fr; gap: 22px; }
+  .photo-card-body { padding: 20px; }
+  .photo-card h3 { margin-bottom: 18px; font-size: 25px; }
+  .photo-credits { text-align: left; }
+}
