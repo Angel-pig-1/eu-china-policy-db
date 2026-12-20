@@ -175,7 +175,7 @@
       themeMeta.setAttribute('data-current-theme', '');
       document.head.appendChild(themeMeta);
     }
-    themeMeta.setAttribute('content', mode === 'dark' ? '#0b0b0d' : '#f5f5f7');
+    themeMeta.setAttribute('content', '#102d49');
   }
   function toggleTheme() {
     applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true);
@@ -297,6 +297,10 @@
 
     mount.className = 'site-header';
     mount.innerHTML =
+      '<div class="utility-bar"><div class="utility-inner">' +
+        '<span>北京外国语大学 · 欧盟与区域发展研究中心</span>' +
+        '<span>EU–CHINA POLICY ARCHIVE</span>' +
+      '</div></div>' +
       '<div class="header-inner">' +
         '<a class="brand" href="index.html" aria-label="CEA 中欧档案，返回首页">' +
           brandMark() +
@@ -304,6 +308,10 @@
           '<span class="brand-sub">中欧档案</span></span>' +
         '</a>' +
         '<nav class="main-nav" aria-label="主导航"><ul>' + navHTML + '</ul></nav>' +
+        '<form class="header-search" action="policies.html" method="get" role="search">' +
+          '<input type="search" name="q" placeholder="搜索档案" aria-label="站内政策检索" enterkeyhint="search">' +
+          '<button type="submit" aria-label="提交检索">' + icon('search') + '</button>' +
+        '</form>' +
         '<div class="header-actions">' +
           '<button type="button" class="icon-btn" data-theme-toggle aria-pressed="false" aria-label="切换主题"></button>' +
           '<button type="button" class="icon-btn menu-btn" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">' + icon('menu') + '</button>' +
