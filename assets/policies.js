@@ -550,11 +550,21 @@
     if (!isSummary && !originalLoaded && tabRefs.d.file) {
       var mount = elDetailInner.querySelector('#original-mount');
       if (mount) {
-        var f = document.createElement('iframe');
-        f.loading = 'lazy';
-        f.src = policyFileUrl(tabRefs.d.file);
-        f.title = '原始文件：' + tabRefs.d.name;
-        mount.appendChild(f);
+        var item = tabRefs.d;
+        var fileUrl = policyFileUrl(item.file);
+        if (/^https?:\/\//.test(item.file)) {
+          var fallback = document.createElement('div');
+          fallback.className = 'original-missing';
+          fallback.innerHTML = '<p>原文由外部服务器提供，可直接打开或下载完整文件。</p>' +
+            '<a class="btn" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">打开 / 下载原文</a>';
+          mount.appendChild(fallback);
+        } else {
+          var f = document.createElement('iframe');
+          f.loading = 'lazy';
+          f.src = fileUrl;
+          f.title = '原始文件：' + item.name;
+          mount.appendChild(f);
+        }
         originalLoaded = true;
       }
     }

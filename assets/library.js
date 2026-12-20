@@ -505,33 +505,13 @@
         } else if (item.external && String(item.fmt).toLowerCase() === 'pdf') {
           var fallback = document.createElement('div');
           fallback.className = 'original-missing';
-          fallback.innerHTML = '<p>原文 PDF 已收录。若站内预览尚未启用，可直接打开或下载完整附件。</p><a class="btn" href="' + esc(item.file) + '" target="_blank" rel="noopener">打开 / 下载 PDF</a>';
+          fallback.innerHTML = '<p>原文 PDF 已收录，可直接打开或下载完整附件。</p><a class="btn" href="' + esc(item.file) + '" target="_blank" rel="noopener">打开 / 下载 PDF</a>';
           mount.appendChild(fallback);
-          var releasePrefix = 'https://github.com/Angel-pig-1/eu-china-policy-db/releases/download/';
-          if (item.file.indexOf(releasePrefix) === 0) {
-            var proxyUrl = new URL('/pdf-proxy/' + item.file.slice(releasePrefix.length), location.href).href;
-            fetch(proxyUrl, { method: 'HEAD' }).then(function (response) {
-              if (!response.ok || !response.headers.get('Content-Type').includes('application/pdf')) return;
-              var viewer = new URL('assets/pdfjs/web/viewer.html', location.href);
-              viewer.searchParams.set('file', proxyUrl);
-              var hostedFrame = document.createElement('iframe');
-              hostedFrame.loading = 'lazy';
-              hostedFrame.src = viewer.href;
-              hostedFrame.title = '原始文献：' + displayTitle(item.title, item);
-              fallback.replaceWith(hostedFrame);
-            }).catch(function () {});
-          }
         } else {
           var f = document.createElement('iframe');
           f.loading = 'lazy';
           var fileUrl = Site.fileUrl(item.file);
-          if (String(item.fmt).toLowerCase() === 'pdf') {
-            var viewer = new URL('assets/pdfjs/web/viewer.html', location.href);
-            viewer.searchParams.set('file', new URL(fileUrl, location.href).href);
-            f.src = viewer.href;
-          } else {
-            f.src = fileUrl;
-          }
+          f.src = fileUrl;
           f.title = '原始文献：' + displayTitle(item.title, item);
           mount.appendChild(f);
         }

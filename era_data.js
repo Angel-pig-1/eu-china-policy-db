@@ -9079,7 +9079,7 @@ const ERA=[
     ],
     "file": "https://github.com/Angel-pig-1/eu-china-policy-db/releases/download/era-07/ERA-0522_DE.pdf",
     "fmt": "pdf",
-    "sizeKB": 233,
+    "sizeKB": 80,
     "src": "https://eu-anti-discrimination-law.era.int/oldoku/Adiskri/01_Overview/116DV41_Sledzinska_DE.pdf",
     "external": true,
     "hosted": true
@@ -9493,7 +9493,7 @@ const ERA=[
     ],
     "file": "https://github.com/Angel-pig-1/eu-china-policy-db/releases/download/era-07/ERA-0540_DE.pdf",
     "fmt": "pdf",
-    "sizeKB": 300,
+    "sizeKB": 140,
     "src": "https://eu-anti-discrimination-law.era.int/oldoku/Adiskri/01_Overview/123DV109_Goulas_DE.pdf",
     "external": true,
     "hosted": true
@@ -9539,7 +9539,7 @@ const ERA=[
     ],
     "file": "https://github.com/Angel-pig-1/eu-china-policy-db/releases/download/era-07/ERA-0542_FR.pdf",
     "fmt": "pdf",
-    "sizeKB": 295,
+    "sizeKB": 154,
     "src": "https://eu-anti-discrimination-law.era.int/oldoku/Adiskri/01_Overview/123DV109_Goulas_FR.pdf",
     "external": true,
     "hosted": true
