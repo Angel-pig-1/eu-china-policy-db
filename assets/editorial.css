@@ -908,3 +908,16 @@ html[data-cea-dark] .hero-cta .btn-primary:hover { background: #edcf83 !importan
   .home-context-content h2 { font-size: 32px; }
   .collection-banner { height: 104px; margin-top: 14px; }
 }
+
+.app-head-row { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
+.app-title { font-family: var(--sans); font-size: clamp(38px, 4vw, 48px); font-weight: 750; line-height: 1.15; }
+.app-desc { flex: 1; min-width: 320px; color: var(--text); font-size: 18px; font-weight: 600; line-height: 1.7; }
+.page-back a { font-size: 16px; font-weight: 600; }
+.filter-bar select, .filter-bar input { font-size: 15px; font-weight: 500; }
+.row-title-zh { font-size: 16px; font-weight: 650; }
+.result-row { transition: background-color 100ms linear; }
+@media (max-width: 600px) {
+  .app-head-row { align-items: flex-start; gap: 10px; }
+  .app-title { font-size: 38px; }
+  .app-desc { min-width: 0; font-size: 16px; }
+}

@@ -694,12 +694,4 @@ const LEGAL = [
     "statusZh": "欧盟官方文件；已收录原文PDF。",
     "source": "official"
   }
-]fficial"
-  }
-]fficial"
-  }
-]fficial"
-  }
-]": "ext"
-  }
 ];

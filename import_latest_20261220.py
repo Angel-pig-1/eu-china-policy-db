@@ -17,7 +17,7 @@ def load_const(filename, name):
     if not match:
         raise ValueError(filename + ' missing ' + name)
     value, end = json.JSONDecoder().raw_decode(text[match.end():])
-    return value, match.end(), end
+    return value, match.end(), match.end() + end
 
 
 def write_const(filename, name, value):

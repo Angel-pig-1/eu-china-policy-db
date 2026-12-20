@@ -22,12 +22,30 @@ def main():
     packed = gzip.compress(payload, compresslevel=9, mtime=0)
     (REPO / 'library_bundle.json.gz').write_bytes(packed)
     version = hashlib.sha256(payload).hexdigest()[:10]
+    all_items = data['LIB'] + data['ERA'] + data['LONGTERM'] + data['LEAD']
+    groups = {}
+    for item in all_items:
+        groups.setdefault(item.get('coll', ''), []).append(item)
+    preview_collections = {}
+    fields = ['id', 'title', 'date', 'side', 'coll', 'collName', 'cat', 'type', 'inst', 'fmt']
+    for coll, items in groups.items():
+        items.sort(key=lambda d: (str(d.get('coll', '')), str(d.get('cat', '')), str(d.get('title', ''))))
+        preview_collections[coll] = {
+            'name': items[0].get('collName', coll), 'count': len(items),
+            'rows': [{key: d.get(key, '') for key in fields} for d in items[:24]],
+        }
+    preview = {'total': len(all_items), 'collections': preview_collections}
+    preview_payload = json.dumps(preview, ensure_ascii=False, separators=(',', ':'))
+    (REPO / 'assets' / 'library_preview.js').write_text('window.LIBRARY_PREVIEW=' + preview_payload + ';\n', encoding='utf-8')
     html_path = REPO / 'library.html'
     html = html_path.read_text(encoding='utf-8')
     html = re.sub(r"window\.LIBRARY_BUNDLE_VERSION='[^']*'", "window.LIBRARY_BUNDLE_VERSION='" + version + "'", html)
     html = re.sub(r"library_bundle\.json\.gz\?v=[^\"']+", 'library_bundle.json.gz?v=' + version, html)
+    html = re.sub(r"assets/library_preview\.js\?v=[^\"']+", 'assets/library_preview.js?v=' + version, html)
+    fallback = '[' + ','.join(repr(name + '.js?v=' + version) for name in ['library_data', 'era_data', 'longterm_data', 'leadership_data']) + ']'
+    html = re.sub(r"window\.LIBRARY_FALLBACK=\[[^;]+;", 'window.LIBRARY_FALLBACK=' + fallback + ';', html)
     html_path.write_text(html, encoding='utf-8')
-    print('文献数据包', len(payload), '→', len(packed), '字节，压缩至', f'{len(packed)/len(payload):.1%}', '版本', version)
+    print('轻量首屏', len(preview_payload), '字符；完整数据包', len(payload), '→', len(packed), '字节，版本', version)
 
 
 if __name__ == '__main__':

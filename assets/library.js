@@ -4,7 +4,7 @@
    ========================================================================== */
 (function () {
   'use strict';
-
+  window.LIBRARY_SHELL_ACTIVE = false;
   var esc = Site.escapeHTML;
   var LIB_ALL = (typeof LIB !== 'undefined') ? LIB : [];
   if (typeof ERA !== 'undefined') LIB_ALL = LIB_ALL.concat(ERA);
@@ -216,8 +216,8 @@
 
   /* ---------- 渲染 ---------- */
   var COLL_BANNERS = {
-    '01': 'eu-china-summit.jpg', '02': 'eu-flags.jpg', '03': 'parliament.jpg',
-    '04': 'parliament.jpg', '06': 'eu-flags.jpg', '07': 'parliament.jpg', '08': 'library.jpg'
+    '01': 'eu-china-summit.webp', '02': 'eu-flags.webp', '03': 'parliament.webp',
+    '04': 'parliament.webp', '06': 'eu-flags.webp', '07': 'parliament.webp', '08': 'library.webp'
   };
   function renderCollectionBanner() {
     var banner = document.getElementById('collection-banner');
@@ -794,6 +794,7 @@
   syncControls();
   elDetailInner.innerHTML = placeholderHTML();
   applyFilters();
+  elList.removeAttribute('aria-busy');
   if (state.selectedId) selectItem(state.selectedId, false);
   else syncDetailMode();
 })();

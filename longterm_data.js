@@ -40744,10 +40744,4 @@ const LONGTERM=[
     "external": false,
     "hosted": false
   }
-]d": false
-  }
-]d": false
-  }
-]d": false
-  }
-]hosted": true}];
+];

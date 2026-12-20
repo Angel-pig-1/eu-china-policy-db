@@ -7,6 +7,11 @@
   'use strict';
 
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* offline caching is optional */ });
+    }, { once: true });
+  }
 
   /* ---------------- 图标（内联 SVG，无外部资源） ---------------- */
   var ICONS = {
@@ -253,7 +258,7 @@
   ];
 
   function brandMark() {
-    return '<img class="brand-mark" src="assets/brand-color.png" alt="" width="60" height="60" loading="eager" decoding="async">';
+    return '<img class="brand-mark" src="assets/brand-color-128.png" alt="" width="60" height="60" loading="eager" decoding="async">';
   }
 
   function initHeader(activeKey) {
@@ -482,7 +487,7 @@
       '<div class="footer-inner">' +
         '<div class="footer-main">' +
           '<div class="footer-identity">' +
-            '<a href="index.html" aria-label="返回中欧档案首页"><img class="footer-seal" src="assets/brand-color.png" width="124" height="124" alt="北外欧洲研究徽章"></a>' +
+            '<a class="footer-seal-link" href="index.html" aria-label="返回中欧档案首页"><img class="footer-seal" src="assets/brand-color-256.png" width="124" height="124" alt="北外欧洲研究徽章"></a>' +
             '<div><a class="footer-site-name" href="index.html">中欧档案</a>' +
             '<p class="footer-institution">北京外国语大学<br>欧盟与区域发展研究中心</p></div>' +
           '</div>' +
@@ -492,7 +497,7 @@
             }).join('') +
           '</nav>' +
           '<div class="footer-wechat">' +
-            '<a href="assets/wechat-qr.png" target="_blank" rel="noopener" aria-label="查看官方微信公众号二维码"><img src="assets/wechat-qr.png" width="174" height="174" alt="BFSU欧洲研究微信公众号二维码" loading="lazy" decoding="async"></a>' +
+            '<a href="assets/wechat-qr.png" target="_blank" rel="noopener" aria-label="查看官方微信公众号二维码"><img src="assets/wechat-qr.webp" width="174" height="174" alt="BFSU欧洲研究微信公众号二维码" loading="eager" fetchpriority="low" decoding="async"></a>' +
             '<div><p>北外欧盟中心</p><span>官方微信公众号</span></div>' +
           '</div>' +
         '</div>' +
