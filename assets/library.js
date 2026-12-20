@@ -215,7 +215,33 @@
   }
 
   /* ---------- 渲染 ---------- */
+  var COLL_BANNERS = {
+    '01': 'eu-china-summit.jpg', '02': 'eu-flags.jpg', '03': 'parliament.jpg',
+    '04': 'parliament.jpg', '06': 'eu-flags.jpg', '07': 'parliament.jpg', '08': 'library.jpg'
+  };
+  function renderCollectionBanner() {
+    var banner = document.getElementById('collection-banner');
+    if (state.coll === 'all' || !COLL_BANNERS[state.coll]) {
+      if (banner) banner.remove();
+      return;
+    }
+    if (!banner) {
+      banner = document.createElement('img');
+      banner.id = 'collection-banner';
+      banner.className = 'collection-banner';
+      banner.loading = 'lazy';
+      banner.decoding = 'async';
+      banner.fetchPriority = 'low';
+      document.querySelector('.app-head').appendChild(banner);
+    }
+    var src = 'assets/photos/banners/' + COLL_BANNERS[state.coll];
+    if (banner.getAttribute('src') !== src) banner.src = src;
+    banner.alt = COLL_DEFS[state.coll].name + '专题配图';
+    banner.width = 960;
+    banner.height = 540;
+  }
   function renderAll() {
+    renderCollectionBanner();
     renderCount();
     renderChips();
     renderList();
@@ -254,7 +280,7 @@
     return '<span class="badge ' + cls + '">' + esc(side) + '</span>';
   }
 
-  var PAGE_SIZE = 120;
+  var PAGE_SIZE = mobileQuery.matches ? 60 : 100;
   var renderedCount = 0;
   var listSentinel = null;
   var listObserver = null;

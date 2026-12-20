@@ -25,6 +25,7 @@ def main():
     html_path = REPO / 'library.html'
     html = html_path.read_text(encoding='utf-8')
     html = re.sub(r"window\.LIBRARY_BUNDLE_VERSION='[^']*'", "window.LIBRARY_BUNDLE_VERSION='" + version + "'", html)
+    html = re.sub(r"library_bundle\.json\.gz\?v=[^\"']+", 'library_bundle.json.gz?v=' + version, html)
     html_path.write_text(html, encoding='utf-8')
     print('文献数据包', len(payload), '→', len(packed), '字节，压缩至', f'{len(packed)/len(payload):.1%}', '版本', version)
 
