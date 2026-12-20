@@ -16,7 +16,10 @@ def load_const(filename, name):
 
 
 def main():
+    import subprocess
+    subprocess.run(['python3', str(REPO / 'build_policy_archive.py')], check=True)
     policies = load_const('data.js', 'DATA') + load_const('legal_data.js', 'LEGAL')
+    policies += load_const('policy_data.js', 'POLICY_ARCHIVE')
     speeches_text = (REPO / 'leadership_data.js').read_text(encoding='utf-8')
     lead_start = speeches_text.index('const LEAD=') + len('const LEAD=')
     lead = json.JSONDecoder().raw_decode(speeches_text[lead_start:].lstrip())[0]

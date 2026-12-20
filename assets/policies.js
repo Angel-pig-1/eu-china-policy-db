@@ -9,6 +9,12 @@
   var DATA_ALL = (typeof DATA !== 'undefined') ? DATA : [];
   if (typeof LEGAL !== 'undefined') DATA_ALL = DATA_ALL.concat(LEGAL);
   if (typeof LEAD_POLICY !== 'undefined') DATA_ALL = DATA_ALL.concat(LEAD_POLICY);
+  if (typeof POLICY_ARCHIVE !== 'undefined') DATA_ALL = DATA_ALL.concat(POLICY_ARCHIVE);
+
+  function policyFileUrl(file) {
+    if (/^https?:\/\//.test(file)) return file;
+    return Site.fileUrl(/^(originals|library)\//.test(file) ? file : 'originals/' + file);
+  }
 
   /* ---------- 派生数据（全部运行时计算） ---------- */
   var NUM = {}; // id -> 三位档案序号
@@ -25,7 +31,7 @@
 
   /* ---------- 状态 ---------- */
   var state = { q: '', side: 'all', year: 'all', source: 'all', sort: 'desc', selectedId: null, rows: [] };
-  var validSides = { all: 1, EU: 1, CN: 1 };
+  var validSides = { all: 1, EU: 1, CN: 1, INTL: 1 };
   var validSources = { all: 1, ices: 1, ext: 1 };
   var validSorts = { desc: 1, asc: 1, title: 1 };
 
@@ -323,7 +329,7 @@
 
   function detailHTML(d) {
     var srcLabel = d.source === 'ices' ? '核心收录' : '延伸收录';
-    var fileUrl = d.file ? Site.fileUrl('originals/' + d.file) : null;
+    var fileUrl = d.file ? policyFileUrl(d.file) : null;
     var link = location.origin === 'null' || location.origin === 'file://'
       ? location.pathname + '?id=' + encodeURIComponent(d.id)
       : location.origin + location.pathname + '?id=' + encodeURIComponent(d.id);
@@ -546,7 +552,7 @@
       if (mount) {
         var f = document.createElement('iframe');
         f.loading = 'lazy';
-        f.src = Site.fileUrl('originals/' + tabRefs.d.file);
+        f.src = policyFileUrl(tabRefs.d.file);
         f.title = '原始文件：' + tabRefs.d.name;
         mount.appendChild(f);
         originalLoaded = true;
