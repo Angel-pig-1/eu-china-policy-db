@@ -643,3 +643,9 @@ html.dark .index-stat { border-right-color: var(--line); border-bottom-color: va
 html.dark .index-actions a { color: #e6edf2; background: #162635; border-color: var(--line); }
 html.dark .hero-cta .btn { color: #e6edf2; border-color: #8296a8; }
 html.dark .hero-cta .btn-primary { color: #102238; border-color: var(--archive-gold); }
+
+html.dark .hero-cta .btn-primary {
+  color: #102238 !important;
+  background: var(--archive-gold) !important;
+}
+html.dark .hero-cta .btn-primary:hover { background: #edcf83 !important; }
