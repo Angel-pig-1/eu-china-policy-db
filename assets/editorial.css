@@ -231,7 +231,7 @@ body::before, body::after { display: none !important; }
 }
 .hero-search {
   max-width: 620px;
-  margin: 0 0 22px;
+  margin: 0 0 14px;
   display: flex;
   align-items: stretch;
 }
@@ -259,7 +259,7 @@ body::before, body::after { display: none !important; }
   cursor: pointer;
 }
 .hero-search > button:hover { background: #edcf83; }
-.hero-cta { gap: 12px; }
+.hero-cta { gap: 14px; }
 .hero-cta .btn {
   min-height: 44px;
   padding: 11px 22px;
@@ -1438,8 +1438,8 @@ html[data-cea-dark] .hero-cta .btn-primary:hover { background: #edcf83 !importan
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-top: 14px;
+  gap: 10px;
+  margin: 0 0 26px;
 }
 .hero-quick-tags .quick-label {
   color: #d6e0e8;
