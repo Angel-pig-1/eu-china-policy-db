@@ -59,4 +59,44 @@ CEA 中欧档案 — 首页影像来源与许可
    核验及获取日期：2026-12-21
    本站版本仅作等比例缩放及 WebP/JPEG 压缩，并依同一 CC BY-SA 4.0 许可提供。
 
+7. assets/photos/slide-trade-talk-2026.webp 及 slide-trade-talk-2026-1024.webp
+   内容：2026年10月9日中欧贸易投资磋商机制第二次例会双方代表团北京会谈
+   原题：Visit of Maroš Šefčovič, to China (P-070565-00-21).jpg
+   作者：Andrea Verdelli / European Union (EC Audiovisual Service)
+   来源：https://commons.wikimedia.org/wiki/File:Visit_of_Maro%C5%A1_%C5%A0ef%C4%8Dovi%C4%8D,_to_China_(P-070565-00-21).jpg
+   原始出处：https://audiovisual.ec.europa.eu/en/media/photo/P-070565/00-21
+   许可：Creative Commons Attribution 4.0 International (CC BY 4.0)
+   核验及获取日期：2026-12-21
+   本站版本仅作等比例缩放及 WebP 压缩。
+
+8. assets/photos/slide-mofcom-2026.webp
+   内容：2026年10月9日商务部部长王文涛与欧委会委员谢夫乔维奇在北京握手
+   原题：Visit of Maroš Šefčovič, to China (P-070565-00-15).jpg
+   作者：European Union (EC Audiovisual Service)
+   来源：https://commons.wikimedia.org/wiki/File:Visit_of_Maro%C5%A1_%C5%A0ef%C4%8Dovi%C4%8D,_to_China_(P-070565-00-15).jpg
+   原始出处：https://audiovisual.ec.europa.eu/en/media/photo/P-070565/00-15
+   许可：Creative Commons Attribution 4.0 International (CC BY 4.0)
+   核验及获取日期：2026-12-21
+   本站版本仅作等比例缩放及 WebP 压缩。
+
+9. assets/photos/slide-climate-2025.webp
+   内容：2025年7月14日中欧气候与绿色转型高层对话代表团圆桌会议
+   原题：Visit of Teresa Ribera, Executive Vice-President of the European Commission, Wopke Hoekstra, Jessika Roswall and Dan Jørgensen, European Commissioners, to China (P-067454-00-10).jpg
+   作者：Dan Sandoval / FACTSTORY / EC Audiovisual Service
+   来源：https://commons.wikimedia.org/wiki/File:Visit_of_Teresa_Ribera,_Executive_Vice-President_of_the_European_Commission,_Wopke_Hoekstra,_Jessika_Roswall_and_Dan_J%C3%B8rgensen,_European_Commissioners,_to_China_(P-067454-00-10).jpg
+   原始出处：https://audiovisual.ec.europa.eu/en/media/photo/P-067454/00-10
+   许可：Creative Commons Attribution 4.0 International (CC BY 4.0)
+   核验及获取日期：2026-12-21
+   本站版本仅作等比例缩放及 WebP 压缩。
+
+10. assets/photos/slide-strategic-2025.webp
+    内容：2025年7月2日王毅与欧盟外交与安全政策高级代表卡拉斯在布鲁塞尔出席第十三届中欧战略对话
+    原题：Wang Yi meeting Kaja Kallas (2025-07-03).jpg
+    作者/机构：European Union
+    来源：https://commons.wikimedia.org/wiki/File:Wang_Yi_meeting_Kaja_Kallas_(2025-07-03).jpg
+    原始出处：https://newsroom.consilium.europa.eu/events/20250702-eu-hr-kallas-co-chairs-the-13th-eu-china-strategic-dialogue/
+    许可：Attribution（欧洲理事会官方署名许可，以来源页说明为准）
+    核验及获取日期：2026-12-21
+    本站版本仅作等比例缩放及 WebP 压缩。
+
 Wikimedia Commons 是文件托管与来源核验平台，并非上述照片的统一版权方；各照片权利与许可以其上列来源页为准。

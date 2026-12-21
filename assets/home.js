@@ -94,6 +94,83 @@
       '<span class="coll-count">' + d.count + ' 条文献</span><span class="coll-arrow">进入专题 →</span></a>';
   }).join('');
 
+  /* CIA 风格极简首屏轮播：支持箭头、底栏切换、键盘左右键、触摸/鼠标滑动与悬停暂停 */
+  (function initHeroCarousel() {
+    var root = document.getElementById('hero-carousel');
+    if (!root) return;
+    var slides = Array.prototype.slice.call(root.querySelectorAll('.hc-slide'));
+    var dots = Array.prototype.slice.call(root.querySelectorAll('.hc-dot'));
+    var prevBtn = document.getElementById('hc-prev');
+    var nextBtn = document.getElementById('hc-next');
+    if (slides.length < 2) return;
+
+    var cur = 0;
+    var timer = null;
+    var paused = false;
+
+    function go(nextIdx) {
+      var idx = (nextIdx + slides.length) % slides.length;
+      if (idx === cur) return;
+      slides[cur].classList.remove('is-active');
+      slides[cur].setAttribute('aria-hidden', 'true');
+      dots[cur].classList.remove('is-active');
+      dots[cur].setAttribute('aria-selected', 'false');
+
+      cur = idx;
+      var active = slides[cur];
+      var lazyImg = active.querySelector('img[loading="lazy"]');
+      if (lazyImg) lazyImg.loading = 'eager';
+      active.classList.add('is-active');
+      active.setAttribute('aria-hidden', 'false');
+      dots[cur].classList.add('is-active');
+      dots[cur].setAttribute('aria-selected', 'true');
+    }
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function start() {
+      stop();
+      if (paused || Site.reduceMotion || document.hidden) return;
+      timer = setInterval(function () { go(cur + 1); }, 6500);
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { go(cur - 1); start(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { go(cur + 1); start(); });
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        var to = parseInt(dot.getAttribute('data-to'), 10);
+        if (!isNaN(to)) { go(to); start(); }
+      });
+    });
+
+    root.addEventListener('mouseenter', function () { paused = true; stop(); });
+    root.addEventListener('mouseleave', function () { paused = false; start(); });
+    root.addEventListener('focusin', function () { paused = true; stop(); });
+    root.addEventListener('focusout', function () { paused = false; start(); });
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); start(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); start(); }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop(); else start();
+    });
+
+    var startX = null;
+    root.addEventListener('touchstart', function (e) {
+      startX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
+    }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+      if (startX === null) return;
+      var endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : startX;
+      var dx = endX - startX;
+      startX = null;
+      if (Math.abs(dx) > 48) { go(dx < 0 ? cur + 1 : cur - 1); start(); }
+    }, { passive: true });
+
+    start();
+  })();
+
   /* 首页空闲时静默预缓存政策包与高频专题分片，点击进入可接近秒开 */
   function prefetchArchives() {
     var conn = navigator.connection;

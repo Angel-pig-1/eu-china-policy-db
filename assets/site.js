@@ -528,7 +528,9 @@
       if (e.key !== '/' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       var t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-      var targetInput = document.querySelector('#f-q, .hero-search input[type="search"], .header-search input[type="search"]');
+      var targetInput = document.querySelector('#f-q') ||
+        document.querySelector('.hero-search input[type="search"]') ||
+        document.querySelector('.header-search input[type="search"]');
       if (!targetInput) return;
       e.preventDefault();
       targetInput.focus();
