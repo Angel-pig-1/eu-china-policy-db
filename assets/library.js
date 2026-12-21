@@ -15,7 +15,7 @@
   var NUM = {};
   LIB_ALL.forEach(function (d, i) { NUM[d.id] = String(i + 1).padStart(3, '0'); });
 
-  var COLL_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08'];
+  var COLL_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08', '09'];
   var COLL_DEFS = {};
   var TOTAL_EXPECTED = (window.LIBRARY_PREVIEW && window.LIBRARY_PREVIEW.total) || LIB_ALL.length;
   function rebuildIndexes(items) {
@@ -278,9 +278,10 @@
     '03': { file: 'eu-china-summit-2025.webp', w: 1600, h: 900, pos: 'center 26%' },
     '04': { file: 'eu-china-summit-2025.webp', w: 1600, h: 900, pos: 'center 26%' },
     '05': { file: 'research-library.webp', w: 800, h: 500, pos: 'center 34%' },
-    '06': { file: 'europa-building.webp', w: 1040, h: 780, pos: 'center 45%' },
-    '07': { file: 'european-parliament.webp', w: 800, h: 500, pos: 'center 62%' },
-    '08': { file: 'europa-building.webp', w: 1040, h: 780, pos: 'center 45%' }
+    '06': { file: 'research-library.webp', w: 800, h: 500, pos: 'center 34%' },
+    '07': { file: 'europa-building.webp', w: 1040, h: 780, pos: 'center 45%' },
+    '08': { file: 'european-parliament.webp', w: 800, h: 500, pos: 'center 62%' },
+    '09': { file: 'europa-building.webp', w: 1040, h: 780, pos: 'center 45%' }
   };
   function renderCollectionBanner() {
     var banner = document.getElementById('collection-banner');
@@ -571,11 +572,12 @@
         } else if (item.external && String(item.fmt).toLowerCase() === 'pdf') {
           var fallback = document.createElement('div');
           fallback.className = 'original-missing';
+          var pdfHref = Site.resolvePdfUrl ? Site.resolvePdfUrl(item.file) : item.file;
           var sz = item.sizeKB ? '（约 ' + (item.sizeKB >= 1024 ? (item.sizeKB / 1024).toFixed(1) + ' MB' : item.sizeKB + ' KB') + '）' : '';
           fallback.innerHTML = '<p>原文 PDF 已托管归档' + esc(sz) + '，可新窗口在线打开或直接下载。</p>' +
             '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
-            '<a class="btn btn-primary" href="' + esc(item.file) + '" target="_blank" rel="noopener">新窗口打开 PDF</a>' +
-            '<a class="btn" href="' + esc(item.file) + '" download rel="noopener">直接下载</a>' +
+            '<a class="btn btn-primary" href="' + esc(pdfHref) + '" target="_blank" rel="noopener">新窗口打开 PDF</a>' +
+            '<a class="btn" href="' + esc(pdfHref) + '" download rel="noopener">直接下载</a>' +
             '</div>';
           mount.appendChild(fallback);
         } else {
@@ -809,6 +811,24 @@
   });
 
   /* ---------- 列表交互 ---------- */
+  /* 悬停预取本地 PDF，点击「原始文献」即可瞬开 */
+  var prefetchedPdfs = {};
+  elList.addEventListener('pointerenter', function (ev) {
+    var row = ev.target && ev.target.closest ? ev.target.closest('a[data-id]') : null;
+    if (!row) return;
+    var conn = navigator.connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+    var item = findItem(row.dataset.id);
+    if (!item || !item.file || item.external || String(item.fmt).toLowerCase() !== 'pdf') return;
+    var url = Site.fileUrl(item.file);
+    if (prefetchedPdfs[url]) return;
+    prefetchedPdfs[url] = 1;
+    var link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = url;
+    document.head.appendChild(link);
+  }, true);
+
   elList.addEventListener('click', function (ev) {
     var row = ev.target.closest('a[data-id]');
     if (!row || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;

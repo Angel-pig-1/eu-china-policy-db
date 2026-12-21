@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Canonical academic-genre taxonomy for CEA archive (01-08).
+"""Canonical 9-category academic-genre taxonomy for CEA archive (01-09).
 
-Transforms legacy collection buckets (which mixed themes like '航天法' and formats)
-into clean genre-based categories while preserving the original subject in `topic`
-and `tags`.
+Splits academic papers into Chinese (05) and Foreign-language (06), eliminates
+fragmented historical buckets (e.g., standalone '航天法'), and preserves the
+original subject label inside `topic` and `tags` for cross-search.
 """
 import re
 
@@ -12,14 +12,22 @@ GENRE_DEFS = {
     '02': '官方政策文件',
     '03': '会议公报与纪要',
     '04': '领导讲话与声明',
-    '05': '学术论文',
-    '06': '智库报告与社会评论',
-    '07': '法律实务与案例资料',
-    '08': '公开数据与索引',
+    '05': '中文学术论文',
+    '06': '外语学术论文',
+    '07': '智库报告与社会评论',
+    '08': '法律实务与案例资料',
+    '09': '公开数据与索引',
 }
 
-GENRE_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08']
+GENRE_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08', '09']
 
+_RE_CJK = re.compile(r'[\u4e00-\u9fff]')
+_RE_FOREIGN_INST = re.compile(
+    r'(arxiv|bis\b|eui\b|ecb\b|bruegel|springer|elsevier|wiley|taylor|cambridge|'
+    r'oxford|ssrn|routledge|journal of|working paper|law review|frontiers|'
+    r'zeitschrift|political science|energy policy|senedd)',
+    re.I,
+)
 _RE_MEETING = re.compile(
     r'(公报|communiqu[eé]|council conclusions|european council conclusions|结论|'
     r'纪要|minutes|会议记录|峰会联合声明|峰会新闻稿|joint statement.*summit|'
@@ -29,7 +37,7 @@ _RE_MEETING = re.compile(
     re.I,
 )
 _RE_TREATY_LAW = re.compile(
-    r'(条约|公约|协定|条例|指令|法律|法案|决定|规则|白皮书除外|'
+    r'(条约|公约|协定|条例|指令|法律|法案|决定|规则|'
     r'regulation|directive|treaty|convention|agreement|act\b|protocol|statute|decree|'
     r'constitution|code\b|legislation|decision\b)',
     re.I,
@@ -40,7 +48,7 @@ _RE_ACADEMIC = re.compile(
     re.I,
 )
 _RE_SPEECH = re.compile(
-    r'(讲话|致辞|演讲|发言|开口声明|开幕声明|keynote|speech|remarks|address|statement after summit)',
+    r'(讲话|致辞|演讲|发言|开幕声明|keynote|speech|remarks|address|statement after summit)',
     re.I,
 )
 _RE_THINK_TANK = re.compile(
@@ -49,6 +57,35 @@ _RE_THINK_TANK = re.compile(
     re.I,
 )
 _RE_DATA = re.compile(r'(数据集|dataset|statistics|清单索引|索引表|index\b)', re.I)
+
+
+def is_chinese_paper(item):
+    """Distinguish Chinese-language academic papers (05) from foreign-language (06)."""
+    lang = str(item.get('lang') or '').lower()
+    if lang.startswith('zh') or 'cn' in lang:
+        return True
+    if lang.startswith(('en', 'fr', 'de', 'es', 'it', 'pt', 'nl', 'pl', 'ru')):
+        return False
+    orig = str(item.get('originalTitle') or '').strip()
+    title = str(item.get('title') or '').strip()
+    fname = str(item.get('file') or '').split('/')[-1]
+    inst = str(item.get('inst') or '').strip()
+    tags_s = ' '.join(str(x) for x in (item.get('tags') or []))
+    cat = str(item.get('cat') or '')
+    if 'cnki' in fname.lower() or '知网' in (inst + tags_s + cat):
+        return True
+    if orig and not _RE_CJK.search(orig) and len(orig) > 10:
+        return False
+    if _RE_FOREIGN_INST.search(inst + ' ' + fname):
+        return False
+    cleaned_fname = re.sub(r'^(CNKI|STD|LONGTERM|LAW|ERA|LEAD|TT|EU)_?', '', fname, flags=re.I)
+    if _RE_CJK.search(cleaned_fname) and not re.search(r'[A-Za-z]{6,}', cleaned_fname):
+        return True
+    if _RE_CJK.search(title) and not re.search(r'[A-Za-z]{12,}', title + ' ' + fname):
+        return True
+    if _RE_CJK.search(title) and len(_RE_CJK.findall(title)) > 8 and not _RE_FOREIGN_INST.search(inst):
+        return True
+    return False
 
 
 def classify_genre(item):
@@ -61,19 +98,18 @@ def classify_genre(item):
     fmt = str(item.get('fmt') or '').strip().lower()
     combined = f'{title} {orig} {cat} {inst}'
 
-    # 08: Public datasets & indexes
+    # 09: Public datasets & indexes
     if t in ('公开数据集', '清单索引') or fmt in ('csv', 'json', 'xlsx', 'zip'):
-        return '08', GENRE_DEFS['08']
+        return '09', GENRE_DEFS['09']
 
-    # 07: ERA / case-law practical legal training materials
+    # 08: ERA / case-law practical legal training materials
     if t == '法律研究资料':
-        return '07', GENRE_DEFS['07']
+        return '08', GENRE_DEFS['08']
 
     # 03: Meeting communiqués, council conclusions, summit joint statements
     if t in ('智库公报', '会议纪要', '会议记录', '峰会公报'):
         return '03', GENRE_DEFS['03']
     if t in ('官方文件', '政策文件', '专题文献', '部长声明', '主席声明') and _RE_MEETING.search(f'{title} {orig}'):
-        # Avoid classifying Croatia Official Gazette laws ("官方公报") as meeting records
         if '官方公报' not in title and '条例' not in title and '法案' not in title and '网络安全法' not in title:
             return '03', GENRE_DEFS['03']
 
@@ -92,44 +128,46 @@ def classify_genre(item):
     if t == '专题文献' and _RE_TREATY_LAW.search(title) and '合作是否稳固' not in title and '影响' not in title and '报告' not in title:
         return '01', GENRE_DEFS['01']
 
-    # 05: Academic papers & working papers
+    # 05 / 06: Academic papers & working papers split by Chinese vs Foreign
     if t == '工作论文':
-        return '05', GENRE_DEFS['05']
+        code = '05' if is_chinese_paper(item) else '06'
+        return code, GENRE_DEFS[code]
     if t == '学术论文':
         if re.search(r'(指数报告|跨大西洋经济|annual report|index report|outlook 20\d{2})', title, re.I) and '大学' not in inst:
-            return '06', GENRE_DEFS['06']
-        return '05', GENRE_DEFS['05']
+            return '07', GENRE_DEFS['07']
+        code = '05' if is_chinese_paper(item) else '06'
+        return code, GENRE_DEFS[code]
     if ('学术研究' in cat or _RE_ACADEMIC.search(inst) or _RE_ACADEMIC.search(cat)) and t in ('专题文献', '研究报告'):
-        return '05', GENRE_DEFS['05']
+        code = '05' if is_chinese_paper(item) else '06'
+        return code, GENRE_DEFS[code]
 
-    # 06: Think-tank reports, policy briefs & public commentary
+    # 07: Think-tank reports, policy briefs & public commentary
     if t in ('智库报告', '智库分析', '研究报告', '政策研究', '民间社会政策声明'):
-        return '06', GENRE_DEFS['06']
+        return '07', GENRE_DEFS['07']
     if t == '专题文献' and (_RE_THINK_TANK.search(combined) or '国际研究与舆论' in cat or '评论' in title or '分析' in title):
-        return '06', GENRE_DEFS['06']
+        return '07', GENRE_DEFS['07']
 
     # 02: Official policy documents, white papers, strategies, guidelines
     if t in ('官方文件', '政策文件', '立场文件', '政策原则'):
         return '02', GENRE_DEFS['02']
 
-    # Residual 专题文献 fallback
     if t == '专题文献':
         if _RE_THINK_TANK.search(combined):
-            return '06', GENRE_DEFS['06']
+            return '07', GENRE_DEFS['07']
         if _RE_TREATY_LAW.search(title):
             return '01', GENRE_DEFS['01']
         return '02', GENRE_DEFS['02']
 
     if _RE_DATA.search(title):
-        return '08', GENRE_DEFS['08']
-    return '06', GENRE_DEFS['06']
+        return '09', GENRE_DEFS['09']
+    return '07', GENRE_DEFS['07']
 
 
 def normalize_item(item):
     """Return a shallow copy with canonical coll/collName while preserving original topic."""
     d = dict(item)
     orig_topic = str(d.get('topic') or d.get('collName') or '').strip()
-    if orig_topic and orig_topic not in GENRE_DEFS.values():
+    if orig_topic and orig_topic not in GENRE_DEFS.values() and orig_topic not in ('学术论文',):
         d['topic'] = orig_topic
         tags = list(d.get('tags') or [])
         if orig_topic not in tags:
@@ -144,7 +182,6 @@ def normalize_item(item):
 def sort_key(item):
     """Sort by canonical genre ascending, then date descending (missing last), then title."""
     date = str(item.get('date') or '').strip()
-    # Normalize year-only or YYYY-MM dates for descending comparison
     if re.match(r'^\d{4}$', date):
         norm_date = date + '-00-00'
     elif re.match(r'^\d{4}-\d{2}$', date):
@@ -153,8 +190,6 @@ def sort_key(item):
         norm_date = date[:10]
     else:
         norm_date = ''
-    # Negate lexicographically via tuple (has_date desc, date desc) using reverse trick
-    # We'll sort using two passes or inverted key:
     return (
         str(item.get('coll') or '99'),
         0 if norm_date else 1,

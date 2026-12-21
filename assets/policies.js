@@ -12,7 +12,7 @@
   if (typeof POLICY_ARCHIVE !== 'undefined') DATA_ALL = DATA_ALL.concat(POLICY_ARCHIVE);
 
   function policyFileUrl(file) {
-    if (/^https?:\/\//.test(file)) return file;
+    if (/^https?:\/\//.test(file)) return Site.resolvePdfUrl ? Site.resolvePdfUrl(file) : file;
     return Site.fileUrl(/^(originals|library)\//.test(file) ? file : 'originals/' + file);
   }
 
@@ -636,6 +636,24 @@
   });
 
   /* ---------- 列表交互 ---------- */
+  /* 悬停预取本地 PDF，点击「原始文件」即可瞬开 */
+  var prefetchedPolPdfs = {};
+  elList.addEventListener('pointerenter', function (ev) {
+    var row = ev.target && ev.target.closest ? ev.target.closest('a[data-id]') : null;
+    if (!row) return;
+    var conn = navigator.connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+    var item = findItem(row.dataset.id);
+    if (!item || !item.file || /^https?:\/\//.test(item.file)) return;
+    var url = policyFileUrl(item.file);
+    if (prefetchedPolPdfs[url]) return;
+    prefetchedPolPdfs[url] = 1;
+    var link = document.createElement('link');
+    link.rel = 'prefetch';
+    link.href = url;
+    document.head.appendChild(link);
+  }, true);
+
   elList.addEventListener('click', function (ev) {
     var row = ev.target.closest('a[data-id]');
     if (!row || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;

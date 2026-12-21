@@ -105,12 +105,13 @@
       "data/lib/02.json.gz?v=6bfdc791e3",
       "data/lib/03.json.gz?v=d90b3d2e1f",
       "data/lib/04.json.gz?v=e9dc046ca0",
-      "data/lib/05.json.gz?v=7ab39ad2c6",
-      "data/lib/06.json.gz?v=e3f2bf1432",
-      "data/lib/07.json.gz?v=bf30b190cc",
-      "data/lib/08.json.gz?v=ca239cf58b"
+      "data/lib/05.json.gz?v=03fdd22b5f",
+      "data/lib/06.json.gz?v=218c663c90",
+      "data/lib/07.json.gz?v=c0d6073c49",
+      "data/lib/08.json.gz?v=0dbcd7fc10",
+      "data/lib/09.json.gz?v=1af40ef5da"
 ];
-    caches.open('cea-bundle-v4').then(function (cache) {
+    caches.open('cea-bundle-v5').then(function (cache) {
       return queue.reduce(function (chain, url) {
         return chain.then(function () {
           return cache.match(url).then(function (hit) {

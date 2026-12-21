@@ -65,6 +65,17 @@
     return encodeURI(String(path));
   }
 
+  /* 接入 Cloudflare Worker 边缘代理后自动把 GitHub Release PDF 切换到国内秒开通道 */
+  function resolvePdfUrl(raw) {
+    var s = String(raw || '');
+    var proxy = (window.CEA_PDF_PROXY || '').replace(/\/+$/, '');
+    if (proxy) {
+      var m = s.match(/^https:\/\/github\.com\/Angel-pig-1\/eu-china-policy-db\/releases\/download\/([^/]+)\/(.+\.pdf)$/i);
+      if (m) return proxy + '/pdf-proxy/' + encodeURIComponent(m[1]) + '/' + encodeURIComponent(decodeURIComponent(m[2]));
+    }
+    return /^https?:\/\//.test(s) ? s : fileUrl(s);
+  }
+
   function debounce(fn, wait) {
     var t = null;
     return function () {
@@ -562,6 +573,7 @@
     norm: norm,
     formatDate: formatDate,
     fileUrl: fileUrl,
+    resolvePdfUrl: resolvePdfUrl,
     debounce: debounce,
     toast: toast,
     copyText: copyText,
