@@ -27,6 +27,7 @@ def main():
     lead_policy = json.JSONDecoder().raw_decode(speeches_text[policy_start:].lstrip())[0]
     policies += lead_policy
     country_ext = load_const('country_data.js', 'COUNTRY_EXT') if (REPO / 'country_data.js').exists() else []
+    country_ids = {str(d.get('id')) for d in country_ext}
     library = (load_const('library_data.js', 'LIB') + load_const('era_data.js', 'ERA') +
                load_const('longterm_data.js', 'LONGTERM') + lead + country_ext)
     import taxonomy
@@ -46,18 +47,26 @@ def main():
         if entries:
             collections.append({'no': coll, 'name': taxonomy.GENRE_DEFS[coll], 'count': len(entries)})
 
+    # Prioritize core curated policies/documents/speeches/reports for homepage latest feed
+    # (bulk OpenAlex COUNTRY_EXT papers remain fully searchable in library.html).
     recent = []
     for is_library, entries in [(False, policies), (True, library)]:
         for d in entries:
             if not d.get('date'):
                 continue
+            if is_library and str(d.get('id')) in country_ids:
+                continue
+            title = d.get('title') if is_library else (d.get('nameZh') or d.get('name'))
+            if '会议议程草案' in str(title or ''):
+                continue
             recent.append({
                 'id': d['id'], 'date': str(d['date']), 'side': d.get('side') or 'INTL',
-                'title': d.get('title') if is_library else (d.get('nameZh') or d.get('name')),
+                'title': title,
                 'subtitle': (d.get('inst') or d.get('originalTitle') or d.get('collName')) if is_library else d.get('name'),
                 'page': 'library' if is_library else 'policies',
+                '_prio': 1 if not is_library else 0,
             })
-    recent.sort(key=lambda d: d['date'], reverse=True)
+    recent.sort(key=lambda d: (d['date'], d['_prio']), reverse=True)
     seen_recent = set()
     unique_recent = []
     for item in recent:
@@ -65,7 +74,8 @@ def main():
         if not key[1] or key in seen_recent:
             continue
         seen_recent.add(key)
-        unique_recent.append(item)
+        clean = {k: v for k, v in item.items() if k != '_prio'}
+        unique_recent.append(clean)
     latest_date = max(d['date'] for d in recent)
 
     def top_values(field, limit):

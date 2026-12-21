@@ -99,4 +99,22 @@ CEA 中欧档案 — 首页影像来源与许可
     核验及获取日期：2026-12-21
     本站版本仅作等比例缩放及 WebP 压缩。
 
+11. assets/photos/slide-euuk-2026.webp、slide-euuk-2026-m.webp 及 euuk-press-2026.webp
+    内容：2026年11月20日英欧峰会（布鲁塞尔欧罗巴大厦）全体会议与新闻发布会
+    原题：Participation of Ursula von der Leyen, in the EU-UK Summit (P-071075-00-15 / 00-17).jpg
+    作者：European Commission Audiovisual Service
+    来源：https://commons.wikimedia.org/wiki/File:Participation_of_Ursula_von_der_Leyen,_in_the_EU-UK_Summit_(P-071075-00-15).jpg
+    许可：Creative Commons Attribution 4.0 International (CC BY 4.0)
+    核验及获取日期：2026-12-21
+    本站版本仅作等比例缩放及 WebP 压缩（含手机端 760px 宽版本）。
+
+12. assets/photos/slide-cop31-2026.webp 及 slide-cop31-2026-m.webp
+    内容：2026年11月17日COP31气候大会欧盟气候委员胡克斯特拉与中国代表团会晤
+    原题：Participation of Wopke Hoekstra, in COP 31 (P-070944-00-13).jpg
+    作者：European Commission Audiovisual Service
+    来源：https://commons.wikimedia.org/wiki/File:Participation_of_Wopke_Hoekstra,_in_COP_31_(P-070944-00-13).jpg
+    许可：Creative Commons Attribution 4.0 International (CC BY 4.0)
+    核验及获取日期：2026-12-21
+    本站版本仅作等比例缩放及 WebP 压缩（含手机端 760px 宽版本）。
+
 Wikimedia Commons 是文件托管与来源核验平台，并非上述照片的统一版权方；各照片权利与许可以其上列来源页为准。

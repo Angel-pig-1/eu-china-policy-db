@@ -94,7 +94,7 @@
       '<span class="coll-count">' + d.count + ' 条文献</span><span class="coll-arrow">进入专题 →</span></a>';
   }).join('');
 
-  /* CIA 风格极简首屏轮播：支持箭头、底栏切换、键盘左右键、触摸/鼠标滑动与悬停暂停 */
+  /* CIA 风格极简首屏轮播：支持箭头、底栏切换、键盘左右键、触摸/鼠标滑动与按需加载 */
   (function initHeroCarousel() {
     var root = document.getElementById('hero-carousel');
     if (!root) return;
@@ -103,6 +103,21 @@
     var prevBtn = document.getElementById('hc-prev');
     var nextBtn = document.getElementById('hc-next');
     if (slides.length < 2) return;
+
+    function hydrateSlide(slideEl) {
+      if (!slideEl || slideEl.getAttribute('data-hydrated') === '1') return;
+      var srcEl = slideEl.querySelector('source[data-srcset]');
+      if (srcEl) {
+        srcEl.setAttribute('srcset', srcEl.getAttribute('data-srcset'));
+        srcEl.removeAttribute('data-srcset');
+      }
+      var imgEl = slideEl.querySelector('img[data-src]');
+      if (imgEl) {
+        imgEl.setAttribute('src', imgEl.getAttribute('data-src'));
+        imgEl.removeAttribute('data-src');
+      }
+      slideEl.setAttribute('data-hydrated', '1');
+    }
 
     var cur = 0;
     var timer = null;
@@ -118,12 +133,13 @@
 
       cur = idx;
       var active = slides[cur];
-      var lazyImg = active.querySelector('img[loading="lazy"]');
-      if (lazyImg) lazyImg.loading = 'eager';
+      hydrateSlide(active);
       active.classList.add('is-active');
       active.setAttribute('aria-hidden', 'false');
       dots[cur].classList.add('is-active');
       dots[cur].setAttribute('aria-selected', 'true');
+      // Quietly warm the next slide in the background after switching
+      hydrateSlide(slides[(cur + 1) % slides.length]);
     }
 
     function stop() {
@@ -167,6 +183,18 @@
       startX = null;
       if (Math.abs(dx) > 48) { go(dx < 0 ? cur + 1 : cur - 1); start(); }
     }, { passive: true });
+
+    // Only hydrate Slide 2 once page load settles so Slide 1 gets 100% bandwidth
+    function warmNext() { hydrateSlide(slides[1]); }
+    if (document.readyState === 'complete') {
+      if ('requestIdleCallback' in window) requestIdleCallback(warmNext, { timeout: 2500 });
+      else setTimeout(warmNext, 1200);
+    } else {
+      window.addEventListener('load', function () {
+        if ('requestIdleCallback' in window) requestIdleCallback(warmNext, { timeout: 2500 });
+        else setTimeout(warmNext, 1200);
+      }, { once: true });
+    }
 
     start();
   })();
