@@ -2630,3 +2630,141 @@ html[data-cea-dark] .hero-cta .btn-primary:hover { background: #edcf83 !importan
   .about-pillar-grid { grid-template-columns: 1fr; }
   .about-timeline li { grid-template-columns: 1fr; gap: 6px; padding: 18px 0; }
 }
+
+/* ===== Exact Two-Tone CIA Blue Palette (#1f6193 Cerulean + #212f54 Royal Navy) ===== */
+:root {
+  --archive-cerulean: #1f6193;
+  --archive-cerulean-deep: #184e78;
+  --archive-navy: #212f54;
+  --archive-navy-deep: #192544;
+  --archive-gold: #f3c95b;
+}
+
+/* Tier 1 Blue — Cerulean (#1f6193): Header, About Hero, Pillar Accents */
+.site-header,
+.site-header::before {
+  background: var(--archive-cerulean) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.about-hero {
+  background: var(--archive-cerulean);
+}
+.about-pillar {
+  border-top-color: var(--archive-cerulean);
+}
+.about-tl-date {
+  color: var(--archive-cerulean);
+}
+.about-btn-outline {
+  border-color: var(--archive-cerulean);
+  color: var(--archive-cerulean);
+}
+.about-btn-outline:hover {
+  background: var(--archive-cerulean);
+  color: #fff;
+}
+.header-search {
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.header-search input {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.header-search input::placeholder {
+  color: rgba(255, 255, 255, 0.8);
+}
+.header-search button {
+  background: rgba(255, 255, 255, 0.08);
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+/* Tier 2 Blue — Royal Navy (#212f54): Workbench, Cards, Feature Bands, Footer, Mobile Menu */
+.home-workbench,
+.photo-card-body,
+.data-feature-band,
+.data-feature-body,
+.home-context-band,
+.about-stats-strip,
+.site-footer,
+.mobile-menu,
+dialog.mobile-menu::backdrop,
+.hero-carousel,
+.hc-media {
+  background-color: var(--archive-navy);
+}
+.hc-caption {
+  background-color: transparent;
+}
+@media (max-width: 720px) {
+  .hc-caption {
+    background-color: var(--archive-navy);
+  }
+}
+.home-workbench,
+.about-stats-strip {
+  border-bottom-color: var(--archive-gold);
+}
+.about-stats-strip {
+  border-top-color: var(--archive-gold);
+}
+.photo-card {
+  background: var(--archive-navy);
+}
+.photo-card-body {
+  border-top: 0;
+}
+.photo-card-link {
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+.photo-card:hover .photo-card-link {
+  color: var(--archive-gold);
+}
+.btn-primary,
+.hw-cta .btn-primary,
+.about-cta-row .btn-primary,
+.home-context-cta {
+  background: var(--archive-gold) !important;
+  border-color: var(--archive-gold) !important;
+  color: var(--archive-navy) !important;
+}
+.btn-primary:hover,
+.hw-cta .btn-primary:hover,
+.about-cta-row .btn-primary:hover,
+.home-context-cta:hover {
+  background: #ffd86e !important;
+  border-color: #ffd86e !important;
+}
+.badge-eu {
+  color: var(--archive-cerulean);
+  border-color: var(--archive-cerulean);
+  background: #eef4f9;
+}
+
+/* Minimal context banner (headline removed per request) */
+.home-context-band--minimal {
+  height: 300px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+}
+.home-context-band--minimal::after {
+  background: linear-gradient(90deg, rgba(33, 47, 84, 0.72) 0%, rgba(33, 47, 84, 0.25) 60%, rgba(33, 47, 84, 0.1) 100%);
+}
+.home-context-band--minimal .home-context-content {
+  padding: 36px var(--pad-page);
+}
+.home-context-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 24px;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 0;
+}
+@media (max-width: 720px) {
+  .home-context-band--minimal { height: 200px; }
+  .home-context-band--minimal .home-context-content { padding: 20px 18px; }
+}
