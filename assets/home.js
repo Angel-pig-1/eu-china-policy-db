@@ -218,23 +218,26 @@
       if (Math.abs(dx) > 48) { go(dx < 0 ? cur + 1 : cur - 1); start(); }
     }, { passive: true });
 
-    // Parallel-prefetch Slides 2–4 immediately once Slide 1 finishes decoding so switches are instant
+    // Silently upgrade Slide 1 from instant inline preview to full 1280px HD on desktop/tablet
     var firstImg = slides[0].querySelector('img');
+    var hdSrc = firstImg && firstImg.getAttribute('data-hd-src');
+    if (hdSrc && window.matchMedia && window.matchMedia('(min-width: 721px)').matches) {
+      var hd = new Image();
+      hd.decoding = 'async';
+      hd.onload = function () {
+        if (hd.naturalWidth > 0) firstImg.src = hdSrc;
+      };
+      hd.src = hdSrc;
+    }
+
+    // Parallel-prefetch Slides 2–4 once page finishes painting so switches are fast
     var warmed = false;
     function warmAll() {
       if (warmed) return;
       warmed = true;
       hydrateAllRemaining();
     }
-    if (firstImg && firstImg.complete && firstImg.naturalWidth > 0) {
-      setTimeout(warmAll, 80);
-    } else if (firstImg) {
-      firstImg.addEventListener('load', warmAll, { once: true });
-      firstImg.addEventListener('error', warmAll, { once: true });
-      setTimeout(warmAll, 2200);
-    } else {
-      warmAll();
-    }
+    setTimeout(warmAll, 350);
 
     start();
   })();

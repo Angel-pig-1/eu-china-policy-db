@@ -270,7 +270,8 @@
   ];
 
   function brandMark() {
-    return '<img class="brand-mark" src="assets/brand-color-128.webp" alt="" width="60" height="60" loading="eager" decoding="async">';
+    var src = window.CEA_BRAND_INLINE || 'assets/brand-color-128.webp';
+    return '<img class="brand-mark" src="' + src + '" alt="" width="60" height="60" loading="eager" decoding="sync">';
   }
 
   function initHeader(activeKey) {
