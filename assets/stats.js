@@ -29,15 +29,15 @@
       '<span class="dv-track"><a class="dv-link" href="policies.html?year=' + esc(d.year) + '&side=EU" aria-label="' + esc(d.year) + ' 年 EU 政策 ' + d.EU + ' 条">' +
         '<span class="dv-bar' + (d.EU ? '' : ' is-zero') + '" style="width:' + (d.EU / maxV * 100).toFixed(1) + '%"></span></a></span>' +
       '<span class="dv-count eu">' + d.EU + '</span></div>';
-  }).join('') + '<div class="diverging-axis"><span></span><span class="axis-mid">CN / EU</span><span></span></div>';
+  }).join('') + '<div class="diverging-axis"><span></span><span class="axis-mid">CN ← 数量 → EU</span><span></span></div>';
 
   var R = 64, CIRC = 2 * Math.PI * R, euLen = CIRC * (nPol ? nEU / nPol : 0);
   document.getElementById('donut').innerHTML =
     '<svg class="donut-svg" viewBox="0 0 168 168" role="img" aria-label="EU 与 CN 政策占比环图">' +
       '<circle cx="84" cy="84" r="' + R + '" fill="none" stroke="var(--stats-eu)" stroke-width="20" stroke-opacity="0.72" stroke-linecap="round" stroke-dasharray="' + euLen.toFixed(1) + ' ' + (CIRC - euLen).toFixed(1) + '" stroke-dashoffset="' + (CIRC / 4).toFixed(1) + '" transform="rotate(-90 84 84)"/>' +
       '<circle cx="84" cy="84" r="' + R + '" fill="none" stroke="var(--stats-cn)" stroke-width="20" stroke-opacity="0.72" stroke-linecap="round" stroke-dasharray="' + (CIRC - euLen).toFixed(1) + ' ' + euLen.toFixed(1) + '" stroke-dashoffset="' + (CIRC / 4 - euLen).toFixed(1) + '" transform="rotate(-90 84 84)"/>' +
-      '<text x="84" y="80" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" font-family="var(--serif)">' + nPol + '</text>' +
-      '<text x="84" y="100" text-anchor="middle" font-size="10" fill="var(--faint)" font-family="var(--mono)">POLICIES</text></svg>' +
+      '<text x="84" y="80" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)" font-family="var(--sans)">' + nPol + '</text>' +
+      '<text x="84" y="100" text-anchor="middle" font-size="11" font-weight="600" fill="var(--muted)" font-family="var(--sans)">政策总数</text></svg>' +
     '<div class="donut-legend"><a href="policies.html?side=EU"><span class="dot eu"></span>EU<span class="cnt">' + nEU + ' 条</span></a>' +
       '<a href="policies.html?side=CN"><span class="dot cn"></span>CN<span class="cnt">' + nCN + ' 条</span></a></div>';
 
@@ -53,7 +53,14 @@
   document.getElementById('framings-rank').innerHTML = rankHTML(summary.framings);
   document.getElementById('industries-rank').innerHTML = rankHTML(summary.industries);
 
-  document.getElementById('latest6').innerHTML = summary.latest6.map(function (d) {
+  var seenLatest6 = {};
+  var uniqueLatest6 = summary.latest6.filter(function (d) {
+    var k = d.date + '|' + d.title;
+    if (seenLatest6[k]) return false;
+    seenLatest6[k] = true;
+    return true;
+  });
+  document.getElementById('latest6').innerHTML = uniqueLatest6.map(function (d) {
     var badgeClass = d.side === 'EU' ? 'badge-eu' : d.side === 'CN' ? 'badge-cn' : 'badge-src';
     return '<a class="compact-item" href="' + d.page + '.html?id=' + encodeURIComponent(d.id) + '">' +
       '<span class="ci-date">' + esc(Site.formatDate(d.date)) + '</span>' +

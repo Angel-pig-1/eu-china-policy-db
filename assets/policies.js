@@ -146,11 +146,14 @@
     });
     state.rows = rows;
 
-    // 选中项被新筛选排除 → 关闭详情并移除 id
+    // 选中项被新筛选排除 → 桌面端自动切换首条，移动端关闭抽屉
     if (state.selectedId && !rows.some(function (r) { return r.id === state.selectedId; })) {
       closeDetail(true);
     }
     renderAll();
+    if (!state.selectedId && !mobileQuery.matches && rows.length) {
+      selectItem(rows[0].id, false, false, true);
+    }
   }
 
   /* ---------- 渲染 ---------- */
@@ -230,7 +233,7 @@
 
   function observeListSentinel() {
     if (!('IntersectionObserver' in window)) return;
-    var root = mobileQuery.matches ? null : elList.parentElement;
+    var root = null;
     if (listObserver && observerRoot !== root) {
       listObserver.disconnect();
       listObserver = null;
@@ -422,7 +425,7 @@
     }
   }
 
-  function selectItem(id, focusRow, userInitiated) {
+  function selectItem(id, focusRow, userInitiated, skipURL) {
     var d = findItem(id);
     if (!d) return;
     var push = !!(userInitiated && mobileQuery.matches && !elDetail.classList.contains('open'));
@@ -434,7 +437,7 @@
     elDetailInner.innerHTML = detailHTML(d);
     initTabs(d);
     syncDetailMode();
-    toURL(push);
+    if (!skipURL) toURL(push);
     elDetail.scrollTop = 0;
 
     if (mobileQuery.matches) {
@@ -685,6 +688,6 @@
   syncControls();
   elDetailInner.innerHTML = placeholderHTML();
   applyFilters();
-  if (state.selectedId) selectItem(state.selectedId, false);
-  else syncDetailMode();
+  if (state.selectedId && (!currentItem || currentItem.id !== state.selectedId)) selectItem(state.selectedId, false);
+  else if (!state.selectedId) syncDetailMode();
 })();

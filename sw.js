@@ -1,4 +1,4 @@
-const CACHE = 'cea-runtime-v3';
+const CACHE = 'cea-runtime-v4';
 
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(
@@ -11,13 +11,14 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.includes('/assets/pdfjs/')) return;
   const bundle = url.pathname.endsWith('/library_bundle.json.gz');
-  const staticAsset = ['script', 'style', 'image', 'font'].includes(request.destination);
-  if (!bundle && !staticAsset) return;
+  const codeAsset = ['script', 'style'].includes(request.destination);
+  const mediaAsset = ['image', 'font'].includes(request.destination);
+  if (!bundle && !codeAsset && !mediaAsset) return;
   event.respondWith(caches.match(request).then(cached => {
     const network = fetch(request).then(response => {
       if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
       return response;
     }).catch(() => cached);
-    return bundle ? (cached || network) : (cached || network);
+    return codeAsset ? network : (cached || network);
   }));
 });

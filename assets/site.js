@@ -497,7 +497,7 @@
             }).join('') +
           '</nav>' +
           '<div class="footer-wechat">' +
-            '<a href="assets/wechat-qr.png" target="_blank" rel="noopener" aria-label="查看官方微信公众号二维码"><img src="assets/wechat-qr.webp" width="174" height="174" alt="BFSU欧洲研究微信公众号二维码" loading="eager" fetchpriority="low" decoding="async"></a>' +
+            '<a href="assets/wechat-qr.png" target="_blank" rel="noopener" aria-label="查看官方微信公众号二维码"><img src="assets/wechat-qr.webp" width="174" height="174" alt="北外欧盟中心官方微信公众号二维码" loading="eager" fetchpriority="low" decoding="async"></a>' +
             '<div><p>北外欧盟中心</p><span>官方微信公众号</span></div>' +
           '</div>' +
         '</div>' +

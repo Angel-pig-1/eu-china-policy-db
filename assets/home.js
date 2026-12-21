@@ -37,7 +37,14 @@
       '</div></div>';
   }).join('');
 
-  document.getElementById('latest-list').innerHTML = summary.latest.map(function (d) {
+  var seenLatest = {};
+  var uniqueLatest = summary.latest.filter(function (d) {
+    var k = d.date + '|' + d.title;
+    if (seenLatest[k]) return false;
+    seenLatest[k] = true;
+    return true;
+  });
+  document.getElementById('latest-list').innerHTML = uniqueLatest.map(function (d) {
     var badgeClass = d.side === 'EU' ? 'badge-eu' : d.side === 'CN' ? 'badge-cn' : 'badge-src';
     return '<li><a class="latest-item" href="' + d.page + '.html?id=' + encodeURIComponent(d.id) + '">' +
       '<span class="li-date">' + esc(Site.formatDate(d.date)) + '</span>' +
