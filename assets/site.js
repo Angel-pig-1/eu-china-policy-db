@@ -265,7 +265,8 @@
     { href: 'index.html', label: '首页', key: 'home' },
     { href: 'policies.html', label: '政策库', key: 'policies' },
     { href: 'library.html', label: '文献库', key: 'library' },
-    { href: 'stats.html', label: '数据总览', key: 'stats' }
+    { href: 'stats.html', label: '数据总览', key: 'stats' },
+    { href: 'about.html', label: '关于', key: 'about' }
   ];
 
   function brandMark() {
@@ -552,7 +553,7 @@
             '<p class="footer-institution">北京外国语大学<br>欧盟与区域发展研究中心</p></div>' +
           '</div>' +
           '<nav class="footer-nav" aria-label="页脚导航">' +
-            NAV.slice(0, 4).map(function (n) {
+            NAV.map(function (n) {
               return '<a class="nav-link" href="' + n.href + '">' + n.label + '</a>';
             }).join('') +
           '</nav>' +
