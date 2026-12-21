@@ -520,15 +520,20 @@
 
   function detailHTML(d) {
     var fileUrl = d.external ? (d.hosted ? d.file : (d.url || d.file || d.src)) : Site.fileUrl(d.file);
+    var pdfUrl = d.hosted && String(d.fmt).toLowerCase() === 'pdf' && Site.resolvePdfUrl ? Site.resolvePdfUrl(d.file) : fileUrl;
+    var directDl = Site.isDownloadOnlyPdf ? Site.isDownloadOnlyPdf(pdfUrl) : false;
     var tags = (d.tags || []).map(function (t) {
       return '<button type="button" class="tag-chip" data-search="' + esc(t) + '">' + esc(t) + '</button>';
     }).join('');
 
+    var openBtn = directDl
+      ? '<a class="btn" href="' + esc(pdfUrl) + '" download rel="noopener">' + Site.icon('download') + '<span>下载 PDF</span></a>'
+      : '<a class="btn" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">' + Site.icon('external') + '<span>新窗口打开</span></a>';
     var actions =
       '<button type="button" class="btn" data-act="copylink">' + Site.icon('link') + '<span>复制链接</span></button>' +
       '<button type="button" class="btn" data-act="copycite">' + Site.icon('copy') + '<span>复制文献信息</span></button>' +
       '<button type="button" class="btn" data-act="print">' + Site.icon('print') + '<span>打印摘要</span></button>' +
-      '<a class="btn" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">' + Site.icon('external') + '<span>新窗口打开</span></a>';
+      openBtn;
 
     return '' +
       '<button type="button" class="icon-btn detail-close" data-act="close" aria-label="关闭详情">' + Site.icon('close') + '</button>' +
@@ -560,8 +565,10 @@
       '</div>' +
       '<div role="tabpanel" id="panel-original" aria-labelledby="tab-original" tabindex="0" hidden>' +
         '<div class="original-frame-wrap" id="original-mount">' +
-          '<div class="original-frame-bar"><span>' + esc(d.file) + '</span>' +
-          '<a class="btn btn-ghost" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">' + Site.icon('external') + '<span>新窗口打开</span></a></div>' +
+          '<div class="original-frame-bar"><span title="' + esc(d.file) + '">' + esc(d.file) + '</span>' +
+          (directDl
+            ? '<a class="btn btn-ghost" href="' + esc(pdfUrl) + '" download rel="noopener">' + Site.icon('download') + '<span>下载 PDF</span></a></div>'
+            : '<a class="btn btn-ghost" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">' + Site.icon('external') + '<span>新窗口打开</span></a></div>') +
         '</div>' +
       '</div>';
   }
@@ -607,12 +614,18 @@
           var fallback = document.createElement('div');
           fallback.className = 'original-missing';
           var pdfHref = Site.resolvePdfUrl ? Site.resolvePdfUrl(item.file) : item.file;
+          var dlOnly = Site.isDownloadOnlyPdf ? Site.isDownloadOnlyPdf(pdfHref) : false;
           var sz = item.sizeKB ? '（约 ' + (item.sizeKB >= 1024 ? (item.sizeKB / 1024).toFixed(1) + ' MB' : item.sizeKB + ' KB') + '）' : '';
-          fallback.innerHTML = '<p>原文 PDF 已托管归档' + esc(sz) + '，可新窗口在线打开或直接下载。</p>' +
-            '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
-            '<a class="btn btn-primary" href="' + esc(pdfHref) + '" target="_blank" rel="noopener">新窗口打开 PDF</a>' +
-            '<a class="btn" href="' + esc(pdfHref) + '" download rel="noopener">直接下载</a>' +
-            '</div>';
+          fallback.innerHTML = dlOnly
+            ? '<p>原文 PDF 已托管归档' + esc(sz) + '，点击即可直接下载。</p>' +
+              '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+              '<a class="btn btn-primary" href="' + esc(pdfHref) + '" download rel="noopener">' + Site.icon('download') + '<span>下载 PDF</span></a>' +
+              '</div>'
+            : '<p>原文 PDF 已托管归档' + esc(sz) + '，可新窗口在线打开或直接下载。</p>' +
+              '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+              '<a class="btn btn-primary" href="' + esc(pdfHref) + '" target="_blank" rel="noopener">新窗口打开 PDF</a>' +
+              '<a class="btn" href="' + esc(pdfHref) + '" download rel="noopener">直接下载</a>' +
+              '</div>';
           mount.appendChild(fallback);
         } else {
           var f = document.createElement('iframe');

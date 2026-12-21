@@ -1209,13 +1209,26 @@ html[data-cea-dark] .hero-cta .btn-primary:hover { background: #edcf83 !importan
     height: calc(100dvh - var(--header-h-app) - env(safe-area-inset-top, 0px));
     max-height: calc(100dvh - var(--header-h-app) - env(safe-area-inset-top, 0px));
     overflow-y: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior: auto;
     background: var(--paper);
     z-index: 5;
   }
   .page-app .detail-inner {
     max-width: 900px;
     padding: 28px clamp(24px, 3.5vw, 52px) 64px;
+  }
+  .page-app .original-frame-bar {
+    flex-wrap: nowrap;
+  }
+  .page-app .original-frame-bar > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .page-app .original-frame-bar > .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
   }
 }
 

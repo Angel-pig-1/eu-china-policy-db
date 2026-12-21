@@ -420,8 +420,10 @@
       '<div role="tabpanel" id="panel-original" aria-labelledby="tab-original" tabindex="0" hidden>' +
         (d.file
           ? '<div class="original-frame-wrap" id="original-mount">' +
-              '<div class="original-frame-bar"><span>' + esc(d.file) + '</span>' +
-              '<a class="btn btn-ghost" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">' + Site.icon('external') + '<span>新窗口打开</span></a></div>' +
+              '<div class="original-frame-bar"><span title="' + esc(d.file) + '">' + esc(d.file) + '</span>' +
+              (Site.isDownloadOnlyPdf && Site.isDownloadOnlyPdf(fileUrl)
+                ? '<a class="btn btn-ghost" href="' + esc(fileUrl) + '" download rel="noopener">' + Site.icon('download') + '<span>下载 PDF</span></a></div>'
+                : '<a class="btn btn-ghost" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">' + Site.icon('external') + '<span>新窗口打开</span></a></div>') +
             '</div>'
           : '<div class="original-missing"><p>本地未收录该文件的原文镜像。</p>' +
             (d.url ? '<p style="margin-top:10px"><a class="btn" href="' + esc(d.url) + '" target="_blank" rel="noopener">' + Site.icon('external') + '<span>前往官方来源阅读</span></a></p>' : '') +
@@ -580,11 +582,17 @@
         if (/^https?:\/\//.test(item.file)) {
           var fallback = document.createElement('div');
           fallback.className = 'original-missing';
-          fallback.innerHTML = '<p>原文 PDF 由外部归档服务器托管，可新窗口打开或直接下载。</p>' +
-            '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
-            '<a class="btn btn-primary" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">新窗口打开原文</a>' +
-            '<a class="btn" href="' + esc(fileUrl) + '" download rel="noopener">直接下载</a>' +
-            '</div>';
+          var dlOnly = Site.isDownloadOnlyPdf ? Site.isDownloadOnlyPdf(fileUrl) : false;
+          fallback.innerHTML = dlOnly
+            ? '<p>原文 PDF 由外部归档服务器托管，点击即可直接下载。</p>' +
+              '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+              '<a class="btn btn-primary" href="' + esc(fileUrl) + '" download rel="noopener">' + Site.icon('download') + '<span>下载 PDF</span></a>' +
+              '</div>'
+            : '<p>原文 PDF 由外部归档服务器托管，可新窗口打开或直接下载。</p>' +
+              '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+              '<a class="btn btn-primary" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">新窗口打开原文</a>' +
+              '<a class="btn" href="' + esc(fileUrl) + '" download rel="noopener">直接下载</a>' +
+              '</div>';
           mount.appendChild(fallback);
         } else {
           var f = document.createElement('iframe');

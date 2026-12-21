@@ -76,6 +76,13 @@
     return /^https?:\/\//.test(s) ? s : fileUrl(s);
   }
 
+  function isDownloadOnlyPdf(raw) {
+    var s = String(raw || '');
+    var proxy = (window.CEA_PDF_PROXY || '').replace(/\/+$/, '');
+    if (proxy) return false;
+    return /^https:\/\/github\.com\/Angel-pig-1\/eu-china-policy-db\/releases\/download\/.+\.pdf$/i.test(s);
+  }
+
   function debounce(fn, wait) {
     var t = null;
     return function () {
@@ -578,6 +585,7 @@
     formatDate: formatDate,
     fileUrl: fileUrl,
     resolvePdfUrl: resolvePdfUrl,
+    isDownloadOnlyPdf: isDownloadOnlyPdf,
     debounce: debounce,
     toast: toast,
     copyText: copyText,
