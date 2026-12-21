@@ -1,4 +1,4 @@
-const CACHE = 'cea-runtime-v24';
+const CACHE = 'cea-runtime-v25';
 
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(
@@ -16,10 +16,9 @@ self.addEventListener('fetch', event => {
   const isNav = request.mode === 'navigate' || request.destination === 'document';
   const isGz = url.pathname.endsWith('.json.gz');
   const isVersionedAsset = ['script', 'style'].includes(request.destination) && url.searchParams.has('v');
-  const isMedia = ['image', 'font'].includes(request.destination);
 
-  /* 带 ?v= 的 CSS/JS、分片包与图片：Cache-First + 后台更新，跨页跳转 0ms */
-  if (isGz || isVersionedAsset || isMedia) {
+  /* 带 ?v= 的 CSS/JS 与分片包：Cache-First（图片交由浏览器原生缓存处理，避免 iOS Safari SW 竞态模糊） */
+  if (isGz || isVersionedAsset) {
     event.respondWith(caches.match(request).then(cached => {
       const fetchAndStore = fetch(request).then(response => {
         if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
