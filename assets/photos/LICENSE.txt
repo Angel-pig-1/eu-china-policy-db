@@ -117,4 +117,14 @@ CEA 中欧档案 — 首页影像来源与许可
     核验及获取日期：2026-12-21
     本站版本仅作等比例缩放及 WebP 压缩（含手机端 760px 宽版本）。
 
+13. assets/photos/about-eu-china-friendly.webp
+    内容：2026年10月8日商务部部长王文涛与欧盟委员会委员马罗什·谢夫乔维奇在北京中欧旗帜前友好握手
+    原题：Visit of Maroš Šefčovič, to China (P-070565-00-12).jpg
+    作者：European Commission Audiovisual Service
+    来源：https://commons.wikimedia.org/wiki/File:Visit_of_Maro%C5%A1_%C5%A0ef%C4%8Dovi%C4%8D,_to_China_(P-070565-00-12).jpg
+    原始出处：https://audiovisual.ec.europa.eu/en/media/photo/P-070565/00-12
+    许可：Creative Commons Attribution 4.0 International (CC BY 4.0)
+    核验及获取日期：2026-12-21
+    本站版本仅作构图裁切（保留完整人物与中欧旗帜）、等比例缩放及 WebP 压缩。
+
 Wikimedia Commons 是文件托管与来源核验平台，并非上述照片的统一版权方；各照片权利与许可以其上列来源页为准。
