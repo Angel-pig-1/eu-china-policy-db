@@ -1,8 +1,10 @@
-const CACHE = 'cea-runtime-v9';
+const CACHE = 'cea-runtime-v10';
 
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(
-  caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())
+  caches.keys()
+    .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== 'cea-bundle-v2').map(key => caches.delete(key))))
+    .then(() => self.clients.claim())
 ));
 
 self.addEventListener('fetch', event => {
@@ -10,15 +12,33 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.includes('/assets/pdfjs/')) return;
-  const bundle = url.pathname.endsWith('/library_bundle.json.gz');
-  const codeAsset = ['script', 'style'].includes(request.destination);
-  const mediaAsset = ['image', 'font'].includes(request.destination);
-  if (!bundle && !codeAsset && !mediaAsset) return;
-  event.respondWith(caches.match(request).then(cached => {
-    const network = fetch(request).then(response => {
+
+  const isNav = request.mode === 'navigate' || request.destination === 'document';
+  const isGz = url.pathname.endsWith('.json.gz');
+  const isVersionedAsset = ['script', 'style'].includes(request.destination) && url.searchParams.has('v');
+  const isMedia = ['image', 'font'].includes(request.destination);
+
+  /* 带 ?v= 的 CSS/JS、分片包与图片：Cache-First + 后台更新，跨页跳转 0ms */
+  if (isGz || isVersionedAsset || isMedia) {
+    event.respondWith(caches.match(request).then(cached => {
+      const fetchAndStore = fetch(request).then(response => {
+        if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
+        return response;
+      }).catch(() => cached);
+      if (cached) {
+        if (!isGz && !url.searchParams.has('v')) event.waitUntil(fetchAndStore);
+        return cached;
+      }
+      return fetchAndStore;
+    }));
+    return;
+  }
+
+  /* HTML 文档：网络优先（保证始终拿到最新 ?v= 入口），断网回退缓存 */
+  if (isNav) {
+    event.respondWith(fetch(request).then(response => {
       if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
       return response;
-    }).catch(() => cached);
-    return codeAsset ? network : (cached || network);
-  }));
+    }).catch(() => caches.match(request)));
+  }
 });

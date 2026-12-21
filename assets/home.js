@@ -94,23 +94,36 @@
       '<span class="coll-count">' + d.count + ' 条文献</span><span class="coll-arrow">进入专题 →</span></a>';
   }).join('');
 
-  /* 首页空闲时静默预缓存完整文献包，进入任意专题页可秒开 */
-  function prefetchLibraryBundle() {
+  /* 首页空闲时静默预缓存政策包与高频专题分片，点击进入可接近秒开 */
+  function prefetchArchives() {
     var conn = navigator.connection;
     if (!window.fetch || !('caches' in window)) return;
     if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
-    var url = 'library_bundle.json.gz?v=7e045a33b4';
-    caches.open('cea-bundle-v1').then(function (cache) {
-      return cache.match(url).then(function (hit) {
-        if (hit && hit.ok) return;
-        return fetch(url, { cache: 'force-cache', priority: 'low' }).then(function (res) {
-          if (res && res.ok) return cache.put(url, res);
+    var queue = [
+      'data/policies.json.gz?v=97ced397de',
+      'data/lib/01.json.gz?v=93ce388421',
+      'data/lib/04.json.gz?v=5e3eabf6e0',
+      'data/lib/02.json.gz?v=97f90e97c3',
+      'data/lib/07.json.gz?v=99ad28e69d',
+      'data/lib/06.json.gz?v=79627c47fa',
+      'data/lib/03.json.gz?v=fd8beafb08',
+      'data/lib/08.json.gz?v=f5470c022f'
+    ];
+    caches.open('cea-bundle-v2').then(function (cache) {
+      return queue.reduce(function (chain, url) {
+        return chain.then(function () {
+          return cache.match(url).then(function (hit) {
+            if (hit && hit.ok) return;
+            return fetch(url, { cache: 'force-cache', priority: 'low' }).then(function (res) {
+              if (res && res.ok) return cache.put(url, res);
+            });
+          });
         });
-      });
+      }, Promise.resolve());
     }).catch(function () { /* silent optional prefetch */ });
   }
   window.addEventListener('load', function () {
-    if ('requestIdleCallback' in window) requestIdleCallback(prefetchLibraryBundle, { timeout: 2500 });
-    else setTimeout(prefetchLibraryBundle, 1200);
+    if ('requestIdleCallback' in window) requestIdleCallback(prefetchArchives, { timeout: 2200 });
+    else setTimeout(prefetchArchives, 1000);
   }, { once: true });
 })();

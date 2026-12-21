@@ -7,10 +7,9 @@
 <meta name="color-scheme" content="light">
 <title>文献库 · CEA 中欧档案</title>
 <meta name="description" content="公共政策文献库：覆盖中欧关系、贸易协定、航天法、欧洲法律、法律培训、欧美关系与公开数据，支持自然语言检索、原文阅读与数据下载。">
-<link rel="preload" as="image" href="assets/brand-color-128.png" type="image/png">
+<link rel="preload" as="image" href="assets/brand-color-128.webp" type="image/webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17.5' fill='%23f2f2ef' stroke='%23082d4f' stroke-width='2'/%3E%3Cellipse cx='20' cy='20' rx='17.5' ry='7.5' fill='none' stroke='%23082d4f' stroke-width='1.2'/%3E%3Ccircle cx='27.5' cy='13' r='4' fill='%23c24e32'/%3E%3Ccircle cx='11.5' cy='26.5' r='4' fill='%23c24e32'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/site.css?v=20261220-light3">
-<link rel="stylesheet" href="assets/editorial.css?v=20261221-cia7">
+<link rel="stylesheet" href="assets/app.min.css?v=88c946164d">
 </head>
 <body class="page-app">
 <a class="skip-link" href="#main">跳至主要内容</a>
@@ -78,24 +77,24 @@
 <div id="site-footer"></div>
 <script>
 window.LIBRARY_BUNDLE_VERSION='7e045a33b4';
+window.LIBRARY_SHARDS={'01':'data/lib/01.json.gz?v=93ce388421','02':'data/lib/02.json.gz?v=97f90e97c3','03':'data/lib/03.json.gz?v=fd8beafb08','04':'data/lib/04.json.gz?v=5e3eabf6e0','06':'data/lib/06.json.gz?v=79627c47fa','07':'data/lib/07.json.gz?v=99ad28e69d','08':'data/lib/08.json.gz?v=f5470c022f'};
 window.LIBRARY_FALLBACK=['library_data.js?v=7e045a33b4','era_data.js?v=7e045a33b4','longterm_data.js?v=7e045a33b4','leadership_data.js?v=7e045a33b4'];
 </script>
-<script src="assets/site.js?v=20261221-cia3"></script>
+<script src="assets/site.js?v=20261221-fast1"></script>
 <script src="assets/library_preview.js?v=7e045a33b4"></script>
 <script src="assets/library_shell.js?v=20261221-shell2"></script>
-<link rel="preload" href="library_bundle.json.gz?v=7e045a33b4" as="fetch" crossorigin>
-<link rel="preload" href="assets/library.js?v=20261221-cia7" as="script">
-<script src="assets/library_loader.js?v=20261221-cia7"></script>
+<link rel="preload" href="assets/library.js?v=20261221-fast1" as="script">
+<script src="assets/library_loader.js?v=20261221-fast1"></script>
 <script src="assets/search.js?v=20261106-1"></script>
 <script>
 (function () {
   var countEl = document.getElementById('result-count');
   var hint = document.createElement('span');
   hint.className = 'sync-hint';
-  hint.textContent = '正在加载完整检索库…';
+  hint.textContent = '正在极速加载当前专题…';
   if (countEl) countEl.appendChild(hint);
   LibraryData.load().then(function () {
-    return LibraryData.loadScript('assets/library.js?v=20261221-cia7');
+    return LibraryData.loadScript('assets/library.js?v=20261221-fast1');
   }).catch(function (error) {
     document.getElementById('result-list').removeAttribute('aria-busy');
     if (countEl) countEl.textContent = '完整数据加载失败：' + error.message;

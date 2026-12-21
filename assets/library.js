@@ -17,10 +17,46 @@
 
   var COLL_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08'];
   var COLL_DEFS = {};
+  var TOTAL_EXPECTED = (window.LIBRARY_PREVIEW && window.LIBRARY_PREVIEW.total) || LIB_ALL.length;
+  function rebuildIndexes(items) {
+    LIB_ALL = items;
+    NUM = {};
+    COLL_DEFS = {};
+    var yearMap = {}, typeMap = {}, catMap = {};
+    LIB_ALL.forEach(function (d, i) {
+      NUM[d.id] = String(i + 1).padStart(3, '0');
+      if (!COLL_DEFS[d.coll]) COLL_DEFS[d.coll] = { no: d.coll, name: d.collName, count: 0 };
+      COLL_DEFS[d.coll].count++;
+      if (d.year) yearMap[String(d.year)] = 1;
+      if (d.type) typeMap[d.type] = 1;
+      if (d.cat) catMap[d.cat] = 1;
+    });
+    /* 分片极速首屏阶段：补齐未加载专题的下拉名称与总计数 */
+    if (window.LIBRARY_PREVIEW && window.LIBRARY_PREVIEW.collections) {
+      Object.keys(window.LIBRARY_PREVIEW.collections).forEach(function (k) {
+        var meta = window.LIBRARY_PREVIEW.collections[k];
+        if (!COLL_DEFS[k]) COLL_DEFS[k] = { no: k, name: meta.name, count: meta.count };
+      });
+    }
+    YEARS = Object.keys(yearMap).sort();
+    TYPES = Object.keys(typeMap).sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
+    CATS = Object.keys(catMap).sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
+    TITLE_COUNTS = {};
+    LIB_ALL.forEach(function (d) {
+      var key = String(d.title || '').replace(/\.(?:pdf|html?|docx?|pptx?|xlsx?)$/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      if (key) TITLE_COUNTS[key] = (TITLE_COUNTS[key] || 0) + 1;
+    });
+  }
   LIB_ALL.forEach(function (d) {
     if (!COLL_DEFS[d.coll]) COLL_DEFS[d.coll] = { no: d.coll, name: d.collName, count: 0 };
     COLL_DEFS[d.coll].count++;
   });
+  if (window.LIBRARY_PREVIEW && window.LIBRARY_PREVIEW.collections) {
+    Object.keys(window.LIBRARY_PREVIEW.collections).forEach(function (k) {
+      var meta = window.LIBRARY_PREVIEW.collections[k];
+      if (!COLL_DEFS[k]) COLL_DEFS[k] = { no: k, name: meta.name, count: meta.count };
+    });
+  }
 
   var YEARS = (function () {
     var s = {};
@@ -260,7 +296,8 @@
   }
 
   function renderCount() {
-    elCount.textContent = '结果 ' + state.rows.length + ' / ' + LIB_ALL.length + ' 条';
+    var total = window.LibraryData && !window.LibraryData.isFull() ? Math.max(TOTAL_EXPECTED, LIB_ALL.length) : LIB_ALL.length;
+    elCount.textContent = '结果 ' + state.rows.length + ' / ' + total + ' 条';
   }
 
   var CHIP_DEFS = [
@@ -687,8 +724,31 @@
   elColl.addEventListener('change', function () {
     state.coll = elColl.value;
     state.cat = 'all';
+    if (window.LibraryData && !window.LibraryData.isFull() && !LIB_ALL.some(function (d) { return state.coll === 'all' || d.coll === state.coll; })) {
+      elCount.textContent = '正在加载该专题…';
+      window.LibraryData.ensureFull().then(function () { fillCats(); applyFilters(); });
+      return;
+    }
     fillCats();
     applyFilters();
+  });
+  window.addEventListener('libraryfull', function (ev) {
+    var merged = ev.detail && ev.detail.items;
+    if (!Array.isArray(merged)) return;
+    rebuildIndexes(merged);
+    HAY = {};
+    LIB_ALL.forEach(function (d) { HAY[d.id] = haystack(d); });
+    TOTAL_EXPECTED = LIB_ALL.length;
+    fillSelect(elColl, [{ v: 'all', t: '全部专题' }].concat(
+      COLL_ORDER.filter(function (c) { return COLL_DEFS[c]; }).map(function (c) {
+        return { v: c, t: c + ' ' + COLL_DEFS[c].name + '（' + COLL_DEFS[c].count + '）' };
+      })
+    ), state.coll);
+    fillSelect(elType, [{ v: 'all', t: '全部类型' }].concat(TYPES.map(function (t) { return { v: t, t: t }; })), state.type);
+    fillSelect(elYear, [{ v: 'all', t: '全部年份' }].concat(YEARS.map(function (y) { return { v: y, t: y + ' 年' }; })), state.year);
+    fillCats();
+    renderCount();
+    if (state.coll === 'all' || state.q) applyFilters();
   });
   elCat.addEventListener('change', function () { state.cat = elCat.value; applyFilters(); });
   elType.addEventListener('change', function () { state.type = elType.value; applyFilters(); });

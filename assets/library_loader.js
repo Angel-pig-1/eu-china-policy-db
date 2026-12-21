@@ -1,5 +1,27 @@
 (function () {
   'use strict';
+  var BUNDLE_CACHE = 'cea-bundle-v2';
+  var fullLoaded = false;
+  var fullPromise = null;
+
+  function unpackColumnar(packed) {
+    if (!packed || !Array.isArray(packed.k) || !Array.isArray(packed.r)) return [];
+    var keys = packed.k;
+    var klen = keys.length;
+    var rows = packed.r;
+    var out = new Array(rows.length);
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var obj = {};
+      for (var j = 0; j < klen; j++) {
+        var val = row[j];
+        if (val !== null && val !== undefined) obj[keys[j]] = val;
+      }
+      out[i] = obj;
+    }
+    return out;
+  }
+
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       var script = document.createElement('script');
@@ -10,58 +32,37 @@
       document.head.appendChild(script);
     });
   }
-  function verify(data) {
-    var keys = ['LIB', 'ERA', 'LONGTERM', 'LEAD'];
-    keys.forEach(function (key) {
-      if (!Array.isArray(data[key])) throw new Error('文献数据不完整：' + key);
-      window[key] = data[key];
-    });
-    var total = keys.reduce(function (sum, key) { return sum + data[key].length; }, 0);
-    var expected = window.LIBRARY_PREVIEW && window.LIBRARY_PREVIEW.total;
-    if (expected && total !== expected) throw new Error('文献总量校验失败：' + total + ' / ' + expected);
-    document.documentElement.dataset.libraryReady = 'true';
-    window.dispatchEvent(new CustomEvent('libraryready', { detail: { total: total } }));
-  }
-  var BUNDLE_CACHE = 'cea-bundle-v1';
-  async function readCachedBundle(url) {
-    if (!('caches' in window)) return null;
-    try {
-      var cache = await caches.open(BUNDLE_CACHE);
-      var hit = await cache.match(url);
-      if (hit && hit.ok) return new Uint8Array(await hit.arrayBuffer());
-    } catch (error) { /* optional */ }
-    return null;
-  }
-  async function writeCachedBundle(url, response) {
-    if (!('caches' in window) || !response || !response.ok) return;
-    try {
-      var cache = await caches.open(BUNDLE_CACHE);
-      await cache.put(url, response);
-    } catch (error) { /* optional */ }
-  }
-  async function downloadPacked(version) {
-    var url = 'library_bundle.json.gz?v=' + encodeURIComponent(version);
-    var cached = await readCachedBundle(url);
-    if (cached) return cached;
+
+  async function readBytes(url, lowPriority) {
+    if ('caches' in window) {
+      try {
+        var cache = await caches.open(BUNDLE_CACHE);
+        var hit = await cache.match(url);
+        if (hit && hit.ok) return new Uint8Array(await hit.arrayBuffer());
+      } catch (e) { /* optional */ }
+    }
     var lastError;
     for (var attempt = 0; attempt < 3; attempt++) {
       try {
-        var response = await fetch(url, { cache: 'force-cache', priority: 'high' });
-        if (!response.ok) throw new Error('压缩文献包请求失败：' + response.status);
+        var opts = { cache: 'force-cache' };
+        if (!lowPriority) opts.priority = 'high';
+        var response = await fetch(url, opts);
+        if (!response.ok) throw new Error('文献分片请求失败：' + response.status);
         var copy = response.clone();
         var bytes = new Uint8Array(await response.arrayBuffer());
-        writeCachedBundle(url, copy);
+        if ('caches' in window) {
+          caches.open(BUNDLE_CACHE).then(function (cache) { return cache.put(url, copy); }).catch(function () {});
+        }
         return bytes;
       } catch (error) {
         lastError = error;
-        if (attempt < 2) await new Promise(function (resolve) { setTimeout(resolve, 350 * (attempt + 1)); });
+        if (attempt < 2) await new Promise(function (r) { setTimeout(r, 300 * (attempt + 1)); });
       }
     }
     throw lastError;
   }
-  async function loadPacked() {
-    var version = window.LIBRARY_BUNDLE_VERSION || '';
-    var bytes = await downloadPacked(version);
+
+  async function decodeGzipJSON(bytes) {
     var text;
     if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
       var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -69,42 +70,101 @@
     } else {
       text = new TextDecoder('utf-8').decode(bytes);
     }
-    var data = JSON.parse(text);
-    verify(data);
+    return JSON.parse(text);
   }
-  function prefetchBundle(version) {
-    if (!version || !window.fetch || !('caches' in window)) return;
-    var conn = navigator.connection;
-    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
-    var url = 'library_bundle.json.gz?v=' + encodeURIComponent(version);
-    caches.open(BUNDLE_CACHE).then(function (cache) {
-      return cache.match(url).then(function (hit) {
-        if (hit && hit.ok) return;
-        return fetch(url, { cache: 'force-cache' }).then(function (res) {
-          if (res && res.ok) return cache.put(url, res);
-        });
-      });
-    }).catch(function () { /* silent background prefetch */ });
+
+  async function loadShard(url, lowPriority) {
+    var data = await decodeGzipJSON(await readBytes(url, lowPriority));
+    return Array.isArray(data) ? data : unpackColumnar(data);
   }
+
+  function assignGlobals(items) {
+    window.LIB = items;
+    window.ERA = [];
+    window.LONGTERM = [];
+    window.LEAD = [];
+  }
+
+  function loadRemainingShards(shards, skipColl) {
+    if (fullPromise) return fullPromise;
+    var keys = Object.keys(shards).filter(function (k) { return k !== skipColl; });
+    if (!keys.length) {
+      fullLoaded = true;
+      return Promise.resolve(window.LIB || []);
+    }
+    fullPromise = Promise.all(keys.map(function (k) {
+      return loadShard(shards[k], true);
+    })).then(function (chunks) {
+      var merged = (window.LIB || []).slice();
+      chunks.forEach(function (arr) { merged = merged.concat(arr); });
+      assignGlobals(merged);
+      fullLoaded = true;
+      document.documentElement.dataset.libraryFull = 'true';
+      window.dispatchEvent(new CustomEvent('libraryfull', { detail: { items: merged, total: merged.length } }));
+      return merged;
+    }).catch(function (err) {
+      console.warn('后台补全文献分片失败：', err);
+      return window.LIB || [];
+    });
+    return fullPromise;
+  }
+
   async function load() {
     var forceFallback = new URLSearchParams(location.search).get('data') === 'fallback';
-    if (!forceFallback && window.fetch && window.DecompressionStream && window.Response && window.Blob) {
+    var shards = window.LIBRARY_SHARDS;
+    if (!forceFallback && shards && window.fetch && window.DecompressionStream && window.Response && window.Blob) {
       try {
-        await loadPacked();
-        return;
+        var params = new URLSearchParams(location.search);
+        var coll = params.get('coll');
+        var needsAll = !coll || coll === 'all' || !shards[coll] || params.get('id') || params.get('q');
+        if (!needsAll) {
+          /* 分片极速首屏：仅下载当前专题（3KB–153KB），立即进入完全可交互状态 */
+          var primary = await loadShard(shards[coll], false);
+          assignGlobals(primary);
+          document.documentElement.dataset.libraryReady = 'true';
+          document.documentElement.dataset.libraryPartial = 'true';
+          window.dispatchEvent(new CustomEvent('libraryready', { detail: { total: primary.length, partial: true, coll: coll } }));
+          /* 后台并行静默补全其余分片，确保跨专题检索无缝可用 */
+          loadRemainingShards(shards, coll);
+          return { partial: true, coll: coll };
+        }
+        /* 全量模式：7 个分片通过 HTTP/2 并行下载（复用已缓存分片） */
+        var allKeys = Object.keys(shards);
+        var chunks = await Promise.all(allKeys.map(function (k) { return loadShard(shards[k], false); }));
+        var merged = [];
+        chunks.forEach(function (arr) { merged = merged.concat(arr); });
+        assignGlobals(merged);
+        fullLoaded = true;
+        document.documentElement.dataset.libraryReady = 'true';
+        document.documentElement.dataset.libraryFull = 'true';
+        window.dispatchEvent(new CustomEvent('libraryready', { detail: { total: merged.length, partial: false } }));
+        return { partial: false };
       } catch (error) {
-        console.warn('压缩文献包不可用，改用兼容数据源。', error);
+        console.warn('分片文献包不可用，改用兼容数据源。', error);
       }
     }
     var sources = window.LIBRARY_FALLBACK || [];
     if (!sources.length) throw new Error('缺少兼容数据源');
     await Promise.all(sources.map(loadScript));
-    verify({
-      LIB: typeof LIB !== 'undefined' ? LIB : window.LIB,
-      ERA: typeof ERA !== 'undefined' ? ERA : window.ERA,
-      LONGTERM: typeof LONGTERM !== 'undefined' ? LONGTERM : window.LONGTERM,
-      LEAD: typeof LEAD !== 'undefined' ? LEAD : window.LEAD,
-    });
+    assignGlobals(
+      (window.LIB || []).concat(window.ERA || [], window.LONGTERM || [], window.LEAD || [])
+    );
+    fullLoaded = true;
+    document.documentElement.dataset.libraryReady = 'true';
+    document.documentElement.dataset.libraryFull = 'true';
+    return { partial: false };
   }
-  window.LibraryData = { load: load, loadScript: loadScript, prefetch: prefetchBundle };
+
+  function isFull() { return fullLoaded; }
+  function ensureFull() {
+    if (fullLoaded) return Promise.resolve(window.LIB || []);
+    return fullPromise || Promise.resolve(window.LIB || []);
+  }
+
+  window.LibraryData = {
+    load: load,
+    loadScript: loadScript,
+    isFull: isFull,
+    ensureFull: ensureFull
+  };
 })();

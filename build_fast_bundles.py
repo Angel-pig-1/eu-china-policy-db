@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Generate sharded columnar gzip bundles and minified combined CSS for fast cold starts."""
+import gzip
+import hashlib
+import json
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent
+
+
+def load_const(filename, name):
+    text = (REPO / filename).read_text(encoding='utf-8')
+    match = re.search(r'const\s+' + re.escape(name) + r'\s*=\s*', text)
+    if not match:
+        raise ValueError(f'Missing const {name} in {filename}')
+    return json.JSONDecoder().raw_decode(text[match.end():])[0]
+
+
+def pack_columnar(items):
+    keys = []
+    seen = set()
+    for d in items:
+        for k in d.keys():
+            if k not in seen:
+                seen.add(k)
+                keys.append(k)
+    # Omit trailing nulls only when compacting? Uniform row length keeps decoder tiny & ultra-fast.
+    rows = [[d.get(k) for k in keys] for d in items]
+    obj = {'k': keys, 'r': rows}
+    raw = json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    gz = gzip.compress(raw, compresslevel=9, mtime=0)
+    return raw, gz
+
+
+def minify_css(css):
+    # Safe, dependency-free CSS minifier preserving calc() spaces and strings/urls.
+    strings = []
+
+    def stash(m):
+        strings.append(m.group(0))
+        return f'__STR_{len(strings) - 1}__'
+
+    css = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', stash, css)
+    css = re.sub(r'/\*[\s\S]*?\*/', '', css)
+    css = re.sub(r'\s+', ' ', css)
+    css = re.sub(r'\s*([{}:;,>~])\s*', r'\1', css)
+    css = re.sub(r';}', '}', css)
+    for i, s in enumerate(strings):
+        css = css.replace(f'__STR_{i}__', s)
+    return css.strip()
+
+
+def main():
+    out_lib = REPO / 'data' / 'lib'
+    out_lib.mkdir(parents=True, exist_ok=True)
+
+    leadership_text = (REPO / 'leadership_data.js').read_text(encoding='utf-8')
+    lead = json.JSONDecoder().raw_decode(
+        leadership_text[leadership_text.index('const LEAD=') + len('const LEAD='):].lstrip()
+    )[0]
+    lead_pol = json.JSONDecoder().raw_decode(
+        leadership_text[leadership_text.index('const LEAD_POLICY=') + len('const LEAD_POLICY='):].lstrip()
+    )[0]
+
+    # 1. Library shards (columnar gzip-9)
+    lib_sources = [
+        ('LIB', load_const('library_data.js', 'LIB')),
+        ('ERA', load_const('era_data.js', 'ERA')),
+        ('LONGTERM', load_const('longterm_data.js', 'LONGTERM')),
+        ('LEAD', lead),
+    ]
+    all_lib = []
+    for _, arr in lib_sources:
+        all_lib.extend(arr)
+
+    groups = {}
+    for item in all_lib:
+        groups.setdefault(str(item.get('coll', '')), []).append(item)
+
+    shard_meta = {}
+    for coll in sorted(groups):
+        items = groups[coll]
+        raw, gz = pack_columnar(items)
+        digest = hashlib.sha256(raw).hexdigest()[:10]
+        target = out_lib / f'{coll}.json.gz'
+        target.write_bytes(gz)
+        shard_meta[coll] = {
+            'file': f'data/lib/{coll}.json.gz?v={digest}',
+            'count': len(items),
+            'name': items[0].get('collName', coll),
+            'bytes': len(gz),
+            'v': digest,
+        }
+        print(f'  lib shard {coll}: {len(items):4d} items, {len(raw)//1024:4d}KB -> {len(gz)/1024:6.1f}KB gz (v={digest})')
+
+    # 2. Policy columnar bundle (replaces 1.3MB of 4 blocking JS files)
+    pol_data = {
+        'DATA': load_const('data.js', 'DATA'),
+        'LEGAL': load_const('legal_data.js', 'LEGAL'),
+        'LEAD_POLICY': lead_pol,
+        'POLICY_ARCHIVE': load_const('policy_data.js', 'POLICY_ARCHIVE'),
+    }
+    pol_packed_obj = {}
+    for key, arr in pol_data.items():
+        keys = []
+        seen = set()
+        for d in arr:
+            for k in d.keys():
+                if k not in seen:
+                    seen.add(k)
+                    keys.append(k)
+        pol_packed_obj[key] = {'k': keys, 'r': [[d.get(k) for k in keys] for d in arr]}
+    pol_raw = json.dumps(pol_packed_obj, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    pol_gz = gzip.compress(pol_raw, compresslevel=9, mtime=0)
+    pol_v = hashlib.sha256(pol_raw).hexdigest()[:10]
+    (REPO / 'data' / 'policies.json.gz').write_bytes(pol_gz)
+    print(f'  policies bundle: {sum(len(v) for v in pol_data.values())} items, {len(pol_raw)//1024}KB -> {len(pol_gz)/1024:.1f}KB gz (v={pol_v})')
+
+    # 3. Also refresh compact columnar full library_bundle.json.gz as fallback/prefetch
+    lib_all_raw, lib_all_gz = pack_columnar(all_lib)
+    lib_all_v = hashlib.sha256(lib_all_raw).hexdigest()[:10]
+    # Keep legacy library_bundle.json.gz schema intact? No, we write manifest.
+    manifest = {
+        'libTotal': len(all_lib),
+        'libVersion': lib_all_v,
+        'shards': shard_meta,
+        'policiesFile': f'data/policies.json.gz?v={pol_v}',
+        'policiesVersion': pol_v,
+        'policiesTotal': sum(len(v) for v in pol_data.values()),
+    }
+    (REPO / 'data' / 'manifest.json').write_text(
+        json.dumps(manifest, ensure_ascii=False, separators=(',', ':')), encoding='utf-8'
+    )
+
+    # 4. Combined + minified CSS (2 HTTP requests -> 1)
+    site_css = (REPO / 'assets' / 'site.css').read_text(encoding='utf-8')
+    ed_css = (REPO / 'assets' / 'editorial.css').read_text(encoding='utf-8')
+    combined = site_css + '\n' + ed_css
+    minified = minify_css(combined)
+    css_v = hashlib.sha256(minified.encode('utf-8')).hexdigest()[:10]
+    (REPO / 'assets' / 'app.min.css').write_text(minified, encoding='utf-8')
+    print(f'  app.min.css: {len(combined)//1024}KB -> {len(minified)//1024}KB (v={css_v})')
+    print(f'SUMMARY: CSS_V={css_v} POL_V={pol_v} LIB_V={lib_all_v}')
+
+
+if __name__ == '__main__':
+    main()
