@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /analytics.html
+Disallow: /worker/
+
+Sitemap: https://eu-policy.cn/sitemap.xml
