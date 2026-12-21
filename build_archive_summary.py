@@ -54,6 +54,14 @@ def main():
                 'page': 'library' if is_library else 'policies',
             })
     recent.sort(key=lambda d: d['date'], reverse=True)
+    seen_recent = set()
+    unique_recent = []
+    for item in recent:
+        key = (item['date'], str(item.get('title') or '').strip())
+        if not key[1] or key in seen_recent:
+            continue
+        seen_recent.add(key)
+        unique_recent.append(item)
     latest_date = max(d['date'] for d in recent)
 
     def top_values(field, limit):
@@ -72,7 +80,7 @@ def main():
             'CN': sum(d.get('side') == 'CN' for d in policies), 'years': yearly,
         },
         'library': {'total': len(library), 'collections': collections},
-        'latestDate': latest_date, 'latest': recent[:5], 'latest6': recent[:6],
+        'latestDate': latest_date, 'latest': unique_recent[:10], 'latest6': unique_recent[:6],
         'framings': top_values('framings', 8), 'industries': top_values('industries', 12),
     }
     payload = json.dumps(summary, ensure_ascii=False, separators=(',', ':'))
