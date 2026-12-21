@@ -1574,6 +1574,92 @@ html[data-cea-dark] .hero-cta .btn-primary:hover { background: #edcf83 !importan
   background: #fff;
   border-color: #fff;
 }
+
+/* 8. Brighter, sharper photos & optimal focal positions across all pages */
+.hero::after {
+  background:
+    linear-gradient(90deg, rgb(6 22 39 / 0.78) 0%, rgb(6 22 39 / 0.56) 36%, rgb(6 22 39 / 0.14) 62%, rgb(6 22 39 / 0.24) 100%),
+    linear-gradient(0deg, rgb(5 20 35 / 0.34) 0%, transparent 42%);
+}
+.hero-photo {
+  object-position: center 22%;
+  filter: none;
+}
+.hero-lede,
+.hero-index-head h2,
+.index-stat .num,
+.index-stat .lbl {
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.42);
+}
+.home-context-band::after {
+  background: linear-gradient(90deg, rgb(5 22 37 / 0.68) 0%, rgb(5 22 37 / 0.32) 48%, rgb(5 22 37 / 0.06) 100%);
+}
+.home-context-band > img {
+  object-position: center 26%;
+  filter: none;
+}
+.home-context-content h2 {
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.45);
+}
+.photo-card:nth-child(1) .photo-frame img {
+  object-position: center 35%;
+}
+.photo-card:nth-child(2) .photo-frame img {
+  object-position: center 62%;
+}
+.photo-card:nth-child(3) .photo-frame img {
+  object-position: center 34%;
+}
+.data-feature-media img {
+  object-position: center 45%;
+}
+
+/* Proportional 16:9 collection banner (never stretches or chops off heads) */
+.collection-banner {
+  order: 3;
+  display: block;
+  width: 248px;
+  height: 140px;
+  margin: 0;
+  flex: none;
+  object-fit: cover;
+  object-position: center 26%;
+  border-left: 3px solid var(--archive-gold);
+  background: var(--archive-navy);
+}
+@media (max-width: 900px) {
+  .collection-banner {
+    order: 3;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: 210px;
+    margin-top: 8px;
+  }
+}
+
+/* Loading hint pill for library sync */
+.sync-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  color: var(--archive-blue);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.sync-hint::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--archive-gold);
+  display: inline-block;
+  animation: ceaPulse 1s ease-in-out infinite alternate;
+}
+@keyframes ceaPulse {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
 @media (max-width: 900px) {
   .data-feature-band {
     grid-template-columns: 1fr;

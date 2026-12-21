@@ -219,12 +219,18 @@
 
   /* ---------- 渲染 ---------- */
   var COLL_BANNERS = {
-    '01': 'eu-china-summit.webp', '02': 'eu-flags.webp', '03': 'parliament.webp',
-    '04': 'parliament.webp', '06': 'eu-flags.webp', '07': 'parliament.webp', '08': 'library.webp'
+    '01': { file: 'eu-china-summit-2025.webp', w: 1600, h: 900, pos: 'center 26%' },
+    '02': { file: 'eu-flags.webp', w: 1280, h: 800, pos: 'center 35%' },
+    '03': { file: 'european-parliament.webp', w: 800, h: 500, pos: 'center 62%' },
+    '04': { file: 'european-parliament.webp', w: 800, h: 500, pos: 'center 62%' },
+    '06': { file: 'europa-building.webp', w: 1280, h: 960, pos: 'center 45%' },
+    '07': { file: 'eu-china-summit-2025.webp', w: 1600, h: 900, pos: 'center 26%' },
+    '08': { file: 'research-library.webp', w: 800, h: 500, pos: 'center 34%' }
   };
   function renderCollectionBanner() {
     var banner = document.getElementById('collection-banner');
-    if (state.coll === 'all' || !COLL_BANNERS[state.coll]) {
+    var cfg = COLL_BANNERS[state.coll];
+    if (state.coll === 'all' || !cfg) {
       if (banner) banner.remove();
       return;
     }
@@ -232,16 +238,17 @@
       banner = document.createElement('img');
       banner.id = 'collection-banner';
       banner.className = 'collection-banner';
-      banner.loading = 'lazy';
+      banner.loading = 'eager';
       banner.decoding = 'async';
-      banner.fetchPriority = 'low';
       document.querySelector('.app-head').appendChild(banner);
     }
-    var src = 'assets/photos/banners/' + COLL_BANNERS[state.coll];
+    var src = 'assets/photos/' + cfg.file;
     if (banner.getAttribute('src') !== src) banner.src = src;
+    banner.dataset.coll = state.coll;
+    banner.style.objectPosition = cfg.pos;
     banner.alt = COLL_DEFS[state.coll].name + '专题配图';
-    banner.width = 960;
-    banner.height = 540;
+    banner.width = cfg.w;
+    banner.height = cfg.h;
   }
   function renderAll() {
     renderCollectionBanner();

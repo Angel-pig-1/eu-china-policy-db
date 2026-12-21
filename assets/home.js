@@ -93,4 +93,24 @@
       '<span class="coll-no">专题 ' + esc(d.no) + '</span><h3>' + esc(d.name) + '</h3>' +
       '<span class="coll-count">' + d.count + ' 条文献</span><span class="coll-arrow">进入专题 →</span></a>';
   }).join('');
+
+  /* 首页空闲时静默预缓存完整文献包，进入任意专题页可秒开 */
+  function prefetchLibraryBundle() {
+    var conn = navigator.connection;
+    if (!window.fetch || !('caches' in window)) return;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+    var url = 'library_bundle.json.gz?v=7e045a33b4';
+    caches.open('cea-bundle-v1').then(function (cache) {
+      return cache.match(url).then(function (hit) {
+        if (hit && hit.ok) return;
+        return fetch(url, { cache: 'force-cache', priority: 'low' }).then(function (res) {
+          if (res && res.ok) return cache.put(url, res);
+        });
+      });
+    }).catch(function () { /* silent optional prefetch */ });
+  }
+  window.addEventListener('load', function () {
+    if ('requestIdleCallback' in window) requestIdleCallback(prefetchLibraryBundle, { timeout: 2500 });
+    else setTimeout(prefetchLibraryBundle, 1200);
+  }, { once: true });
 })();
