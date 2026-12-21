@@ -26,8 +26,9 @@ def main():
     policy_start = speeches_text.index('const LEAD_POLICY=') + len('const LEAD_POLICY=')
     lead_policy = json.JSONDecoder().raw_decode(speeches_text[policy_start:].lstrip())[0]
     policies += lead_policy
+    country_ext = load_const('country_data.js', 'COUNTRY_EXT') if (REPO / 'country_data.js').exists() else []
     library = (load_const('library_data.js', 'LIB') + load_const('era_data.js', 'ERA') +
-               load_const('longterm_data.js', 'LONGTERM') + lead)
+               load_const('longterm_data.js', 'LONGTERM') + lead + country_ext)
     import taxonomy
     library = [taxonomy.normalize_item(d) for d in library]
     library.sort(key=taxonomy.sort_key)

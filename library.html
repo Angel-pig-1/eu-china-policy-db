@@ -78,17 +78,17 @@
 
 <div id="site-footer"></div>
 <script>
-window.LIBRARY_BUNDLE_VERSION='3047cf8bcf';
-window.LIBRARY_SHARDS={"01":"data/lib/01.json.gz?v=1c28137d22","02":"data/lib/02.json.gz?v=6bfdc791e3","03":"data/lib/03.json.gz?v=d90b3d2e1f","04":"data/lib/04.json.gz?v=e9dc046ca0","05":"data/lib/05.json.gz?v=03fdd22b5f","06":"data/lib/06.json.gz?v=218c663c90","07":"data/lib/07.json.gz?v=c0d6073c49","08":"data/lib/08.json.gz?v=0dbcd7fc10","09":"data/lib/09.json.gz?v=1af40ef5da"};
-window.LIBRARY_FALLBACK=['library_data.js?v=3047cf8bcf','era_data.js?v=3047cf8bcf','longterm_data.js?v=3047cf8bcf','leadership_data.js?v=3047cf8bcf'];
+window.LIBRARY_BUNDLE_VERSION='bbaa6cec09';
+window.LIBRARY_SHARDS={"01":"data/lib/01.json.gz?v=1c28137d22","02":"data/lib/02.json.gz?v=6bfdc791e3","03":"data/lib/03.json.gz?v=d90b3d2e1f","04":"data/lib/04.json.gz?v=e9dc046ca0","05":"data/lib/05.json.gz?v=03fdd22b5f","06":"data/lib/06.json.gz?v=267f10893d","07":"data/lib/07.json.gz?v=e5bfef6182","08":"data/lib/08.json.gz?v=0dbcd7fc10","09":"data/lib/09.json.gz?v=1af40ef5da"};
+window.LIBRARY_FALLBACK=['library_data.js?v=bbaa6cec09','era_data.js?v=bbaa6cec09','longterm_data.js?v=bbaa6cec09','leadership_data.js?v=bbaa6cec09','country_data.js?v=bbaa6cec09'];
 </script>
-<script src="assets/site.js?v=20261221-pub3"></script>
-<script src="assets/library_preview.js?v=3047cf8bcf"></script>
-<script src="assets/library_shell.js?v=20261221-pub3"></script>
-<link rel="preload" href="assets/library.js?v=20261221-pub3" as="script">
-<script src="assets/library_loader.js?v=20261221-pub3"></script>
+<script src="assets/site.js?v=20261221-pub4"></script>
+<script src="assets/library_preview.js?v=bbaa6cec09"></script>
+<script src="assets/library_shell.js?v=20261221-pub4"></script>
+<link rel="preload" href="assets/library.js?v=20261221-pub4" as="script">
+<script src="assets/library_loader.js?v=20261221-pub4"></script>
 <script src="assets/search.js?v=20261106-1"></script>
-<script src="assets/telemetry.js?v=20261221-an2" defer></script>
+<script src="assets/telemetry.js?v=20261221-an3" defer></script>
 <script>
 (function () {
   var countEl = document.getElementById('result-count');
@@ -97,7 +97,7 @@ window.LIBRARY_FALLBACK=['library_data.js?v=3047cf8bcf','era_data.js?v=3047cf8bc
   hint.textContent = '正在极速加载当前专题…';
   if (countEl) countEl.appendChild(hint);
   LibraryData.load().then(function () {
-    return LibraryData.loadScript('assets/library.js?v=20261221-pub3');
+    return LibraryData.loadScript('assets/library.js?v=20261221-pub4');
   }).catch(function (error) {
     document.getElementById('result-list').removeAttribute('aria-busy');
     if (countEl) countEl.textContent = '完整数据加载失败：' + error.message;

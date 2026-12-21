@@ -65,11 +65,13 @@ def main():
     )[0]
 
     # 1. Library shards (columnar gzip-9)
+    country_ext = load_const('country_data.js', 'COUNTRY_EXT') if (REPO / 'country_data.js').exists() else []
     lib_sources = [
         ('LIB', load_const('library_data.js', 'LIB')),
         ('ERA', load_const('era_data.js', 'ERA')),
         ('LONGTERM', load_const('longterm_data.js', 'LONGTERM')),
         ('LEAD', lead),
+        ('COUNTRY_EXT', country_ext),
     ]
     all_lib = []
     for _, arr in lib_sources:

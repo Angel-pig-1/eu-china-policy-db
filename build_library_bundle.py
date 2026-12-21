@@ -15,15 +15,17 @@ def main():
     leadership = (REPO / 'leadership_data.js').read_text(encoding='utf-8')
     start = leadership.index('const LEAD=') + len('const LEAD=')
     lead = json.JSONDecoder().raw_decode(leadership[start:].lstrip())[0]
+    country_ext = load_const('country_data.js', 'COUNTRY_EXT') if (REPO / 'country_data.js').exists() else []
     data = {
         'LIB': load_const('library_data.js', 'LIB'), 'ERA': load_const('era_data.js', 'ERA'),
         'LONGTERM': load_const('longterm_data.js', 'LONGTERM'), 'LEAD': lead,
+        'COUNTRY_EXT': country_ext,
     }
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode()
     packed = gzip.compress(payload, compresslevel=9, mtime=0)
     (REPO / 'library_bundle.json.gz').write_bytes(packed)
     version = hashlib.sha256(payload).hexdigest()[:10]
-    all_items = [taxonomy.normalize_item(d) for d in (data['LIB'] + data['ERA'] + data['LONGTERM'] + lead)]
+    all_items = [taxonomy.normalize_item(d) for d in (data['LIB'] + data['ERA'] + data['LONGTERM'] + lead + country_ext)]
     all_items.sort(key=taxonomy.sort_key)
     groups = {}
     for item in all_items:
@@ -47,7 +49,7 @@ def main():
     html = re.sub(r"window\.LIBRARY_BUNDLE_VERSION='[^']*'", "window.LIBRARY_BUNDLE_VERSION='" + version + "'", html)
     html = re.sub(r"library_bundle\.json\.gz\?v=[^\"']+", 'library_bundle.json.gz?v=' + version, html)
     html = re.sub(r"assets/library_preview\.js\?v=[^\"']+", 'assets/library_preview.js?v=' + version, html)
-    fallback = '[' + ','.join(repr(name + '.js?v=' + version) for name in ['library_data', 'era_data', 'longterm_data', 'leadership_data']) + ']'
+    fallback = '[' + ','.join(repr(name + '.js?v=' + version) for name in ['library_data', 'era_data', 'longterm_data', 'leadership_data', 'country_data']) + ']'
     html = re.sub(r"window\.LIBRARY_FALLBACK=\[[^;]+;", 'window.LIBRARY_FALLBACK=' + fallback + ';', html)
     html_path.write_text(html, encoding='utf-8')
     print('轻量首屏', len(preview_payload), '字符；完整数据包', len(payload), '→', len(packed), '字节，版本', version)

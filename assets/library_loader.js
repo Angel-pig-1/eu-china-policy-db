@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var BUNDLE_CACHE = 'cea-bundle-v5';
+  var BUNDLE_CACHE = 'cea-bundle-v7';
   var fullLoaded = false;
   var fullPromise = null;
 
@@ -147,7 +147,7 @@
     if (!sources.length) throw new Error('缺少兼容数据源');
     await Promise.all(sources.map(loadScript));
     assignGlobals(
-      (window.LIB || []).concat(window.ERA || [], window.LONGTERM || [], window.LEAD || [])
+      (window.LIB || []).concat(window.ERA || [], window.LONGTERM || [], window.LEAD || [], window.COUNTRY_EXT || [])
     );
     fullLoaded = true;
     document.documentElement.dataset.libraryReady = 'true';
