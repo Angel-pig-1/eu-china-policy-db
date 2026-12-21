@@ -49,4 +49,14 @@ CEA 中欧档案 — 首页影像来源与许可
    许可：Attribution（欧洲理事会官方署名许可，以来源页说明为准）
    本站版本仅作裁切、缩放和 JPEG 压缩。
 
+6. assets/photos/europa-building.jpg 及 europa-building.webp
+   内容：布鲁塞尔欧罗巴大厦（欧洲理事会与欧盟理事会总部）外景
+   原题：Europa building 2024.jpg
+   作者：Cbliu
+   来源：https://commons.wikimedia.org/wiki/File:Europa_building_2024.jpg
+   许可：Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+   许可证：https://creativecommons.org/licenses/by-sa/4.0/
+   核验及获取日期：2026-12-21
+   本站版本仅作等比例缩放及 WebP/JPEG 压缩，并依同一 CC BY-SA 4.0 许可提供。
+
 Wikimedia Commons 是文件托管与来源核验平台，并非上述照片的统一版权方；各照片权利与许可以其上列来源页为准。

@@ -26,16 +26,51 @@
   }).join('');
 
   var maxCount = Math.max(1, Math.max.apply(null, policies.years.map(function (d) { return Math.max(d.EU, d.CN); })));
-  document.getElementById('yearly-chart').innerHTML = policies.years.map(function (d) {
-    return '<div class="yearly-row">' +
-      '<a class="y-label" href="policies.html?year=' + esc(d.year) + '">' + esc(d.year) + '</a>' +
-      '<div class="yearly-bars">' +
-        '<a class="yearly-bar-link" href="policies.html?year=' + esc(d.year) + '&side=EU" aria-label="' + esc(d.year) + ' 年 EU 政策 ' + d.EU + ' 条">' +
-          '<div class="yearly-bar" style="--w:' + (d.EU / maxCount * 100).toFixed(1) + '%"></div></a>' +
-        '<a class="yearly-bar-link" href="policies.html?year=' + esc(d.year) + '&side=CN" aria-label="' + esc(d.year) + ' 年 CN 政策 ' + d.CN + ' 条">' +
-          '<div class="yearly-bar cn" style="--w:' + (d.CN / maxCount * 100).toFixed(1) + '%"></div></a>' +
-      '</div></div>';
-  }).join('');
+  var yearlyEl = document.getElementById('yearly-chart');
+  if (yearlyEl) {
+    yearlyEl.innerHTML = policies.years.map(function (d) {
+      return '<div class="yearly-row">' +
+        '<a class="y-label" href="policies.html?year=' + esc(d.year) + '">' + esc(d.year) + '</a>' +
+        '<div class="yearly-bars">' +
+          '<a class="yearly-bar-link" href="policies.html?year=' + esc(d.year) + '&side=EU" aria-label="' + esc(d.year) + ' 年 EU 政策 ' + d.EU + ' 条">' +
+            '<div class="yearly-bar" style="--w:' + (d.EU / maxCount * 100).toFixed(1) + '%"></div></a>' +
+          '<a class="yearly-bar-link" href="policies.html?year=' + esc(d.year) + '&side=CN" aria-label="' + esc(d.year) + ' 年 CN 政策 ' + d.CN + ' 条">' +
+            '<div class="yearly-bar cn" style="--w:' + (d.CN / maxCount * 100).toFixed(1) + '%"></div></a>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  var dataKpisEl = document.getElementById('data-feature-kpis');
+  if (dataKpisEl) {
+    dataKpisEl.innerHTML = [
+      { num: policies.total, lbl: '政策记录' },
+      { num: library.total, lbl: '文献档案' },
+      { num: library.collections.length, lbl: '研究专题' }
+    ].map(function (k) {
+      return '<div class="df-kpi"><span class="df-num">' + esc(String(k.num)) + '</span><span class="df-lbl">' + esc(k.lbl) + '</span></div>';
+    }).join('');
+  }
+
+  if (!Site.reduceMotion && 'requestAnimationFrame' in window) {
+    var numNodes = document.querySelectorAll('.index-stat .num, .df-kpi .df-num');
+    Array.prototype.forEach.call(numNodes, function (node) {
+      var raw = (node.textContent || '').trim();
+      if (!/^\d+$/.test(raw)) return;
+      var target = parseInt(raw, 10);
+      if (target < 10) return;
+      var start = performance.now();
+      var dur = 680;
+      node.textContent = '0';
+      function tick(now) {
+        var p = Math.min(1, (now - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        node.textContent = String(Math.round(target * eased));
+        if (p < 1) requestAnimationFrame(tick);
+        else node.textContent = raw;
+      }
+      requestAnimationFrame(tick);
+    });
+  }
 
   var seenLatest = {};
   var uniqueLatest = summary.latest.filter(function (d) {

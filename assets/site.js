@@ -272,9 +272,6 @@
 
     mount.className = 'site-header';
     mount.innerHTML =
-      '<div class="utility-bar"><div class="utility-inner">' +
-        '<span>北京外国语大学 · 欧盟与区域发展研究中心</span>' +
-      '</div></div>' +
       '<div class="header-inner">' +
         '<a class="brand" href="index.html" aria-label="CEA 中欧档案，返回首页">' +
           brandMark() +
@@ -289,7 +286,8 @@
         '<div class="header-actions">' +
           '<button type="button" class="icon-btn menu-btn" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">' + icon('menu') + '</button>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      '<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>';
 
     var menuBtn = mount.querySelector('[data-menu-toggle]');
     var menu = document.createElement('dialog');
@@ -476,6 +474,55 @@
       if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', revealFilters);
       else mobileQuery.addListener(revealFilters);
     }
+
+    initScrollEnhancements(mount);
+    initGlobalSearchShortcut();
+  }
+
+  function initScrollEnhancements(headerEl) {
+    var progressBar = headerEl ? headerEl.querySelector('#scroll-progress') : null;
+    var backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'back-to-top';
+    backBtn.setAttribute('aria-label', '返回顶部');
+    backBtn.innerHTML = icon('up');
+    document.body.appendChild(backBtn);
+    backBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var y = window.scrollY || document.documentElement.scrollTop || 0;
+      var max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (progressBar) {
+        var pct = max > 0 ? Math.min(100, Math.max(0, (y / max) * 100)) : 0;
+        progressBar.style.transform = 'scaleX(' + (pct / 100).toFixed(4) + ')';
+      }
+      backBtn.classList.toggle('is-visible', y > 480);
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
+  }
+
+  function initGlobalSearchShortcut() {
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== '/' || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      var targetInput = document.querySelector('#f-q, .hero-search input[type="search"], .header-search input[type="search"]');
+      if (!targetInput) return;
+      e.preventDefault();
+      targetInput.focus();
+      if (targetInput.select) targetInput.select();
+    });
   }
 
   /* ---------------- 页脚 ---------------- */
