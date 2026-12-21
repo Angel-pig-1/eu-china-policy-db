@@ -2,14 +2,13 @@
 import json
 import re
 from pathlib import Path
+import taxonomy
 
 REPO = Path(__file__).resolve().parent
-ALLOWED = {
-    '01': {'官方文件'},
-    '02': {'协定文本', '官方文件', '立场文件'},
-    '04': {'法律法规', '政策文件'},
-    '07': {'部长声明', '政策文件', '主席声明', '领导人宣言', '政策原则'},
-}
+# Canonical genres synced into the policy index:
+# 01 法律法规与条约, 02 官方政策文件, 03 会议公报与纪要
+POLICY_COLLS = {'01', '02', '03'}
+SKIP_TYPES = {'学术论文', '工作论文', '智库报告', '智库分析', '政策研究', '民间社会政策声明', '法律研究资料', '法律教学手册', '公开数据集', '清单索引'}
 
 
 def load_const(filename, name):
@@ -21,18 +20,29 @@ def load_const(filename, name):
 def main():
     base = (load_const('data.js', 'DATA') + load_const('legal_data.js', 'LEGAL') +
             load_const('leadership_data.js', 'LEAD_POLICY'))
+    country_ext = load_const('country_data.js', 'COUNTRY_EXT') if (REPO / 'country_data.js').exists() else []
     library = (load_const('library_data.js', 'LIB') + load_const('era_data.js', 'ERA') +
-               load_const('longterm_data.js', 'LONGTERM') + load_const('leadership_data.js', 'LEAD'))
+               load_const('longterm_data.js', 'LONGTERM') + load_const('leadership_data.js', 'LEAD') +
+               country_ext)
     ids = {d.get('id') for d in base}
     sources = {(d.get('url') or '').strip().lower() for d in base if d.get('url')}
     titles = {((d.get('nameZh') or d.get('name') or '').strip().casefold(), str(d.get('date') or '')) for d in base}
     archive = []
-    for d in library:
-        if d.get('type') not in ALLOWED.get(d.get('coll'), set()) or not d.get('date'):
+    for raw in library:
+        d = taxonomy.normalize_item(raw)
+        if d.get('coll') not in POLICY_COLLS:
+            continue
+        if raw.get('type') in SKIP_TYPES and d.get('coll') != '02':
+            continue
+        # Exclude think-tank/briefing documents reclassified out or mistakenly tagged
+        if raw.get('type') == '研究报告' and d.get('coll') != '02':
+            continue
+        date = taxonomy.infer_date(raw)
+        if not date:
             continue
         src = str(d.get('src') or '')
         title = str(d.get('title') or d.get('originalTitle') or '').strip()
-        title_key = (title.casefold(), str(d['date']))
+        title_key = (title.casefold(), str(date))
         if d.get('id') in ids or (src.startswith('http') and src.lower() in sources) or title_key in titles:
             continue
         ids.add(d.get('id'))
@@ -45,7 +55,7 @@ def main():
         archive.append({
             'id': d['id'], 'side': d.get('side') or 'INTL',
             'name': d.get('originalTitle') or title, 'nameZh': title, 'cnLabel': title,
-            'date': str(d['date']),
+            'date': str(date),
             'status': 'Official document; archived original available.' if d.get('file') else 'Official source indexed.',
             'statusZh': '官方文件；已收录原文。' if d.get('file') else '官方文件；已收录来源索引。',
             'background': (d.get('inst') or '') + '; ' + (d.get('cat') or d.get('type') or ''),

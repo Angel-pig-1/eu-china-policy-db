@@ -80,8 +80,11 @@ def main():
 
     summary = {
         'policies': {
-            'total': len(policies), 'EU': sum(d.get('side') == 'EU' for d in policies),
-            'CN': sum(d.get('side') == 'CN' for d in policies), 'years': yearly,
+            'total': len(policies),
+            'EU': sum(d.get('side') == 'EU' for d in policies),
+            'CN': sum(d.get('side') == 'CN' for d in policies),
+            'INTL': sum(d.get('side') not in ('EU', 'CN') for d in policies),
+            'years': yearly,
         },
         'library': {'total': len(library), 'collections': collections},
         'latestDate': latest_date, 'latest': unique_recent[:10], 'latest6': unique_recent[:6],

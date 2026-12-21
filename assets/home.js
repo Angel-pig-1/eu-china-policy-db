@@ -10,7 +10,7 @@
 
   Site.initHeader('home');
   Site.initFooter({
-    stats: '政策 ' + policies.total + ' 条（EU ' + policies.EU + ' / CN ' + policies.CN + '）· 文献 ' + library.total + ' 条',
+    stats: '政策 ' + policies.total + ' 条（EU ' + policies.EU + ' / CN ' + policies.CN + (policies.INTL ? ' / INTL ' + policies.INTL : '') + '）· 文献 ' + library.total + ' 条',
     latestYear: latestDate
   });
   document.getElementById('hero-search-icon').innerHTML = Site.icon('search');
@@ -100,18 +100,18 @@
     if (!window.fetch || !('caches' in window)) return;
     if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
     var queue = [
-      "data/policies.json.gz?v=63c4da7fd4",
-      "data/lib/01.json.gz?v=1c28137d22",
-      "data/lib/02.json.gz?v=6bfdc791e3",
-      "data/lib/03.json.gz?v=d90b3d2e1f",
+      "data/policies.json.gz?v=fa6d94f117",
+      "data/lib/01.json.gz?v=233aebec8d",
+      "data/lib/02.json.gz?v=14082d12dd",
+      "data/lib/03.json.gz?v=2274cb77f6",
       "data/lib/04.json.gz?v=e9dc046ca0",
-      "data/lib/05.json.gz?v=03fdd22b5f",
-      "data/lib/06.json.gz?v=267f10893d",
-      "data/lib/07.json.gz?v=e5bfef6182",
-      "data/lib/08.json.gz?v=0dbcd7fc10",
-      "data/lib/09.json.gz?v=1af40ef5da"
+      "data/lib/05.json.gz?v=72ee579421",
+      "data/lib/06.json.gz?v=48a42893c1",
+      "data/lib/07.json.gz?v=959c19874f",
+      "data/lib/08.json.gz?v=5393793425",
+      "data/lib/09.json.gz?v=d0660ea14a"
 ];
-    caches.open('cea-bundle-v7').then(function (cache) {
+    caches.open('cea-bundle-v8').then(function (cache) {
       return queue.reduce(function (chain, url) {
         return chain.then(function () {
           return cache.match(url).then(function (hit) {
