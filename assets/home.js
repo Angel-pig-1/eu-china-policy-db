@@ -113,10 +113,16 @@
       }
       var imgEl = slideEl.querySelector('img[data-src]');
       if (imgEl) {
+        imgEl.decoding = 'async';
         imgEl.setAttribute('src', imgEl.getAttribute('data-src'));
         imgEl.removeAttribute('data-src');
+        if (imgEl.decode) imgEl.decode().catch(function () {});
       }
       slideEl.setAttribute('data-hydrated', '1');
+    }
+
+    function hydrateAllRemaining() {
+      for (var i = 1; i < slides.length; i++) hydrateSlide(slides[i]);
     }
 
     var cur = 0;
@@ -126,6 +132,7 @@
     function go(nextIdx) {
       var idx = (nextIdx + slides.length) % slides.length;
       if (idx === cur) return;
+      hydrateAllRemaining();
       slides[cur].classList.remove('is-active');
       slides[cur].setAttribute('aria-hidden', 'true');
       dots[cur].classList.remove('is-active');
@@ -138,8 +145,6 @@
       active.setAttribute('aria-hidden', 'false');
       dots[cur].classList.add('is-active');
       dots[cur].setAttribute('aria-selected', 'true');
-      // Quietly warm the next slide in the background after switching
-      hydrateSlide(slides[(cur + 1) % slides.length]);
     }
 
     function stop() {
@@ -184,16 +189,22 @@
       if (Math.abs(dx) > 48) { go(dx < 0 ? cur + 1 : cur - 1); start(); }
     }, { passive: true });
 
-    // Only hydrate Slide 2 once page load settles so Slide 1 gets 100% bandwidth
-    function warmNext() { hydrateSlide(slides[1]); }
-    if (document.readyState === 'complete') {
-      if ('requestIdleCallback' in window) requestIdleCallback(warmNext, { timeout: 2500 });
-      else setTimeout(warmNext, 1200);
+    // Parallel-prefetch Slides 2–4 immediately once Slide 1 finishes decoding so switches are instant
+    var firstImg = slides[0].querySelector('img');
+    var warmed = false;
+    function warmAll() {
+      if (warmed) return;
+      warmed = true;
+      hydrateAllRemaining();
+    }
+    if (firstImg && firstImg.complete && firstImg.naturalWidth > 0) {
+      setTimeout(warmAll, 80);
+    } else if (firstImg) {
+      firstImg.addEventListener('load', warmAll, { once: true });
+      firstImg.addEventListener('error', warmAll, { once: true });
+      setTimeout(warmAll, 2200);
     } else {
-      window.addEventListener('load', function () {
-        if ('requestIdleCallback' in window) requestIdleCallback(warmNext, { timeout: 2500 });
-        else setTimeout(warmNext, 1200);
-      }, { once: true });
+      warmAll();
     }
 
     start();
@@ -230,7 +241,9 @@
     }).catch(function () { /* silent optional prefetch */ });
   }
   window.addEventListener('load', function () {
-    if ('requestIdleCallback' in window) requestIdleCallback(prefetchArchives, { timeout: 2200 });
-    else setTimeout(prefetchArchives, 1000);
+    setTimeout(function () {
+      if ('requestIdleCallback' in window) requestIdleCallback(prefetchArchives, { timeout: 3000 });
+      else prefetchArchives();
+    }, 2200);
   }, { once: true });
 })();
