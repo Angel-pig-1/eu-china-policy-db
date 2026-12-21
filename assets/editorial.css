@@ -1834,6 +1834,9 @@ html[data-cea-dark] .hero-cta .btn-primary:hover { background: #edcf83 !importan
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+.filter-sheet {
+  background: var(--surface) !important;
+}
 
 .latest-item {
   border-radius: 0 !important;

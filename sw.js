@@ -1,9 +1,9 @@
-const CACHE = 'cea-runtime-v10';
+const CACHE = 'cea-runtime-v11';
 
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(
   caches.keys()
-    .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== 'cea-bundle-v2').map(key => caches.delete(key))))
+    .then(keys => Promise.all(keys.filter(key => key !== CACHE && key !== 'cea-bundle-v3').map(key => caches.delete(key))))
     .then(() => self.clients.claim())
 ));
 

@@ -153,7 +153,7 @@
   fillCats();
   fillSelect(elYear, [{ v: 'all', t: '全部年份' }].concat(YEARS.map(function (y) { return { v: y, t: y + ' 年' }; })), 'all');
   fillSelect(elSort, [
-    { v: 'topic', t: '主题分类' },
+    { v: 'topic', t: '分类别 · 分时间' },
     { v: 'desc', t: '日期 ↓ 新→旧' },
     { v: 'asc', t: '日期 ↑ 旧→新' },
     { v: 'title', t: '标题字母' }
@@ -209,6 +209,19 @@
   var HAY = {};
   LIB_ALL.forEach(function (d) { HAY[d.id] = haystack(d); });
 
+  function normDateForSort(v) {
+    var s = String(v || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    if (/^\d{4}-\d{2}$/.test(s)) return s + '-00';
+    if (/^\d{4}$/.test(s)) return s + '-00-00';
+    return '';
+  }
+  function compareDescDate(a, b) {
+    var da = normDateForSort(a.date), db = normDateForSort(b.date);
+    if (da && !db) return -1;
+    if (!da && db) return 1;
+    return db.localeCompare(da);
+  }
   function applyFilters() {
     var q = Site.norm(state.q.trim());
     var scores = {};
@@ -237,11 +250,16 @@
     }
     if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
     else if (state.sort === 'topic') rows.sort(function (a, b) {
-      return String(a.coll).localeCompare(String(b.coll)) || String(a.cat || '').localeCompare(String(b.cat || ''), 'zh-CN') || String(a.title).localeCompare(String(b.title));
+      return String(a.coll).localeCompare(String(b.coll)) || compareDescDate(a, b) || String(a.title).localeCompare(String(b.title), 'zh-CN');
     });
-    else if (state.sort === 'desc') rows.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
-    else if (state.sort === 'asc') rows.sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
-    else rows.sort(function (a, b) { return String(a.title).localeCompare(String(b.title)); });
+    else if (state.sort === 'desc') rows.sort(function (a, b) { return compareDescDate(a, b) || String(a.title).localeCompare(String(b.title), 'zh-CN'); });
+    else if (state.sort === 'asc') rows.sort(function (a, b) {
+      var da = normDateForSort(a.date), db = normDateForSort(b.date);
+      if (da && !db) return -1;
+      if (!da && db) return 1;
+      return da.localeCompare(db) || String(a.title).localeCompare(String(b.title), 'zh-CN');
+    });
+    else rows.sort(function (a, b) { return String(a.title).localeCompare(String(b.title), 'zh-CN'); });
     state.rows = rows;
 
     if (state.selectedId && !rows.some(function (r) { return r.id === state.selectedId; })) {
@@ -255,13 +273,14 @@
 
   /* ---------- 渲染 ---------- */
   var COLL_BANNERS = {
-    '01': { file: 'eu-china-summit-2025.webp', w: 1600, h: 900, pos: 'center 26%' },
+    '01': { file: 'european-parliament.webp', w: 800, h: 500, pos: 'center 62%' },
     '02': { file: 'eu-flags.webp', w: 1280, h: 800, pos: 'center 35%' },
-    '03': { file: 'european-parliament.webp', w: 800, h: 500, pos: 'center 62%' },
-    '04': { file: 'european-parliament.webp', w: 800, h: 500, pos: 'center 62%' },
-    '06': { file: 'europa-building.webp', w: 1280, h: 960, pos: 'center 45%' },
-    '07': { file: 'eu-china-summit-2025.webp', w: 1600, h: 900, pos: 'center 26%' },
-    '08': { file: 'research-library.webp', w: 800, h: 500, pos: 'center 34%' }
+    '03': { file: 'eu-china-summit-2025.webp', w: 1600, h: 900, pos: 'center 26%' },
+    '04': { file: 'eu-china-summit-2025.webp', w: 1600, h: 900, pos: 'center 26%' },
+    '05': { file: 'research-library.webp', w: 800, h: 500, pos: 'center 34%' },
+    '06': { file: 'europa-building.webp', w: 1040, h: 780, pos: 'center 45%' },
+    '07': { file: 'european-parliament.webp', w: 800, h: 500, pos: 'center 62%' },
+    '08': { file: 'europa-building.webp', w: 1040, h: 780, pos: 'center 45%' }
   };
   function renderCollectionBanner() {
     var banner = document.getElementById('collection-banner');
@@ -552,7 +571,12 @@
         } else if (item.external && String(item.fmt).toLowerCase() === 'pdf') {
           var fallback = document.createElement('div');
           fallback.className = 'original-missing';
-          fallback.innerHTML = '<p>原文 PDF 已收录，可直接打开或下载完整附件。</p><a class="btn" href="' + esc(item.file) + '" target="_blank" rel="noopener">打开 / 下载 PDF</a>';
+          var sz = item.sizeKB ? '（约 ' + (item.sizeKB >= 1024 ? (item.sizeKB / 1024).toFixed(1) + ' MB' : item.sizeKB + ' KB') + '）' : '';
+          fallback.innerHTML = '<p>原文 PDF 已托管归档' + esc(sz) + '，可新窗口在线打开或直接下载。</p>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+            '<a class="btn btn-primary" href="' + esc(item.file) + '" target="_blank" rel="noopener">新窗口打开 PDF</a>' +
+            '<a class="btn" href="' + esc(item.file) + '" download rel="noopener">直接下载</a>' +
+            '</div>';
           mount.appendChild(fallback);
         } else {
           var f = document.createElement('iframe');

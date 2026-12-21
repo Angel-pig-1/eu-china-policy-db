@@ -100,16 +100,17 @@
     if (!window.fetch || !('caches' in window)) return;
     if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
     var queue = [
-      'data/policies.json.gz?v=97ced397de',
-      'data/lib/01.json.gz?v=93ce388421',
-      'data/lib/04.json.gz?v=5e3eabf6e0',
-      'data/lib/02.json.gz?v=97f90e97c3',
-      'data/lib/07.json.gz?v=99ad28e69d',
-      'data/lib/06.json.gz?v=79627c47fa',
-      'data/lib/03.json.gz?v=fd8beafb08',
-      'data/lib/08.json.gz?v=f5470c022f'
-    ];
-    caches.open('cea-bundle-v2').then(function (cache) {
+      "data/policies.json.gz?v=97ced397de",
+      "data/lib/01.json.gz?v=1c28137d22",
+      "data/lib/02.json.gz?v=a92ff97cb1",
+      "data/lib/03.json.gz?v=d90b3d2e1f",
+      "data/lib/04.json.gz?v=e9dc046ca0",
+      "data/lib/05.json.gz?v=68fde2bfc4",
+      "data/lib/06.json.gz?v=c219c8d467",
+      "data/lib/07.json.gz?v=bf30b190cc",
+      "data/lib/08.json.gz?v=ca239cf58b"
+];
+    caches.open('cea-bundle-v3').then(function (cache) {
       return queue.reduce(function (chain, url) {
         return chain.then(function () {
           return cache.match(url).then(function (hit) {

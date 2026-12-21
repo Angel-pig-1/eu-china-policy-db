@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var BUNDLE_CACHE = 'cea-bundle-v2';
+  var BUNDLE_CACHE = 'cea-bundle-v3';
   var fullLoaded = false;
   var fullPromise = null;
 

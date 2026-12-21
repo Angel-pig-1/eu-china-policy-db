@@ -28,6 +28,9 @@ def main():
     policies += lead_policy
     library = (load_const('library_data.js', 'LIB') + load_const('era_data.js', 'ERA') +
                load_const('longterm_data.js', 'LONGTERM') + lead)
+    import taxonomy
+    library = [taxonomy.normalize_item(d) for d in library]
+    library.sort(key=taxonomy.sort_key)
 
     years = sorted({str(d.get('date', ''))[:4] for d in policies if d.get('date')})
     yearly = [{
@@ -35,12 +38,12 @@ def main():
         'EU': sum(str(d.get('date', '')).startswith(year) and d.get('side') == 'EU' for d in policies),
         'CN': sum(str(d.get('date', '')).startswith(year) and d.get('side') == 'CN' for d in policies),
     } for year in years]
-    coll_order = ['01', '02', '03', '04', '06', '07', '08']
+    coll_order = taxonomy.GENRE_ORDER
     collections = []
     for coll in coll_order:
         entries = [d for d in library if d.get('coll') == coll]
         if entries:
-            collections.append({'no': coll, 'name': entries[0]['collName'], 'count': len(entries)})
+            collections.append({'no': coll, 'name': taxonomy.GENRE_DEFS[coll], 'count': len(entries)})
 
     recent = []
     for is_library, entries in [(False, policies), (True, library)]:

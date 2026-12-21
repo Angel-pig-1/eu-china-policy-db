@@ -558,8 +558,11 @@
         if (/^https?:\/\//.test(item.file)) {
           var fallback = document.createElement('div');
           fallback.className = 'original-missing';
-          fallback.innerHTML = '<p>原文由外部服务器提供，可直接打开或下载完整文件。</p>' +
-            '<a class="btn" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">打开 / 下载原文</a>';
+          fallback.innerHTML = '<p>原文 PDF 由外部归档服务器托管，可新窗口打开或直接下载。</p>' +
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+            '<a class="btn btn-primary" href="' + esc(fileUrl) + '" target="_blank" rel="noopener">新窗口打开原文</a>' +
+            '<a class="btn" href="' + esc(fileUrl) + '" download rel="noopener">直接下载</a>' +
+            '</div>';
           mount.appendChild(fallback);
         } else {
           var f = document.createElement('iframe');

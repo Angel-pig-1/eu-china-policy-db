@@ -24,7 +24,7 @@
     return '<option value="' + esc(key) + '"' + (key === coll ? ' selected' : '') + '>' + esc(key + ' ' + c.name + '（' + c.count + '）') + '</option>';
   }).join('');
   ['f-cat', 'f-type', 'f-year'].forEach(function (id) { document.getElementById(id).innerHTML = '<option value="all">全部</option>'; });
-  document.getElementById('f-sort').innerHTML = '<option value="topic">主题分类</option>';
+  document.getElementById('f-sort').innerHTML = '<option value="topic">分类别 · 分时间</option>';
   collSelect.addEventListener('change', function () {
     if (window.LIBRARY_SHELL_ACTIVE) location.href = 'library.html' + (collSelect.value === 'all' ? '' : '?coll=' + encodeURIComponent(collSelect.value));
   });

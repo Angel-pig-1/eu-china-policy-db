@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from build_archive_summary import load_const
+import taxonomy
 
 REPO = Path(__file__).resolve().parent
 
@@ -22,16 +23,20 @@ def main():
     packed = gzip.compress(payload, compresslevel=9, mtime=0)
     (REPO / 'library_bundle.json.gz').write_bytes(packed)
     version = hashlib.sha256(payload).hexdigest()[:10]
-    all_items = data['LIB'] + data['ERA'] + data['LONGTERM'] + data['LEAD']
+    all_items = [taxonomy.normalize_item(d) for d in (data['LIB'] + data['ERA'] + data['LONGTERM'] + lead)]
+    all_items.sort(key=taxonomy.sort_key)
     groups = {}
     for item in all_items:
         groups.setdefault(item.get('coll', ''), []).append(item)
     preview_collections = {}
-    fields = ['id', 'title', 'date', 'side', 'coll', 'collName', 'cat', 'type', 'inst', 'fmt']
-    for coll, items in groups.items():
-        items.sort(key=lambda d: (str(d.get('coll', '')), str(d.get('cat', '')), str(d.get('title', ''))))
+    fields = ['id', 'title', 'date', 'side', 'coll', 'collName', 'cat', 'type', 'inst', 'fmt', 'topic']
+    for coll in taxonomy.GENRE_ORDER:
+        items = groups.get(coll, [])
+        if not items:
+            continue
+        items.sort(key=taxonomy.sort_key)
         preview_collections[coll] = {
-            'name': items[0].get('collName', coll), 'count': len(items),
+            'name': taxonomy.GENRE_DEFS[coll], 'count': len(items),
             'rows': [{key: d.get(key, '') for key in fields} for d in items[:24]],
         }
     preview = {'total': len(all_items), 'collections': preview_collections}

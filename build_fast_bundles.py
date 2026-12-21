@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 import re
+import taxonomy
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
@@ -72,7 +73,8 @@ def main():
     ]
     all_lib = []
     for _, arr in lib_sources:
-        all_lib.extend(arr)
+        all_lib.extend(taxonomy.normalize_item(d) for d in arr)
+    all_lib.sort(key=taxonomy.sort_key)
 
     groups = {}
     for item in all_lib:
