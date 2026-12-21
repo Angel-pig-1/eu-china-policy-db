@@ -219,7 +219,7 @@
     if (state.selectedId) p.set('id', state.selectedId);
     var qs = p.toString();
     var url = location.pathname + (qs ? '?' + qs : '');
-    if (push) history.pushState({ icesDetail: true }, '', url);
+    if (push) history.pushState({ ceaDetail: true }, '', url);
     else history.replaceState(history.state, '', url);
   }
 
@@ -692,7 +692,7 @@
   }
 
   function requestCloseDetail() {
-    if (mobileQuery.matches && elDetail.classList.contains('open') && history.state && history.state.icesDetail) {
+    if (mobileQuery.matches && elDetail.classList.contains('open') && history.state && history.state.ceaDetail) {
       history.back();
       return;
     }

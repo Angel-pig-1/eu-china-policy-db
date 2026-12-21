@@ -98,8 +98,8 @@ window.LIBRARY_FALLBACK=['library_data.js?v=bbaa6cec09','era_data.js?v=bbaa6cec0
 </script>
 <script src="assets/site.js?v=20261221-about1"></script>
 <script src="assets/library_preview.js?v=bbaa6cec09"></script>
-<script src="assets/library_shell.js?v=20261221-pub4"></script>
-<link rel="preload" href="assets/library.js?v=20261221-opt1" as="script">
+<script src="assets/library_shell.js?v=20261221-cea1"></script>
+<link rel="preload" href="assets/library.js?v=20261221-cea1" as="script">
 <script src="assets/library_loader.js?v=20261221-tax1"></script>
 <script src="assets/search.js?v=20261221-opt1"></script>
 <script src="assets/telemetry.js?v=20261221-an3" defer></script>
@@ -111,7 +111,7 @@ window.LIBRARY_FALLBACK=['library_data.js?v=bbaa6cec09','era_data.js?v=bbaa6cec0
   hint.textContent = '正在极速加载当前专题…';
   if (countEl) countEl.appendChild(hint);
   LibraryData.load().then(function () {
-    return LibraryData.loadScript('assets/library.js?v=20261221-opt1');
+    return LibraryData.loadScript('assets/library.js?v=20261221-cea1');
   }).catch(function (error) {
     document.getElementById('result-list').removeAttribute('aria-busy');
     if (countEl) countEl.textContent = '完整数据加载失败：' + error.message;

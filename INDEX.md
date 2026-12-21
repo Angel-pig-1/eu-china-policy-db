@@ -1,7 +1,7 @@
 # CEA 中欧经贸政策数据库 · 本地全文库
 
-> 来源: ices-eu.org/policy-library（数据集生成 2026-09-29）
-> 镜像完成: 2026-11-02 · 89/89 全量（EU 57 / China 32）· 64MB · 55 PDF + 34 HTML
+> 整理批次: CEA 核心经贸政策首批归档（2026-09-29 编目）
+> 本地核验完成: 2026-11-02 · 89/89 全量（EU 57 / China 32）· 64MB · 55 PDF + 34 HTML
 
 ## 文件命名约定
 
@@ -9,7 +9,7 @@
 
 ## 配套文件
 
-- `policy_library_FULL.csv/json` — 全字段元数据（含 background / keyImplication / 行业标签 / 原文链接）
+- `cea_policy_archive_full.csv/json` — 全字段元数据（含背景说明 / 政策影响 / 行业标签 / 原文链接）
 - `INDEX.md` — 本索引
 - `originals/` — 89份原文
 

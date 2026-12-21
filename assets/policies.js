@@ -32,7 +32,7 @@
   /* ---------- 状态 ---------- */
   var state = { q: '', side: 'all', year: 'all', source: 'all', sort: 'desc', selectedId: null, rows: [] };
   var validSides = { all: 1, EU: 1, CN: 1, INTL: 1 };
-  var validSources = { all: 1, ices: 1, ext: 1 };
+  var validSources = { all: 1, core: 1, official: 1, ext: 1 };
   var validSorts = { desc: 1, asc: 1, title: 1 };
 
   /* ---------- DOM ---------- */
@@ -58,7 +58,8 @@
   fillSelect(elYear, [{ v: 'all', t: '全部年份' }].concat(YEARS.map(function (y) { return { v: y, t: y + ' 年' }; })), 'all');
   fillSelect(elSource, [
     { v: 'all', t: '全部来源' },
-    { v: 'ices', t: '核心收录' },
+    { v: 'core', t: '核心收录' },
+    { v: 'official', t: '官方收录' },
     { v: 'ext', t: '延伸收录' }
   ], 'all');
   fillSelect(elSort, [
@@ -100,7 +101,7 @@
     if (state.selectedId) p.set('id', state.selectedId);
     var qs = p.toString();
     var url = location.pathname + (qs ? '?' + qs : '');
-    if (push) history.pushState({ icesDetail: true }, '', url);
+    if (push) history.pushState({ ceaDetail: true }, '', url);
     else history.replaceState(history.state, '', url);
   }
 
@@ -194,7 +195,7 @@
     { key: 'q', label: function () { return '搜索：“' + state.q + '”'; } },
     { key: 'side', label: function () { return '侧别：' + state.side; } },
     { key: 'year', label: function () { return '年份：' + state.year; } },
-    { key: 'source', label: function () { return '来源：' + (state.source === 'ices' ? '核心收录' : '延伸收录'); } }
+    { key: 'source', label: function () { return '来源：' + (state.source === 'core' ? '核心收录' : state.source === 'official' ? '官方收录' : '延伸收录'); } }
   ];
 
   function renderChips() {
@@ -229,7 +230,7 @@
       '<span class="row-num">' + NUM[d.id] + '</span>' +
       '<span class="row-main">' +
         '<span class="row-meta">' + sideBadge(d.side) +
-          '<span class="badge badge-src">' + (d.source === 'ices' ? '核心' : '延伸') + '</span>' +
+          '<span class="badge badge-src">' + (d.source === 'core' ? '核心' : d.source === 'official' ? '官方' : '延伸') + '</span>' +
           '<span class="row-date">' + esc(Site.formatDate(d.date)) + '</span>' +
         '</span>' +
         '<span class="row-title-zh">' + esc(d.nameZh || d.name) + '</span>' +
@@ -352,7 +353,7 @@
   }
 
   function detailHTML(d) {
-    var srcLabel = d.source === 'ices' ? '核心收录' : '延伸收录';
+    var srcLabel = d.source === 'core' ? '核心收录' : d.source === 'official' ? '官方收录' : '延伸收录';
     var fileUrl = d.file ? policyFileUrl(d.file) : null;
     var link = location.origin === 'null' || location.origin === 'file://'
       ? location.pathname + '?id=' + encodeURIComponent(d.id)
@@ -496,7 +497,7 @@
   }
 
   function requestCloseDetail() {
-    if (mobileQuery.matches && elDetail.classList.contains('open') && history.state && history.state.icesDetail) {
+    if (mobileQuery.matches && elDetail.classList.contains('open') && history.state && history.state.ceaDetail) {
       history.back();
       return;
     }

@@ -50,6 +50,6 @@
     next.search = '';
     if (coll !== 'all') next.searchParams.set('coll', coll);
     next.searchParams.set('id', link.getAttribute('data-preview-id'));
-    history.replaceState({ icesDetail: true }, '', next);
+    history.replaceState({ ceaDetail: true }, '', next);
   });
 })();
