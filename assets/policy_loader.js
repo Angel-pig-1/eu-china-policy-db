@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var CACHE_NAME = 'cea-bundle-v3';
+  var CACHE_NAME = 'cea-bundle-v4';
 
   function unpackColumnar(packed) {
     if (!packed || !Array.isArray(packed.k) || !Array.isArray(packed.r)) return [];

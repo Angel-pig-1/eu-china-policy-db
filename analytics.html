@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0c233b">
+<title>访问统计与监控后台 · CEA 中欧档案</title>
+<link rel="preload" as="image" href="assets/brand-color-128.webp" type="image/webp">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17.5' fill='%23f2f2ef' stroke='%23082d4f' stroke-width='2'/%3E%3Cellipse cx='20' cy='20' rx='17.5' ry='7.5' fill='none' stroke='%23082d4f' stroke-width='1.2'/%3E%3Ccircle cx='27.5' cy='13' r='4' fill='%23c24e32'/%3E%3Ccircle cx='11.5' cy='26.5' r='4' fill='%23c24e32'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/app.min.css?v=c11f299c03">
+<style>
+.an-head { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:18px; }
+.an-head h1 { font-family:var(--sans); font-size:clamp(26px,2.8vw,36px); font-weight:800; color:var(--ink); }
+.an-status { color:var(--muted); font-size:13.5px; margin-bottom:20px; }
+.an-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:20px; }
+.an-cloud-bar { display:grid; grid-template-columns:minmax(220px,1.4fr) minmax(180px,1fr) auto; gap:10px; padding:14px; background:#edf1f5; border:1px solid var(--line); border-left:3px solid var(--archive-gold); margin-bottom:20px; }
+.an-cloud-bar[hidden] { display:none; }
+.an-cloud-bar input { min-height:40px; padding:8px 12px; border:1px solid #9aa8b5; background:#fff; font-size:13.5px; }
+.an-kpis { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); background:#0c233b !important; border-top:4px solid var(--archive-gold); margin-bottom:26px; }
+.an-kpis .metric-cell { padding:22px 20px; background:transparent !important; border:0 !important; border-right:1px solid rgb(255 255 255 / 0.16) !important; color:#fff !important; }
+.an-kpis .metric-cell:last-child { border-right:0 !important; }
+.an-kpis .num { font-family:var(--sans); font-size:clamp(28px,2.8vw,40px); font-weight:800; color:#fff !important; }
+.an-kpis .lbl { color:#d3dde5 !important; font-size:13px; margin-top:6px; font-weight:600; }
+.an-grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-bottom:24px; }
+.an-trend-bars { display:grid; grid-template-columns:repeat(14,minmax(0,1fr)); gap:8px; align-items:end; height:190px; padding-top:20px; }
+.an-trend-col { display:flex; flex-direction:column; align-items:center; height:100%; justify-content:flex-end; gap:5px; }
+.an-trend-val { font-family:var(--mono); font-size:10.5px; color:var(--muted); }
+.an-trend-track { width:100%; flex:1; display:flex; align-items:flex-end; background:transparent; border-bottom:1px solid #d4dce3; }
+.an-trend-bar { width:100%; background:#173f63; transition:background-color 120ms ease; }
+.an-trend-col:hover .an-trend-bar { background:var(--archive-gold); }
+.an-trend-lbl { font-family:var(--mono); font-size:10.5px; color:var(--faint); }
+.an-dev-row { display:flex; justify-content:space-between; font-size:14px; color:var(--text); margin-bottom:6px; }
+.an-dev-track { width:100%; height:14px; background:#e9eef3; }
+.an-dev-track span { display:block; height:100%; }
+.an-table-wrap { overflow-x:auto; }
+.an-table { width:100%; border-collapse:collapse; font-size:13.5px; }
+.an-table th, .an-table td { padding:10px 12px; border-bottom:1px solid #dde3e8; text-align:left; vertical-align:middle; }
+.an-table th { background:#f0f3f6; font-weight:700; color:var(--ink); white-space:nowrap; }
+.an-mono { font-family:var(--mono); font-size:12px; color:var(--muted); white-space:nowrap; }
+.an-detail-cell { max-width:420px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.an-empty { color:var(--muted); font-size:13.5px; padding:14px 0; }
+.an-guide { margin-top:24px; padding:18px 20px; background:#fff; border:1px solid #d4dce3; border-left:4px solid var(--archive-gold); font-size:14px; line-height:1.75; }
+.an-guide summary { cursor:pointer; font-weight:700; color:var(--ink); }
+.an-guide pre { margin:10px 0 0; padding:12px 14px; background:#0c233b; color:#edf2f5; font-size:12.5px; overflow-x:auto; }
+@media (max-width: 960px) {
+  .an-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .an-kpis .metric-cell { border-bottom:1px solid rgb(255 255 255 / 0.14); }
+  .an-grid-2 { grid-template-columns:1fr; }
+  .an-cloud-bar { grid-template-columns:1fr; }
+  .an-trend-bars { gap:4px; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳至主要内容</a>
+<div id="site-header"></div>
+
+<main id="main">
+  <section class="section" style="padding-top:36px">
+    <div class="an-head">
+      <div>
+        <nav class="page-back" style="margin-bottom:8px"><a href="index.html">← 返回首页</a></nav>
+        <h1>访问统计与使用量监控后台</h1>
+      </div>
+      <div class="segmented" id="an-mode" role="group" aria-label="统计数据源">
+        <button type="button" data-mode="local" aria-pressed="true">本地实时数据</button>
+        <button type="button" data-mode="cloud" aria-pressed="false">云端全国汇总</button>
+      </div>
+    </div>
+
+    <p class="an-status" id="an-status">正在读取统计数据…</p>
+
+    <div class="an-cloud-bar" id="an-cloud-bar" hidden>
+      <input type="url" id="an-endpoint" placeholder="Cloudflare Worker 地址，例如 https://cea-analytics.xxx.workers.dev" aria-label="统计后端地址">
+      <input type="password" id="an-token" placeholder="管理令牌（ADMIN_TOKEN，仅存本机）" aria-label="管理令牌">
+      <button type="button" class="btn btn-primary" id="an-connect">连接并加载</button>
+    </div>
+
+    <div class="an-toolbar">
+      <button type="button" class="btn btn-primary" id="an-refresh">刷新数据</button>
+      <button type="button" class="btn" id="an-export-json">导出 JSON 报表</button>
+      <button type="button" class="btn" id="an-export-csv">导出 CSV 流水</button>
+      <button type="button" class="btn btn-ghost" id="an-clear">清空本地测试数据</button>
+    </div>
+
+    <div class="an-kpis" id="an-kpis"></div>
+
+    <div class="panel" style="margin-bottom:24px">
+      <h2 class="panel-title">近 14 天浏览趋势</h2>
+      <p class="panel-sub">鼠标悬停查看每日 PV</p>
+      <div id="an-trend"></div>
+    </div>
+
+    <div class="an-grid-2">
+      <div class="panel">
+        <h2 class="panel-title">各页面访问分布</h2>
+        <p class="panel-sub">首页 / 政策库 / 文献库 / 数据总览</p>
+        <div class="rank-list" id="an-pages"></div>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">热门专题访问排行（01–08）</h2>
+        <p class="panel-sub">统计用户进入与切换的文献分类</p>
+        <div class="rank-list" id="an-colls"></div>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">高频检索词排行</h2>
+        <p class="panel-sub">了解全国用户最关注的政策与研究主题</p>
+        <div class="rank-list" id="an-queries"></div>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">热门 PDF 阅读 / 下载</h2>
+        <p class="panel-sub">统计打开原文标签页及下载点击</p>
+        <div class="rank-list" id="an-pdfs"></div>
+      </div>
+    </div>
+
+    <div class="an-grid-2">
+      <div class="panel">
+        <h2 class="panel-title">设备类型与导出统计</h2>
+        <p class="panel-sub">桌面端与移动端占比</p>
+        <div id="an-devices"></div>
+      </div>
+      <div class="panel" style="grid-column: span 1">
+        <h2 class="panel-title">部署说明</h2>
+        <p class="panel-sub">默认开箱即用记录本地访问；升级全国全量统计仅需 3 步</p>
+        <details class="an-guide" open>
+          <summary>开启全国多用户实时汇总（Cloudflare Worker + D1 免费版）</summary>
+          <ol style="margin:10px 0 0 18px;padding:0">
+            <li>在 Cloudflare 创建 D1 数据库并执行仓库内的 <code>worker/schema.sql</code>。</li>
+            <li>部署 <code>worker/analytics.js</code>，绑定 D1 为 <code>DB</code>，并设置密钥环境变量 <code>ADMIN_TOKEN</code>。</li>
+            <li>在本页右上角切到“云端全国汇总”，填入 Worker URL 与令牌；如需全站上报，在各页面引入 <code>telemetry.js</code> 前设置 <code>window.CEA_ANALYTICS_ENDPOINT</code>。</li>
+          </ol>
+          <pre>wrangler d1 create cea-analytics
+wrangler d1 execute cea-analytics --file=worker/schema.sql
+wrangler deploy worker/analytics.js</pre>
+        </details>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">最近访问流水（最新 50 条）</h2>
+      <p class="panel-sub">不包含任何个人身份信息或 Cookie</p>
+      <div class="an-table-wrap">
+        <table class="an-table">
+          <thead>
+            <tr><th>时间</th><th>事件</th><th>页面</th><th>详情 / 检索词 / 标题</th><th>设备</th></tr>
+          </thead>
+          <tbody id="an-events-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/site.js?v=20261221-pub2"></script>
+<script src="assets/analytics.js?v=20261221-an1"></script>
+</body>
+</html>

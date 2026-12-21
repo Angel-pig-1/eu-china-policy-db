@@ -70,20 +70,21 @@
 
 <div id="site-footer"></div>
 <script>
-window.POLICY_BUNDLE_URL='data/policies.json.gz?v=97ced397de';
+window.POLICY_BUNDLE_URL='data/policies.json.gz?v=63c4da7fd4';
 window.POLICY_FALLBACK=['data.js?v=20261104-2','legal_data.js','leadership_data.js?v=d2cd129d29','policy_data.js?v=20261221-1'];
 </script>
-<link rel="preload" href="data/policies.json.gz?v=97ced397de" as="fetch" crossorigin>
-<link rel="preload" href="assets/policies.js?v=20261221-pub1" as="script">
-<script src="assets/site.js?v=20261221-pub1"></script>
+<link rel="preload" href="data/policies.json.gz?v=63c4da7fd4" as="fetch" crossorigin>
+<link rel="preload" href="assets/policies.js?v=20261221-pub2" as="script">
+<script src="assets/site.js?v=20261221-pub2"></script>
 <script src="assets/search.js?v=20261106-1"></script>
-<script src="assets/policy_loader.js?v=20261221-pub1"></script>
+<script src="assets/policy_loader.js?v=20261221-pub2"></script>
+<script src="assets/telemetry.js?v=20261221-an1" defer></script>
 <script>
 (function () {
   var countEl = document.getElementById('result-count');
   if (countEl) countEl.innerHTML = '<span class="sync-hint">正在加载政策库…</span>';
   PolicyData.load().then(function () {
-    return PolicyData.loadScript('assets/policies.js?v=20261221-pub1');
+    return PolicyData.loadScript('assets/policies.js?v=20261221-pub2');
   }).catch(function (err) {
     if (countEl) countEl.textContent = '政策数据加载失败：' + err.message;
   });
