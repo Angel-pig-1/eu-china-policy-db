@@ -1929,6 +1929,15 @@ html[data-cea-dark] .hero-cta .btn-primary:hover { background: #edcf83 !importan
   height: 100%;
   object-fit: cover;
   display: block;
+  /* Prevent Safari from flashing broken [?] icon or raw alt text while downloading */
+  opacity: 0;
+  color: transparent;
+  font-size: 0;
+  transition: opacity 0.35s ease;
+}
+.hc-media img.is-loaded,
+.hc-slide > img.is-loaded {
+  opacity: 1;
 }
 .hc-slide::after {
   content: "";

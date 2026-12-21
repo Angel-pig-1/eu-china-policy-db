@@ -1,4 +1,4 @@
-const CACHE = 'cea-runtime-v22';
+const CACHE = 'cea-runtime-v23';
 
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(
@@ -24,7 +24,7 @@ self.addEventListener('fetch', event => {
       const fetchAndStore = fetch(request).then(response => {
         if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
         return response;
-      }).catch(() => cached);
+      }).catch(() => cached || Response.error());
       if (cached) {
         if (!isGz && !url.searchParams.has('v')) event.waitUntil(fetchAndStore);
         return cached;
