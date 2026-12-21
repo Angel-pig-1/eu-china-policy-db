@@ -59,7 +59,7 @@ CEA 中欧档案 — 首页影像来源与许可
    核验及获取日期：2026-12-21
    本站版本仅作等比例缩放及 WebP/JPEG 压缩，并依同一 CC BY-SA 4.0 许可提供。
 
-7. assets/photos/slide-trade-talk-2026.webp 及 slide-trade-talk-2026-1024.webp
+7. assets/photos/slide-trade-talk-2026.webp、slide-trade-talk-2026-1024.webp 及 slide-trade-talk-2026-m.webp
    内容：2026年10月9日中欧贸易投资磋商机制第二次例会双方代表团北京会谈
    原题：Visit of Maroš Šefčovič, to China (P-070565-00-21).jpg
    作者：Andrea Verdelli / European Union (EC Audiovisual Service)
@@ -67,9 +67,9 @@ CEA 中欧档案 — 首页影像来源与许可
    原始出处：https://audiovisual.ec.europa.eu/en/media/photo/P-070565/00-21
    许可：Creative Commons Attribution 4.0 International (CC BY 4.0)
    核验及获取日期：2026-12-21
-   本站版本仅作等比例缩放及 WebP 压缩。
+   本站版本仅作等比例缩放及 WebP 压缩（含手机端 800px 宽版本）。
 
-8. assets/photos/slide-mofcom-2026.webp
+8. assets/photos/slide-mofcom-2026.webp 及 slide-mofcom-2026-m.webp
    内容：2026年10月9日商务部部长王文涛与欧委会委员谢夫乔维奇在北京握手
    原题：Visit of Maroš Šefčovič, to China (P-070565-00-15).jpg
    作者：European Union (EC Audiovisual Service)
@@ -77,9 +77,9 @@ CEA 中欧档案 — 首页影像来源与许可
    原始出处：https://audiovisual.ec.europa.eu/en/media/photo/P-070565/00-15
    许可：Creative Commons Attribution 4.0 International (CC BY 4.0)
    核验及获取日期：2026-12-21
-   本站版本仅作等比例缩放及 WebP 压缩。
+   本站版本仅作等比例缩放及 WebP 压缩（含手机端 800px 宽版本）。
 
-9. assets/photos/slide-climate-2025.webp
+9. assets/photos/slide-climate-2025.webp 及 slide-climate-2025-m.webp
    内容：2025年7月14日中欧气候与绿色转型高层对话代表团圆桌会议
    原题：Visit of Teresa Ribera, Executive Vice-President of the European Commission, Wopke Hoekstra, Jessika Roswall and Dan Jørgensen, European Commissioners, to China (P-067454-00-10).jpg
    作者：Dan Sandoval / FACTSTORY / EC Audiovisual Service
@@ -87,9 +87,9 @@ CEA 中欧档案 — 首页影像来源与许可
    原始出处：https://audiovisual.ec.europa.eu/en/media/photo/P-067454/00-10
    许可：Creative Commons Attribution 4.0 International (CC BY 4.0)
    核验及获取日期：2026-12-21
-   本站版本仅作等比例缩放及 WebP 压缩。
+   本站版本仅作等比例缩放及 WebP 压缩（含手机端 800px 宽版本）。
 
-10. assets/photos/slide-strategic-2025.webp
+10. assets/photos/slide-strategic-2025.webp 及 slide-strategic-2025-m.webp
     内容：2025年7月2日王毅与欧盟外交与安全政策高级代表卡拉斯在布鲁塞尔出席第十三届中欧战略对话
     原题：Wang Yi meeting Kaja Kallas (2025-07-03).jpg
     作者/机构：European Union
