@@ -128,7 +128,7 @@
           loadRemainingShards(shards, coll);
           return { partial: true, coll: coll };
         }
-        /* 全量模式：7 个分片通过 HTTP/2 并行下载（复用已缓存分片） */
+        /* 全量模式：9 个分片通过 HTTP/2 并行下载（复用已缓存分片） */
         var allKeys = Object.keys(shards);
         var chunks = await Promise.all(allKeys.map(function (k) { return loadShard(shards[k], false); }));
         var merged = [];

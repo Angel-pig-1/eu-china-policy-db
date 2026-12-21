@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var CONCEPTS = [
+  var RAW_CONCEPTS = [
     { keys: ['关键原材料', '关键矿产', '矿产', '矿业', '稀土', 'critical raw material', 'critical mineral', 'mineral', 'mining', 'rare earth'], terms: ['矿产', '矿业', '关键矿产', '关键原材料', '稀土', '锂', '钴', '镍', '石墨', 'mineral', 'mining', 'critical raw material', 'critical mineral', 'rare earth', 'lithium', 'cobalt', 'nickel', 'graphite', 'raw materials'] },
     { keys: ['人工智能', '机器学习', '算法', 'artificial intelligence', 'machine learning', 'algorithm', 'ai act'], terms: ['人工智能', '机器学习', '算法', 'artificial intelligence', 'machine learning', 'algorithm', 'ai act', 'general-purpose ai', 'ai governance'] },
     { keys: ['人权', '基本权利', '强迫劳动', '现代奴役', 'human rights', 'fundamental rights', 'forced labour', 'forced labor', 'modern slavery'], terms: ['人权', '基本权利', '强迫劳动', '现代奴役', '尽职调查', 'human rights', 'fundamental rights', 'forced labour', 'forced labor', 'modern slavery', 'due diligence'] },
@@ -19,68 +19,259 @@
     { keys: ['欧美', '美欧', '跨大西洋', 'transatlantic', 'eu-us', 'us-eu'], terms: ['欧美', '美欧', '跨大西洋', 'transatlantic', 'eu-us', 'us-eu', 'u.s.-eu'] },
     { keys: ['安全防务', '防务', '北约', '国防', 'defense', 'defence', 'nato'], terms: ['安全防务', '防务', '北约', '国防', 'defense', 'defence', 'nato', 'deterrence'] },
     { keys: ['安全', 'security'], terms: ['安全', 'security', 'defense', 'defence', 'deterrence'] },
-    { keys: ['中国', '中方', '对华', '涉华', 'china', 'chinese', 'prc'], terms: ['中国', '中方', '对华', '涉华', 'china', 'chinese', 'prc', 'people’s republic of china', 'people\'s republic of china'] },
+    { keys: ['中国', '中方', '对华', '涉华', 'china', 'chinese', 'prc'], terms: ['中国', '中方', '对华', '涉华', 'china', 'chinese', 'prc', 'people’s republic of china', "people's republic of china"] },
     { keys: ['欧盟委员会', '欧洲议会', '欧盟理事会', '欧洲联盟', '欧洲', '欧盟', 'european commission', 'european parliament', 'european union', 'council of the eu'], terms: ['欧洲', '欧盟', '欧洲联盟', '欧盟委员会', '欧洲议会', '欧盟理事会', 'eu', 'european commission', 'european parliament', 'european union', 'council of the eu', 'european'], broad: true }
   ];
+
   var STOP = /关于|有关|相关|文件|文献|资料|政策|法规|法律|法案|查找|搜索|我想找|我想|我要|需要|帮我|一下|全部|所有|有哪些|哪些|的|和|与|及|或|是|找|要|能|可以|怎么|如何|怎样|怎么样|监管|规制|介绍|了解|学习|有没有|是什么|哪一些|告诉我|给我|看看|看一下|请问|下载|获取|整理/g;
+  var TOKEN_SPLIT = /[^\p{L}\p{N}]+/u;
+  var ASCII_WORD = /^[a-z0-9]{4,}$/;
+  var ASCII_WORDS_RE = /[a-z0-9]{3,}/g;
+  var HAS_CJK = /[\u4e00-\u9fff]/;
 
   function norm(value) {
     return String(value == null ? '' : value).normalize('NFKC').toLowerCase();
   }
 
-  function score(haystack, title, query, allowAny) {
+  /* 启动时一次性预归一化、预排序所有概念词与同义词，避免每次查询/每条记录重复计算 */
+  var CONCEPTS = RAW_CONCEPTS.map(function (c) {
+    var keys = c.keys.map(norm).sort(function (a, b) { return b.length - a.length; });
+    var terms = c.terms.map(function (t) {
+      var n = norm(t);
+      return { t: n, base: 10 + Math.min(4, n.length / 4) };
+    }).filter(function (x) { return x.t.length > 0; });
+    return { keys: keys, terms: terms, broad: c.broad === true };
+  });
+
+  /* 一次查询只编译一次（O(|query|)），所有记录共用编译结果 */
+  function compile(query) {
     var q = norm(query).trim();
-    if (!q) return 0;
-    var hay = norm(haystack);
-    var name = norm(title);
+    if (!q) return null;
     var remaining = q;
     var groups = [];
 
-    CONCEPTS.forEach(function (concept) {
-      var keys = concept.keys.slice().sort(function (a, b) { return b.length - a.length; });
+    for (var i = 0; i < CONCEPTS.length; i++) {
+      var concept = CONCEPTS[i];
       var found = false;
-      for (var i = 0; i < keys.length; i++) {
-        var key = norm(keys[i]);
-        while (remaining.indexOf(key) !== -1) {
-          remaining = remaining.replace(key, ' ');
+      var keys = concept.keys;
+      for (var j = 0; j < keys.length; j++) {
+        var key = keys[j];
+        var idx = remaining.indexOf(key);
+        while (idx !== -1) {
+          remaining = remaining.slice(0, idx) + ' ' + remaining.slice(idx + key.length);
           found = true;
+          idx = remaining.indexOf(key);
         }
       }
       if (found) {
-        var group = concept.terms.slice();
-        group.broad = concept.broad === true;
-        groups.push(group);
+        groups.push({ terms: concept.terms, broad: concept.broad, isConcept: true });
       }
-    });
+    }
 
     remaining = remaining.replace(STOP, ' ');
-    var tokens = remaining.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
-    tokens.forEach(function (token) { groups.push([token]); });
-    if (!groups.length) groups.push([q]);
+    var rawTokens = remaining.split(TOKEN_SPLIT);
+    var tokens = [];
+    for (var k = 0; k < rawTokens.length; k++) {
+      var tok = rawTokens[k];
+      if (!tok) continue;
+      tokens.push(tok);
+      groups.push({
+        terms: [{ t: tok, base: 10 + Math.min(4, tok.length / 4) }],
+        broad: false,
+        isConcept: false,
+        raw: tok
+      });
+    }
+    if (!groups.length) {
+      groups.push({
+        terms: [{ t: q, base: 10 + Math.min(4, q.length / 4) }],
+        broad: false,
+        isConcept: false,
+        raw: q
+      });
+    }
 
+    // 为拼写容错模糊回退准备候选词（含概念词与原始自由词）
+    var fuzzyTokens = [];
+    var seen = {};
+    var addFuzzy = function (w) {
+      if (!w || w.length < 2 || seen[w]) return;
+      seen[w] = 1;
+      fuzzyTokens.push(w);
+    };
+    for (var fi = 0; fi < tokens.length; fi++) addFuzzy(tokens[fi]);
+    if (!tokens.length) addFuzzy(q.replace(/\s+/g, ''));
+    for (var gi = 0; gi < groups.length; gi++) {
+      var gTerms = groups[gi].terms;
+      for (var ti = 0; ti < Math.min(gTerms.length, 6); ti++) {
+        var cand = gTerms[ti].t;
+        if (cand.indexOf(' ') === -1) addFuzzy(cand);
+      }
+    }
+
+    return { q: q, groups: groups, fuzzyTokens: fuzzyTokens };
+  }
+
+  /* 有界 Damerau-Levenshtein 距离（支持插入、删除、替换、相邻换位），超过 maxDist 立即剪枝 */
+  function editDistance(a, b, maxDist) {
+    var la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > maxDist) return maxDist + 1;
+    var prev2 = null;
+    var prev = new Array(lb + 1);
+    var curr = new Array(lb + 1);
+    for (var j = 0; j <= lb; j++) prev[j] = j;
+    for (var i = 1; i <= la; i++) {
+      curr[0] = i;
+      var rowMin = curr[0];
+      var ai = a.charCodeAt(i - 1);
+      for (var j2 = 1; j2 <= lb; j2++) {
+        var cost = ai === b.charCodeAt(j2 - 1) ? 0 : 1;
+        var val = prev[j2] + 1;
+        var ins = curr[j2 - 1] + 1;
+        var sub = prev[j2 - 1] + cost;
+        if (ins < val) val = ins;
+        if (sub < val) val = sub;
+        if (prev2 && i > 1 && j2 > 1 &&
+            ai === b.charCodeAt(j2 - 2) &&
+            a.charCodeAt(i - 2) === b.charCodeAt(j2 - 1)) {
+          var trans = prev2[j2 - 2] + 1;
+          if (trans < val) val = trans;
+        }
+        curr[j2] = val;
+        if (val < rowMin) rowMin = val;
+      }
+      if (rowMin > maxDist) return maxDist + 1;
+      var tmp = prev2;
+      prev2 = prev;
+      prev = curr;
+      curr = tmp || new Array(lb + 1);
+    }
+    return prev[lb];
+  }
+
+  /* 中文短语容错：按顺序子序列匹配（允许跳字/漏字，如「智能法案」命中「人工智能法案」、「欧联盟」命中「欧盟」） */
+  function cjkSubsequenceScore(token, text) {
+    var len = token.length;
+    if (len < 2 || !text) return -1;
+    var minHits = len <= 2 ? 2 : (len <= 4 ? len - 1 : Math.ceil(len * 0.67));
+    var maxSpan = len <= 3 ? len + 2 : len * 2 + 2;
+    // 1) 正向严格有序子序列（允许跳过中间字）
+    var pos = 0;
+    var hits = 0;
+    var first = -1, last = -1;
+    for (var i = 0; i < len; i++) {
+      var ch = token.charAt(i);
+      var idx = text.indexOf(ch, pos);
+      if (idx !== -1 && (first === -1 || idx - first <= maxSpan)) {
+        if (first === -1) first = idx;
+        last = idx;
+        hits++;
+        pos = idx + 1;
+      }
+    }
+    if (hits >= minHits && last - first <= maxSpan) {
+      var spanBonus = Math.max(0, 1 - (last - first - len + 1) / (maxSpan + 1));
+      return 3.5 + (hits / len) * 2.5 + spanBonus;
+    }
+    // 2) 允许错/多字（len >= 4 时至少命中一半连续 2 字片段）
+    if (len >= 4) {
+      var biHits = 0;
+      for (var b = 0; b < len - 1; b++) {
+        if (text.indexOf(token.slice(b, b + 2)) !== -1) biHits++;
+      }
+      if (biHits >= 2 && biHits >= Math.ceil((len - 1) * 0.5)) {
+        return 2.5 + (biHits / (len - 1)) * 2.5;
+      }
+    }
+    return -1;
+  }
+
+  /* 精确 / 同义词 / OR 回退评分（热路径零正则、零数组拷贝） */
+  function scoreCompiled(hayNorm, titleNorm, compiled, allowAny) {
+    if (!compiled) return 0;
+    var groups = compiled.groups;
+    var gLen = groups.length;
     var total = 0;
     var matched = 0;
-    for (var i = 0; i < groups.length; i++) {
-      if (allowAny && groups.length > 1 && groups[i].broad) continue;
+
+    for (var i = 0; i < gLen; i++) {
+      var g = groups[i];
+      if (allowAny && gLen > 1 && g.broad) continue;
       var best = -1;
-      groups[i].forEach(function (term) {
-        var t = norm(term);
-        if (t && hay.indexOf(t) !== -1) {
-          var value = 10 + Math.min(4, t.length / 4);
-          if (name.indexOf(t) !== -1) value += 8;
-          if (value > best) best = value;
+      var terms = g.terms;
+      for (var j = 0; j < terms.length; j++) {
+        var entry = terms[j];
+        var t = entry.t;
+        if (hayNorm.indexOf(t) !== -1) {
+          var val = entry.base;
+          if (titleNorm && titleNorm.indexOf(t) !== -1) val += 8;
+          if (val > best) best = val;
         }
-      });
+      }
       if (best < 0 && !allowAny) return -1;
       if (best >= 0) {
         total += best;
         matched++;
       }
     }
+
     if (!matched) return -1;
-    if (name.indexOf(q) !== -1) total += 30;
+    if (titleNorm && titleNorm.indexOf(compiled.q) !== -1) total += 30;
     return total;
   }
 
-  window.SemanticSearch = { score: score };
+  /* 模糊容错评分（仅在精确 + OR 零命中时调用，分值始终低于精确命中） */
+  function scoreFuzzy(hayNorm, titleNorm, compiled) {
+    if (!compiled || !compiled.fuzzyTokens.length) return -1;
+    var fTokens = compiled.fuzzyTokens;
+    var asciiWords = null;
+    var best = -1;
+
+    for (var i = 0; i < fTokens.length; i++) {
+      var tok = fTokens[i];
+      if (HAS_CJK.test(tok)) {
+        var csTitle = titleNorm ? cjkSubsequenceScore(tok, titleNorm) : -1;
+        var csHay = csTitle >= 0 ? csTitle + 2 : cjkSubsequenceScore(tok, hayNorm);
+        if (csHay > best) best = csHay;
+      } else if (ASCII_WORD.test(tok)) {
+        var maxDist = tok.length >= 8 ? 2 : 1;
+        if (asciiWords === null) {
+          asciiWords = hayNorm.match(ASCII_WORDS_RE) || [];
+        }
+        var minDist = maxDist + 1;
+        for (var w = 0; w < asciiWords.length; w++) {
+          var word = asciiWords[w];
+          if (Math.abs(word.length - tok.length) > maxDist) continue;
+          // 首字符剪枝（长词允许首字符不同以支持换位/错打）
+          if (maxDist === 1 && word.charCodeAt(0) !== tok.charCodeAt(0) && word.charCodeAt(1) !== tok.charCodeAt(0)) continue;
+          var d = editDistance(tok, word, maxDist);
+          if (d < minDist) {
+            minDist = d;
+            if (d === 0) break;
+          }
+        }
+        if (minDist <= maxDist) {
+          var scoreVal = minDist === 0 ? 7 : (minDist === 1 ? 5.5 : 4);
+          if (titleNorm && titleNorm.indexOf(tok.slice(0, Math.max(3, tok.length - maxDist))) !== -1) scoreVal += 1.5;
+          if (scoreVal > best) best = scoreVal;
+        }
+      }
+    }
+    return best;
+  }
+
+  /* 兼容旧接口 SemanticSearch.score(haystack, title, query, allowAny) */
+  function score(haystack, title, query, allowAny) {
+    var compiled = compile(query);
+    if (!compiled) return 0;
+    return scoreCompiled(norm(haystack), norm(title), compiled, allowAny);
+  }
+
+  window.SemanticSearch = {
+    norm: norm,
+    compile: compile,
+    scoreCompiled: scoreCompiled,
+    scoreFuzzy: scoreFuzzy,
+    score: score
+  };
 })();

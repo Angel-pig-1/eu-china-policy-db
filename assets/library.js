@@ -11,6 +11,28 @@
   if (typeof LONGTERM !== 'undefined') LIB_ALL = LIB_ALL.concat(LONGTERM);
   if (typeof LEAD !== 'undefined') LIB_ALL = LIB_ALL.concat(LEAD);
 
+  var zhCollator = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator('zh-CN') : null;
+  function cmpZh(a, b) { return zhCollator ? zhCollator.compare(a, b) : String(a).localeCompare(String(b), 'zh-CN'); }
+  function normDateForSort(v) {
+    var s = String(v || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    if (/^\d{4}-\d{2}$/.test(s)) return s + '-00';
+    if (/^\d{4}$/.test(s)) return s + '-00-00';
+    return '';
+  }
+  var SORT_DATE = {};
+  var TITLE_NORM = {};
+  function buildFastFields(items) {
+    SORT_DATE = {};
+    TITLE_NORM = {};
+    for (var i = 0; i < items.length; i++) {
+      var d = items[i];
+      SORT_DATE[d.id] = normDateForSort(d.date);
+      TITLE_NORM[d.id] = Site.norm(d.title || '');
+    }
+  }
+  buildFastFields(LIB_ALL);
+
   /* ---------- 派生数据（全部运行时计算） ---------- */
   var NUM = {};
   LIB_ALL.forEach(function (d, i) { NUM[d.id] = String(i + 1).padStart(3, '0'); });
@@ -20,6 +42,7 @@
   var TOTAL_EXPECTED = (window.LIBRARY_PREVIEW && window.LIBRARY_PREVIEW.total) || LIB_ALL.length;
   function rebuildIndexes(items) {
     LIB_ALL = items;
+    buildFastFields(LIB_ALL);
     NUM = {};
     COLL_DEFS = {};
     var yearMap = {}, typeMap = {}, catMap = {};
@@ -39,8 +62,8 @@
       });
     }
     YEARS = Object.keys(yearMap).sort();
-    TYPES = Object.keys(typeMap).sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
-    CATS = Object.keys(catMap).sort(function (a, b) { return a.localeCompare(b, 'zh-CN'); });
+    TYPES = Object.keys(typeMap).sort(cmpZh);
+    CATS = Object.keys(catMap).sort(cmpZh);
     TITLE_COUNTS = {};
     LIB_ALL.forEach(function (d) {
       var key = String(d.title || '').replace(/\.(?:pdf|html?|docx?|pptx?|xlsx?)$/i, '').replace(/_/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -110,7 +133,7 @@
   /* ---------- 状态 ---------- */
   var state = { q: '', side: 'all', coll: 'all', cat: 'all', type: 'all', year: 'all', sort: 'topic', selectedId: null, rows: [] };
   var validSides = { all: 1, EU: 1, CN: 1, INTL: 1 };
-  var validColls = { all: 1, '01': 1, '02': 1, '03': 1, '04': 1, '05': 1, '06': 1, '07': 1, '08': 1 };
+  var validColls = { all: 1, '01': 1, '02': 1, '03': 1, '04': 1, '05': 1, '06': 1, '07': 1, '08': 1, '09': 1 };
   var validSorts = { topic: 1, desc: 1, asc: 1, title: 1 };
 
   /* ---------- DOM ---------- */
@@ -209,57 +232,68 @@
   var HAY = {};
   LIB_ALL.forEach(function (d) { HAY[d.id] = haystack(d); });
 
-  function normDateForSort(v) {
-    var s = String(v || '').trim();
-    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-    if (/^\d{4}-\d{2}$/.test(s)) return s + '-00';
-    if (/^\d{4}$/.test(s)) return s + '-00-00';
-    return '';
-  }
   function compareDescDate(a, b) {
-    var da = normDateForSort(a.date), db = normDateForSort(b.date);
+    var da = SORT_DATE[a.id] || '', db = SORT_DATE[b.id] || '';
     if (da && !db) return -1;
     if (!da && db) return 1;
-    return db.localeCompare(da);
+    return da < db ? 1 : (da > db ? -1 : 0);
+  }
+  function compareAscDate(a, b) {
+    var da = SORT_DATE[a.id] || '', db = SORT_DATE[b.id] || '';
+    if (da && !db) return -1;
+    if (!da && db) return 1;
+    return da < db ? -1 : (da > db ? 1 : 0);
   }
   function applyFilters() {
-    var q = Site.norm(state.q.trim());
+    var compiled = SemanticSearch.compile ? SemanticSearch.compile(state.q) : null;
+    var q = compiled ? compiled.q : Site.norm(state.q.trim());
     var scores = {};
-    var rows = LIB_ALL.filter(function (d) {
-      if (state.side !== 'all' && d.side !== state.side) return false;
-      if (state.coll !== 'all' && d.coll !== state.coll) return false;
-      if (state.cat !== 'all' && d.cat !== state.cat) return false;
-      if (state.type !== 'all' && d.type !== state.type) return false;
-      if (state.year !== 'all' && String(d.year) !== state.year) return false;
-      if (q) {
-        scores[d.id] = SemanticSearch.score(HAY[d.id], d.title, q);
-        if (scores[d.id] < 0) return false;
-      }
-      return true;
-    });
-    if (q && !rows.length) {
-      rows = LIB_ALL.filter(function (d) {
-        if (state.side !== 'all' && d.side !== state.side) return false;
-        if (state.coll !== 'all' && d.coll !== state.coll) return false;
-        if (state.cat !== 'all' && d.cat !== state.cat) return false;
-        if (state.type !== 'all' && d.type !== state.type) return false;
-        if (state.year !== 'all' && String(d.year) !== state.year) return false;
-        scores[d.id] = SemanticSearch.score(HAY[d.id], d.title, q, true);
-        return scores[d.id] >= 0;
-      });
+    var usedFuzzy = false;
+    var candidates = [];
+    for (var i = 0; i < LIB_ALL.length; i++) {
+      var d = LIB_ALL[i];
+      if (state.side !== 'all' && d.side !== state.side) continue;
+      if (state.coll !== 'all' && d.coll !== state.coll) continue;
+      if (state.cat !== 'all' && d.cat !== state.cat) continue;
+      if (state.type !== 'all' && d.type !== state.type) continue;
+      if (state.year !== 'all' && String(d.year) !== state.year) continue;
+      candidates.push(d);
     }
+    var rows;
+    if (!q) {
+      rows = candidates;
+    } else {
+      rows = [];
+      for (var j = 0; j < candidates.length; j++) {
+        var c = candidates[j];
+        var sc = SemanticSearch.scoreCompiled ? SemanticSearch.scoreCompiled(HAY[c.id], TITLE_NORM[c.id], compiled, false) : SemanticSearch.score(HAY[c.id], c.title, q);
+        if (sc >= 0) { scores[c.id] = sc; rows.push(c); }
+      }
+      if (!rows.length) {
+        for (var k = 0; k < candidates.length; k++) {
+          var c2 = candidates[k];
+          var sc2 = SemanticSearch.scoreCompiled ? SemanticSearch.scoreCompiled(HAY[c2.id], TITLE_NORM[c2.id], compiled, true) : SemanticSearch.score(HAY[c2.id], c2.title, q, true);
+          if (sc2 >= 0) { scores[c2.id] = sc2; rows.push(c2); }
+        }
+      }
+      if (!rows.length && SemanticSearch.scoreFuzzy && compiled) {
+        for (var m = 0; m < candidates.length; m++) {
+          var c3 = candidates[m];
+          var sc3 = SemanticSearch.scoreFuzzy(HAY[c3.id], TITLE_NORM[c3.id], compiled);
+          if (sc3 >= 0) { scores[c3.id] = sc3; rows.push(c3); }
+        }
+        if (rows.length) usedFuzzy = true;
+      }
+    }
+    state.fuzzy = usedFuzzy;
     if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
     else if (state.sort === 'topic') rows.sort(function (a, b) {
-      return String(a.coll).localeCompare(String(b.coll)) || compareDescDate(a, b) || String(a.title).localeCompare(String(b.title), 'zh-CN');
+      var ca = String(a.coll), cb = String(b.coll);
+      return (ca < cb ? -1 : (ca > cb ? 1 : 0)) || compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
     });
-    else if (state.sort === 'desc') rows.sort(function (a, b) { return compareDescDate(a, b) || String(a.title).localeCompare(String(b.title), 'zh-CN'); });
-    else if (state.sort === 'asc') rows.sort(function (a, b) {
-      var da = normDateForSort(a.date), db = normDateForSort(b.date);
-      if (da && !db) return -1;
-      if (!da && db) return 1;
-      return da.localeCompare(db) || String(a.title).localeCompare(String(b.title), 'zh-CN');
-    });
-    else rows.sort(function (a, b) { return String(a.title).localeCompare(String(b.title), 'zh-CN'); });
+    else if (state.sort === 'desc') rows.sort(function (a, b) { return compareDescDate(a, b) || cmpZh(a.title || '', b.title || ''); });
+    else if (state.sort === 'asc') rows.sort(function (a, b) { return compareAscDate(a, b) || cmpZh(a.title || '', b.title || ''); });
+    else rows.sort(function (a, b) { return cmpZh(a.title || '', b.title || ''); });
     state.rows = rows;
 
     if (state.selectedId && !rows.some(function (r) { return r.id === state.selectedId; })) {
@@ -317,7 +351,7 @@
 
   function renderCount() {
     var total = window.LibraryData && !window.LibraryData.isFull() ? Math.max(TOTAL_EXPECTED, LIB_ALL.length) : LIB_ALL.length;
-    elCount.textContent = '结果 ' + state.rows.length + ' / ' + total + ' 条';
+    elCount.textContent = '结果 ' + state.rows.length + ' / ' + total + ' 条' + (state.fuzzy ? '（含模糊匹配）' : '');
   }
 
   var CHIP_DEFS = [

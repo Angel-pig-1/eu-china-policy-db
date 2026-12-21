@@ -105,6 +105,8 @@
   }
 
   /* ---------- 搜索匹配 ---------- */
+  var zhCollator = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator('zh-Hans-CN') : null;
+  function cmpZh(a, b) { return zhCollator ? zhCollator.compare(a, b) : String(a).localeCompare(String(b), 'zh-Hans-CN'); }
   function haystack(d) {
     var parts = [d.name, d.nameZh, d.cnLabel, d.side, d.background, d.backgroundZh, d.implication, d.implicationZh, d.status, d.statusZh];
     if (d.framings) parts = parts.concat(d.framings);
@@ -112,38 +114,57 @@
     return Site.norm(parts.filter(Boolean).join(' '));
   }
   var HAY = {};
-  DATA_ALL.forEach(function (d) { HAY[d.id] = haystack(d); });
+  var TITLE_NORM = {};
+  DATA_ALL.forEach(function (d) {
+    HAY[d.id] = haystack(d);
+    TITLE_NORM[d.id] = Site.norm((d.nameZh || '') + ' ' + d.name);
+  });
 
   /* ---------- 筛选 + 排序 ---------- */
   function applyFilters() {
-    var q = Site.norm(state.q.trim());
+    var compiled = SemanticSearch.compile ? SemanticSearch.compile(state.q) : null;
+    var q = compiled ? compiled.q : Site.norm(state.q.trim());
     var scores = {};
-    var rows = DATA_ALL.filter(function (d) {
-      if (state.side !== 'all' && d.side !== state.side) return false;
-      if (state.year !== 'all' && d.date.slice(0, 4) !== state.year) return false;
-      if (state.source !== 'all' && d.source !== state.source) return false;
-      if (q) {
-        scores[d.id] = SemanticSearch.score(HAY[d.id], (d.nameZh || '') + ' ' + d.name, q);
-        if (scores[d.id] < 0) return false;
-      }
-      return true;
-    });
-    if (q && !rows.length) {
-      rows = DATA_ALL.filter(function (d) {
-        if (state.side !== 'all' && d.side !== state.side) return false;
-        if (state.year !== 'all' && d.date.slice(0, 4) !== state.year) return false;
-        if (state.source !== 'all' && d.source !== state.source) return false;
-        scores[d.id] = SemanticSearch.score(HAY[d.id], (d.nameZh || '') + ' ' + d.name, q, true);
-        return scores[d.id] >= 0;
-      });
+    var usedFuzzy = false;
+    var candidates = [];
+    for (var i = 0; i < DATA_ALL.length; i++) {
+      var d = DATA_ALL[i];
+      if (state.side !== 'all' && d.side !== state.side) continue;
+      if (state.year !== 'all' && d.date.slice(0, 4) !== state.year) continue;
+      if (state.source !== 'all' && d.source !== state.source) continue;
+      candidates.push(d);
     }
+    var rows;
+    if (!q) {
+      rows = candidates;
+    } else {
+      rows = [];
+      for (var j = 0; j < candidates.length; j++) {
+        var c = candidates[j];
+        var sc = SemanticSearch.scoreCompiled ? SemanticSearch.scoreCompiled(HAY[c.id], TITLE_NORM[c.id], compiled, false) : SemanticSearch.score(HAY[c.id], TITLE_NORM[c.id], q);
+        if (sc >= 0) { scores[c.id] = sc; rows.push(c); }
+      }
+      if (!rows.length) {
+        for (var k = 0; k < candidates.length; k++) {
+          var c2 = candidates[k];
+          var sc2 = SemanticSearch.scoreCompiled ? SemanticSearch.scoreCompiled(HAY[c2.id], TITLE_NORM[c2.id], compiled, true) : SemanticSearch.score(HAY[c2.id], TITLE_NORM[c2.id], q, true);
+          if (sc2 >= 0) { scores[c2.id] = sc2; rows.push(c2); }
+        }
+      }
+      if (!rows.length && SemanticSearch.scoreFuzzy && compiled) {
+        for (var m = 0; m < candidates.length; m++) {
+          var c3 = candidates[m];
+          var sc3 = SemanticSearch.scoreFuzzy(HAY[c3.id], TITLE_NORM[c3.id], compiled);
+          if (sc3 >= 0) { scores[c3.id] = sc3; rows.push(c3); }
+        }
+        if (rows.length) usedFuzzy = true;
+      }
+    }
+    state.fuzzy = usedFuzzy;
     if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
-    else if (state.sort === 'desc') rows.sort(function (a, b) { return b.date.localeCompare(a.date); });
-    else if (state.sort === 'asc') rows.sort(function (a, b) { return a.date.localeCompare(b.date); });
-    else rows.sort(function (a, b) {
-      var ta = a.nameZh || a.name, tb = b.nameZh || b.name;
-      return ta.localeCompare(tb, 'zh-Hans-CN');
-    });
+    else if (state.sort === 'desc') rows.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
+    else if (state.sort === 'asc') rows.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
+    else rows.sort(function (a, b) { return cmpZh(a.nameZh || a.name, b.nameZh || b.name); });
     state.rows = rows;
 
     // 选中项被新筛选排除 → 桌面端自动切换首条，移动端关闭抽屉
@@ -166,7 +187,7 @@
   }
 
   function renderCount() {
-    elCount.textContent = '结果 ' + state.rows.length + ' / ' + DATA_ALL.length + ' 条';
+    elCount.textContent = '结果 ' + state.rows.length + ' / ' + DATA_ALL.length + ' 条' + (state.fuzzy ? '（含模糊匹配）' : '');
   }
 
   var CHIP_DEFS = [
