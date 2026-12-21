@@ -109,9 +109,9 @@
   var zhCollator = typeof Intl !== 'undefined' && Intl.Collator ? new Intl.Collator('zh-Hans-CN') : null;
   function cmpZh(a, b) { return zhCollator ? zhCollator.compare(a, b) : String(a).localeCompare(String(b), 'zh-Hans-CN'); }
   function haystack(d) {
-    var parts = [d.name, d.nameZh, d.cnLabel, d.side, d.background, d.backgroundZh, d.implication, d.implicationZh, d.status, d.statusZh];
-    if (d.framings) parts = parts.concat(d.framings);
-    if (d.industries) parts = parts.concat(d.industries);
+    var parts = [d.name, d.nameZh, d.cnLabel, d.side, d.background, d.backgroundZh, d.significance, d.significanceZh, d.status, d.statusZh];
+    if (d.themes) parts = parts.concat(d.themes);
+    if (d.sectors) parts = parts.concat(d.sectors);
     return Site.norm(parts.filter(Boolean).join(' '));
   }
   var HAY = {};
@@ -223,7 +223,7 @@
 
   function rowHTML(d) {
     var sel = d.id === state.selectedId;
-    var tags = (d.framings || []).slice(0, 2).map(function (f) {
+    var tags = (d.themes || []).slice(0, 2).map(function (f) {
       return '<span class="tag-chip">' + esc(f) + '</span>';
     }).join('');
     return '<li><a class="result-row' + (sel ? ' selected' : '') + '" id="opt-' + esc(d.id) + '" data-id="' + esc(d.id) + '" href="?id=' + encodeURIComponent(d.id) + '"' + (sel ? ' aria-current="true"' : '') + '>' +
@@ -375,16 +375,16 @@
     }
 
     var tagsBlock = '';
-    var fr = (d.framings || []).map(function (f) {
+    var fr = (d.themes || []).map(function (f) {
       return '<button type="button" class="tag-chip" data-search="' + esc(f) + '">' + esc(f) + '</button>';
     }).join('');
-    var ind = (d.industries || []).map(function (f) {
+    var ind = (d.sectors || []).map(function (f) {
       return '<button type="button" class="tag-chip" data-search="' + esc(f) + '">' + esc(f) + '</button>';
     }).join('');
     if (fr || ind) {
       tagsBlock = '<div class="detail-section"><div class="detail-tags-block">' +
-        (fr ? '<div class="detail-tags-row"><span class="detail-tags-label">监管框架</span>' + fr + '</div>' : '') +
-        (ind ? '<div class="detail-tags-row"><span class="detail-tags-label">行业代码</span>' + ind + '</div>' : '') +
+        (fr ? '<div class="detail-tags-row"><span class="detail-tags-label">议题主题</span>' + fr + '</div>' : '') +
+        (ind ? '<div class="detail-tags-row"><span class="detail-tags-label">涉及行业</span>' + ind + '</div>' : '') +
         '</div></div>';
     }
 
@@ -408,13 +408,13 @@
           '<div class="detail-meta-cell"><dt>侧别</dt><dd>' + d.side + '</dd></div>' +
           '<div class="detail-meta-cell"><dt>来源</dt><dd>' + srcLabel + '</dd></div>' +
           '<div class="detail-meta-cell"><dt>日期</dt><dd>' + esc(Site.formatDate(d.date)) + '</dd></div>' +
-          '<div class="detail-meta-cell"><dt>受影响对象</dt><dd>' + esc(String(d.impacted != null ? d.impacted : '—')) + '</dd></div>' +
+          '<div class="detail-meta-cell"><dt>关联领域数</dt><dd>' + esc(String(d.affectedCount != null ? d.affectedCount : '—')) + '</dd></div>' +
           (d.url ? '<div class="detail-meta-cell"><dt>官方链接</dt><dd><a href="' + esc(d.url) + '" target="_blank" rel="noopener" style="word-break:break-all">' + esc(d.url) + '</a></dd></div>' : '') +
           (d.file ? '<div class="detail-meta-cell"><dt>本地文件</dt><dd>' + esc(d.file) + '</dd></div>' : '') +
         '</dl>' +
-        section('状态 Status', d.statusZh, d.status) +
-        section('背景 Background', d.backgroundZh, d.background) +
-        section('影响 Implication', d.implicationZh, d.implication) +
+        section('执行状态', d.statusZh, d.status) +
+        section('政策背景', d.backgroundZh, d.background) +
+        section('政策意义', d.significanceZh, d.significance) +
         tagsBlock +
       '</div>' +
       '<div role="tabpanel" id="panel-original" aria-labelledby="tab-original" tabindex="0" hidden>' +
@@ -647,11 +647,11 @@
   /* ---------- CSV 导出 ---------- */
   btnCsv.addEventListener('click', function () {
     if (!state.rows.length) { Site.toast('当前没有可导出的记录'); return; }
-    var headers = ['ID', '侧别', '日期', '中文标题', '英文标题', '状态（中）', '状态（英）', '背景（中）', '背景（英）', '影响（中）', '影响（英）', '监管框架', '行业代码', '官方链接', '本地文件'];
+    var headers = ['ID', '侧别', '日期', '中文标题', '英文标题', '状态（中）', '状态（英）', '背景（中）', '背景（英）', '政策意义（中）', '政策意义（英）', '议题主题', '涉及行业', '官方链接', '本地文件'];
     var rows = state.rows.map(function (d) {
       return [d.id, d.side, d.date, d.nameZh || '', d.name || '', d.statusZh || '', d.status || '',
-        d.backgroundZh || '', d.background || '', d.implicationZh || '', d.implication || '',
-        (d.framings || []).join('；'), (d.industries || []).join('；'), d.url || '', d.file || ''];
+        d.backgroundZh || '', d.background || '', d.significanceZh || '', d.significance || '',
+        (d.themes || []).join('；'), (d.sectors || []).join('；'), d.url || '', d.file || ''];
     });
     Site.downloadCSV('cea-policies-' + Site.todayStamp() + '.csv', headers, rows);
     Site.toast('已导出 ' + rows.length + ' 条记录');

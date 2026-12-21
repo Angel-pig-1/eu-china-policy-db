@@ -109,7 +109,7 @@ def main():
         existing_library.add((src, zh))
         added['official'] += 1
         if in_policies and src not in existing_legal:
-            legal.append({'id': doc_id, 'side': 'EU', 'name': en, 'cnLabel': zh, 'date': date, 'status': 'Official EU document; original PDF archived.', 'background': inst + '; ' + cat + '.', 'implication': en, 'impacted': 0, 'framings': [cat], 'industries': [], 'url': src, 'file': target, 'nameZh': zh, 'backgroundZh': inst + '；' + cat + '。', 'implicationZh': zh, 'statusZh': '欧盟官方文件；已收录原文PDF。', 'source': 'official'})
+            legal.append({'id': doc_id, 'side': 'EU', 'name': en, 'cnLabel': zh, 'date': date, 'status': 'Official EU document; original PDF archived.', 'background': inst + '; ' + cat + '.', 'significance': en, 'affectedCount': 0, 'themes': [cat], 'sectors': [], 'url': src, 'file': target, 'nameZh': zh, 'backgroundZh': inst + '；' + cat + '。', 'significanceZh': zh, 'statusZh': '欧盟官方文件；已收录原文PDF。', 'source': 'official'})
             existing_legal.add(src)
             added['policies'] += 1
     for item in SPEECHES:

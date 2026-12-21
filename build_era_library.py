@@ -102,7 +102,7 @@ def display_title(row):
 
 
 def legal_category(d):
-    text = ' '.join([d.get('name', ''), d.get('nameZh', '')] + d.get('framings', [])).lower()
+    text = ' '.join([d.get('name', ''), d.get('nameZh', '')] + d.get('themes', [])).lower()
     if 'artificial intelligence' in text or '人工智能' in text:
         return '人工智能与数字治理'
     if any(x in text for x in ['battery', 'mineral', '矿产', '电池', '关键原材料']):
@@ -128,7 +128,7 @@ def legal_entry(d):
     return {
         'id': d['id'], 'title': d.get('nameZh') or d['name'], 'date': d['date'], 'year': d['date'][:4],
         'side': 'EU', 'coll': '04', 'collName': '欧洲法律', 'cat': legal_category(d),
-        'type': kind, 'inst': inst, 'tags': d.get('framings', []),
+        'type': kind, 'inst': inst, 'tags': d.get('themes', []),
         'file': 'originals/' + d['file'], 'fmt': 'pdf',
         'sizeKB': round(source.stat().st_size / 1024), 'src': d['url'],
         'external': False, 'hosted': False,

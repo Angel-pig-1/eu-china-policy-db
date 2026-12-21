@@ -14,7 +14,7 @@ build_library.py — 把欧洲研究资料库 01/02/03 的文献资料按「政�
 import os, re, sys, json, hashlib, shutil, subprocess, unicodedata, html as htmllib
 
 ROOT = os.path.expanduser("~/Desktop/欧洲研究资料库")
-REPO = os.path.join(ROOT, "04_中欧经贸交锋追踪/ICES政策数据库")
+REPO = os.path.join(ROOT, "04_中欧经贸交锋追踪/CEA中欧档案库")
 LIBDIR = os.path.join(REPO, "library")
 COLLS = [
     ("01_中欧关系与对华政策", "01", "中欧关系"),

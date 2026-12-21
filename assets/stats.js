@@ -55,8 +55,8 @@
         '<span class="rank-count">' + r.count + '</span></a>';
     }).join('');
   }
-  document.getElementById('framings-rank').innerHTML = rankHTML(summary.framings);
-  document.getElementById('industries-rank').innerHTML = rankHTML(summary.industries);
+  document.getElementById('themes-rank').innerHTML = rankHTML(summary.themes);
+  document.getElementById('sectors-rank').innerHTML = rankHTML(summary.sectors);
 
   var seenLatest6 = {};
   var uniqueLatest6 = summary.latest6.filter(function (d) {

@@ -98,7 +98,7 @@ def main():
         },
         'library': {'total': len(library), 'collections': collections},
         'latestDate': latest_date, 'latest': unique_recent[:10], 'latest6': unique_recent[:6],
-        'framings': top_values('framings', 8), 'industries': top_values('industries', 12),
+        'themes': top_values('themes', 8), 'sectors': top_values('sectors', 12),
     }
     payload = json.dumps(summary, ensure_ascii=False, separators=(',', ':'))
     (REPO / 'archive_summary.js').write_text('const ARCHIVE_SUMMARY=' + payload + ';\n', encoding='utf-8')
@@ -107,6 +107,7 @@ def main():
         html_path = REPO / filename
         html = html_path.read_text(encoding='utf-8')
         html = re.sub(r'archive_summary\.js\?v=[^"\']+', 'archive_summary.js?v=' + version, html)
+        html = re.sub(r'const ARCHIVE_SUMMARY=\{.*?\};', 'const ARCHIVE_SUMMARY=' + payload + ';', html)
         html_path.write_text(html, encoding='utf-8')
     print('首页摘要', len(payload), '字符；政策', len(policies), '文献', len(library), '最新', latest_date)
     import subprocess

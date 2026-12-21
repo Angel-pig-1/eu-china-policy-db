@@ -60,8 +60,8 @@ def main():
             'statusZh': '官方文件；已收录原文。' if d.get('file') else '官方文件；已收录来源索引。',
             'background': (d.get('inst') or '') + '; ' + (d.get('cat') or d.get('type') or ''),
             'backgroundZh': (d.get('inst') or '') + '；' + (d.get('cat') or d.get('type') or ''),
-            'implication': d.get('collName') or '', 'implicationZh': d.get('collName') or '',
-            'impacted': 0, 'framings': tags, 'industries': [],
+            'significance': d.get('collName') or '', 'significanceZh': d.get('collName') or '',
+            'affectedCount': 0, 'themes': tags, 'sectors': [],
             'url': src if src.startswith('http') else '', 'file': d.get('file') or '',
             'source': 'ext', 'archiveType': d.get('type'), 'archiveCollection': d.get('coll'),
         })
