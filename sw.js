@@ -1,4 +1,4 @@
-const CACHE = 'cea-runtime-v32';
+const CACHE = 'cea-runtime-v33';
 
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(

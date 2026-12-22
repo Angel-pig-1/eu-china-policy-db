@@ -32,7 +32,7 @@ _RE_MEETING = re.compile(
     r'(公报|communiqu[eé]|council conclusions|european council conclusions|结论|'
     r'纪要|minutes|会议记录|峰会联合声明|峰会新闻稿|joint statement.*summit|'
     r'joint statement.*council|联合声明\(20\d{2}|ttc.*联合声明|'
-    r'欧盟理事会.*结论|欧洲理事会.*结论|中欧峰会|leaders meeting press release|'
+    r'欧盟理事会.*结论|欧洲理事会.*结论|中欧峰会|英欧峰会|eu-uk summit|leaders meeting press release|'
     r'首届联合声明|ministerial statement|roundtable summary|'
     r'领导人会晤中方通报|气候变化联合声明|气候变化的联合声明|'
     r'贸易投资磋商联合声明|joint eu-china press statement)',
