@@ -2,6 +2,7 @@
   'use strict';
 
   var RAW_CONCEPTS = [
+    { keys: ['多元化', '贸易多元化', '供应多元化', 'diversifyeu', 'diversification', 'clean trade', 'ctip', 'ctips', '去风险', 'de-risking', 'derisking'], terms: ['多元化', '供应多元化', '贸易多元化', 'diversifyeu', 'diversification', 'diversify', 'clean trade', 'ctip', 'ctips', 'readyeu', 'resourceeu', '去风险', 'de-risking', '高风险依赖', '供应韧性'] },
     { keys: ['关键原材料', '关键矿产', '矿产', '矿业', '稀土', 'critical raw material', 'critical mineral', 'mineral', 'mining', 'rare earth'], terms: ['矿产', '矿业', '关键矿产', '关键原材料', '稀土', '锂', '钴', '镍', '石墨', 'mineral', 'mining', 'critical raw material', 'critical mineral', 'rare earth', 'lithium', 'cobalt', 'nickel', 'graphite', 'raw materials'] },
     { keys: ['人工智能', '机器学习', '算法', 'artificial intelligence', 'machine learning', 'algorithm', 'ai act'], terms: ['人工智能', '机器学习', '算法', 'artificial intelligence', 'machine learning', 'algorithm', 'ai act', 'general-purpose ai', 'ai governance'] },
     { keys: ['人权', '基本权利', '强迫劳动', '现代奴役', 'human rights', 'fundamental rights', 'forced labour', 'forced labor', 'modern slavery'], terms: ['人权', '基本权利', '强迫劳动', '现代奴役', '尽职调查', 'human rights', 'fundamental rights', 'forced labour', 'forced labor', 'modern slavery', 'due diligence'] },
