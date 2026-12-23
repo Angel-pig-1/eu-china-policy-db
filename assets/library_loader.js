@@ -116,17 +116,19 @@
       try {
         var params = new URLSearchParams(location.search);
         var coll = params.get('coll');
-        var needsAll = !coll || coll === 'all' || !shards[coll] || params.get('id') || params.get('q');
-        if (!needsAll) {
-          /* 分片极速首屏：仅下载当前专题（3KB–153KB），立即进入完全可交互状态 */
-          var primary = await loadShard(shards[coll], false);
+        var hasFilter = !!(params.get('id') || params.get('q') || params.get('side') || params.get('cat') || params.get('type') || params.get('year'));
+        var primaryColl = (coll && coll !== 'all' && shards[coll]) ? coll : (!hasFilter && shards['01'] ? '01' : null);
+        if (primaryColl) {
+          /* 分片极速首屏：仅下载主分片（4KB–100KB），立即进入完全可交互状态 */
+          var primary = await loadShard(shards[primaryColl], false);
           assignGlobals(primary);
           document.documentElement.dataset.libraryReady = 'true';
           document.documentElement.dataset.libraryPartial = 'true';
-          window.dispatchEvent(new CustomEvent('libraryready', { detail: { total: primary.length, partial: true, coll: coll } }));
-          /* 后台并行静默补全其余分片，确保跨专题检索无缝可用 */
-          loadRemainingShards(shards, coll);
-          return { partial: true, coll: coll };
+          window.dispatchEvent(new CustomEvent('libraryready', { detail: { total: primary.length, partial: true, coll: primaryColl } }));
+          /* 浏览器空闲后后台静默补全其余分片，不阻塞首屏交互 */
+          var idle = window.requestIdleCallback || function (cb) { return setTimeout(cb, 120); };
+          idle(function () { loadRemainingShards(shards, primaryColl); });
+          return { partial: true, coll: primaryColl };
         }
         /* 全量模式：9 个分片通过 HTTP/2 并行下载（复用已缓存分片） */
         var allKeys = Object.keys(shards);

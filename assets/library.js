@@ -24,12 +24,18 @@
   var TITLE_NORM = {};
   function buildFastFields(items) {
     SORT_DATE = {};
-    TITLE_NORM = {};
     for (var i = 0; i < items.length; i++) {
       var d = items[i];
       SORT_DATE[d.id] = normDateForSort(d.date);
-      TITLE_NORM[d.id] = Site.norm(d.title || '');
     }
+  }
+  function getTitleNorm(d) {
+    var v = TITLE_NORM[d.id];
+    if (v === undefined) {
+      v = Site.norm(d.title || '');
+      TITLE_NORM[d.id] = v;
+    }
+    return v;
   }
   buildFastFields(LIB_ALL);
 
@@ -230,7 +236,14 @@
     return Site.norm(parts.filter(Boolean).join(' '));
   }
   var HAY = {};
-  LIB_ALL.forEach(function (d) { HAY[d.id] = haystack(d); });
+  function getHay(d) {
+    var v = HAY[d.id];
+    if (v === undefined) {
+      v = haystack(d);
+      HAY[d.id] = v;
+    }
+    return v;
+  }
 
   function compareDescDate(a, b) {
     var da = SORT_DATE[a.id] || '', db = SORT_DATE[b.id] || '';
@@ -266,20 +279,20 @@
       rows = [];
       for (var j = 0; j < candidates.length; j++) {
         var c = candidates[j];
-        var sc = SemanticSearch.scoreCompiled ? SemanticSearch.scoreCompiled(HAY[c.id], TITLE_NORM[c.id], compiled, false) : SemanticSearch.score(HAY[c.id], c.title, q);
+        var sc = SemanticSearch.scoreCompiled ? SemanticSearch.scoreCompiled(getHay(c), getTitleNorm(c), compiled, false) : SemanticSearch.score(getHay(c), c.title, q);
         if (sc >= 0) { scores[c.id] = sc; rows.push(c); }
       }
       if (!rows.length) {
         for (var k = 0; k < candidates.length; k++) {
           var c2 = candidates[k];
-          var sc2 = SemanticSearch.scoreCompiled ? SemanticSearch.scoreCompiled(HAY[c2.id], TITLE_NORM[c2.id], compiled, true) : SemanticSearch.score(HAY[c2.id], c2.title, q, true);
+          var sc2 = SemanticSearch.scoreCompiled ? SemanticSearch.scoreCompiled(getHay(c2), getTitleNorm(c2), compiled, true) : SemanticSearch.score(getHay(c2), c2.title, q, true);
           if (sc2 >= 0) { scores[c2.id] = sc2; rows.push(c2); }
         }
       }
       if (!rows.length && SemanticSearch.scoreFuzzy && compiled) {
         for (var m = 0; m < candidates.length; m++) {
           var c3 = candidates[m];
-          var sc3 = SemanticSearch.scoreFuzzy(HAY[c3.id], TITLE_NORM[c3.id], compiled);
+          var sc3 = SemanticSearch.scoreFuzzy(getHay(c3), getTitleNorm(c3), compiled);
           if (sc3 >= 0) { scores[c3.id] = sc3; rows.push(c3); }
         }
         if (rows.length) usedFuzzy = true;
@@ -381,11 +394,9 @@
     return '<span class="badge ' + cls + '">' + esc(side) + '</span>';
   }
 
-  var PAGE_SIZE = mobileQuery.matches ? 60 : 100;
+  var PAGE_SIZE = 40;
   var renderedCount = 0;
-  var listSentinel = null;
-  var listObserver = null;
-  var observerRoot = null;
+  var loadMoreNode = null;
 
   function rowHTML(d) {
     var sel = d.id === state.selectedId;
@@ -417,31 +428,35 @@
     return count;
   }
 
-  function observeListSentinel() {
-    if (!('IntersectionObserver' in window)) return;
-    var root = null;
-    if (listObserver && observerRoot !== root) {
-      listObserver.disconnect();
-      listObserver = null;
+  function loadMoreBarHTML() {
+    var total = state.rows.length;
+    if (renderedCount >= total) {
+      return total > PAGE_SIZE
+        ? '<li class="list-load-more is-done"><span>已显示全部 ' + total + ' 条记录</span></li>'
+        : '';
     }
-    if (!listObserver) {
-      observerRoot = root;
-      listObserver = new IntersectionObserver(function (entries) {
-        for (var i = 0; i < entries.length; i++) {
-          if (entries[i].isIntersecting && entries[i].target === listSentinel) {
-            loadMore();
-            break;
-          }
-        }
-      }, { root: root, rootMargin: '600px 0px' });
+    var rem = total - renderedCount;
+    var nextBatch = Math.min(PAGE_SIZE, rem);
+    return '<li class="list-load-more">' +
+      '<span class="load-more-meta">已显示 ' + renderedCount + ' / ' + total + ' 条</span>' +
+      '<button type="button" class="btn btn-load-more" data-act="loadmore">继续加载后面 ' + nextBatch + ' 条</button>' +
+    '</li>';
+  }
+
+  function syncLoadMoreBar() {
+    if (loadMoreNode && loadMoreNode.parentNode) {
+      loadMoreNode.remove();
+      loadMoreNode = null;
     }
-    listObserver.disconnect();
-    if (listSentinel) listObserver.observe(listSentinel);
+    var html = loadMoreBarHTML();
+    if (html) {
+      elList.insertAdjacentHTML('beforeend', html);
+      loadMoreNode = elList.lastElementChild;
+    }
   }
 
   function renderList() {
-    if (listObserver) listObserver.disconnect();
-    listSentinel = null;
+    loadMoreNode = null;
     renderedCount = initialRenderCount();
     if (!state.rows.length) {
       elList.innerHTML =
@@ -451,26 +466,30 @@
       if (c) c.addEventListener('click', resetFilters);
       return;
     }
-    var html = state.rows.slice(0, renderedCount).map(rowHTML).join('');
-    if (renderedCount < state.rows.length) html += '<li class="list-sentinel" aria-hidden="true" style="height:1px"></li>';
+    var html = state.rows.slice(0, renderedCount).map(rowHTML).join('') + loadMoreBarHTML();
     elList.innerHTML = html;
-    listSentinel = elList.querySelector('.list-sentinel');
-    observeListSentinel();
+    loadMoreNode = elList.querySelector('.list-load-more');
   }
 
   function appendRows(start, end) {
+    if (start >= end) { syncLoadMoreBar(); return; }
     var template = document.createElement('template');
     template.innerHTML = state.rows.slice(start, end).map(rowHTML).join('');
-    elList.insertBefore(template.content, listSentinel);
-    if (end >= state.rows.length) {
-      if (listObserver && listSentinel) listObserver.unobserve(listSentinel);
-      if (listSentinel) listSentinel.remove();
-      listSentinel = null;
-    }
+    elList.insertBefore(template.content, loadMoreNode);
+    syncLoadMoreBar();
   }
 
   function loadMore() {
-    if (renderedCount >= state.rows.length) return;
+    if (renderedCount >= state.rows.length) {
+      if (window.LibraryData && !window.LibraryData.isFull()) {
+        if (loadMoreNode) {
+          var btn = loadMoreNode.querySelector('[data-act="loadmore"]');
+          if (btn) { btn.disabled = true; btn.textContent = '正在加载后续分片…'; }
+        }
+        window.LibraryData.ensureFull().then(function () { loadMore(); });
+      }
+      return;
+    }
     var start = renderedCount;
     renderedCount = Math.min(state.rows.length, renderedCount + PAGE_SIZE);
     appendRows(start, renderedCount);
@@ -810,7 +829,7 @@
     if (!Array.isArray(merged)) return;
     rebuildIndexes(merged);
     HAY = {};
-    LIB_ALL.forEach(function (d) { HAY[d.id] = haystack(d); });
+    TITLE_NORM = {};
     TOTAL_EXPECTED = LIB_ALL.length;
     fillSelect(elColl, [{ v: 'all', t: '全部专题' }].concat(
       COLL_ORDER.filter(function (c) { return COLL_DEFS[c]; }).map(function (c) {
@@ -820,8 +839,15 @@
     fillSelect(elType, [{ v: 'all', t: '全部类型' }].concat(TYPES.map(function (t) { return { v: t, t: t }; })), state.type);
     fillSelect(elYear, [{ v: 'all', t: '全部年份' }].concat(YEARS.map(function (y) { return { v: y, t: y + ' 年' }; })), state.year);
     fillCats();
+    if (state.coll === 'all' && !state.q && state.side === 'all' && state.cat === 'all' && state.type === 'all' && state.year === 'all' && state.sort === 'topic') {
+      /* 无闪烁平滑追加后续专题记录到 state.rows，不重置当前已浏览位置 */
+      state.rows = LIB_ALL.slice();
+      renderCount();
+      syncLoadMoreBar();
+      return;
+    }
     renderCount();
-    if (state.coll === 'all' || state.q) applyFilters();
+    if (state.coll === 'all' || state.q || state.side !== 'all' || state.cat !== 'all' || state.type !== 'all' || state.year !== 'all' || state.sort !== 'topic') applyFilters();
   });
   elCat.addEventListener('change', function () { state.cat = elCat.value; applyFilters(); });
   elType.addEventListener('change', function () { state.type = elType.value; applyFilters(); });
@@ -877,6 +903,12 @@
   }, true);
 
   elList.addEventListener('click', function (ev) {
+    var lm = ev.target.closest('[data-act="loadmore"]');
+    if (lm) {
+      ev.preventDefault();
+      loadMore();
+      return;
+    }
     var row = ev.target.closest('a[data-id]');
     if (!row || ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     ev.preventDefault();
