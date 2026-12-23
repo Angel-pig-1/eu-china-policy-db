@@ -244,6 +244,95 @@ def classify_genre(item):
     return '07', GENRE_DEFS['07']
 
 
+_COUNTRY_RULES = [
+    ('中国', ('中国', '中华人民共和国', '国务院', '商务部', '外交部')),
+    ('欧盟', ('欧盟', '欧洲联盟', 'european union', 'european commission', 'european council', 'european parliament', '欧盟委员会')),
+    ('德国', ('德国', 'germany', 'german', 'deutschland')),
+    ('法国', ('法国', 'france', 'french', 'elysee')),
+    ('英国', ('英国', 'united kingdom', 'britain', 'gov.uk')),
+    ('西班牙', ('西班牙', 'spain', 'spanish')),
+    ('意大利', ('意大利', 'italy', 'italian')),
+    ('波兰', ('波兰', 'poland', 'polish')),
+    ('荷兰', ('荷兰', 'netherlands', 'dutch')),
+    ('比利时', ('比利时', 'belgium', 'belgian')),
+    ('瑞典', ('瑞典', 'sweden', 'swedish')),
+    ('挪威', ('挪威', 'norway', 'norwegian')),
+    ('丹麦', ('丹麦', 'denmark', 'danish')),
+    ('芬兰', ('芬兰', 'finland', 'finnish')),
+    ('奥地利', ('奥地利', 'austria', 'austrian')),
+    ('瑞士', ('瑞士', 'switzerland', 'swiss')),
+    ('爱尔兰', ('爱尔兰', 'ireland', 'irish')),
+    ('葡萄牙', ('葡萄牙', 'portugal', 'portuguese')),
+    ('希腊', ('希腊', 'greece', 'greek')),
+    ('捷克', ('捷克', 'czech', 'czechia')),
+    ('斯洛伐克', ('斯洛伐克', 'slovakia', 'slovak')),
+    ('匈牙利', ('匈牙利', 'hungary', 'hungarian')),
+    ('罗马尼亚', ('罗马尼亚', 'romania', 'romanian')),
+    ('保加利亚', ('保加利亚', 'bulgaria', 'bulgarian')),
+    ('克罗地亚', ('克罗地亚', 'croatia', 'croatian')),
+    ('斯洛文尼亚', ('斯洛文尼亚', 'slovenia', 'slovenian')),
+    ('爱沙尼亚', ('爱沙尼亚', 'estonia', 'estonian')),
+    ('拉脱维亚', ('拉脱维亚', 'latvia', 'latvian')),
+    ('立陶宛', ('立陶宛', 'lithuania', 'lithuanian')),
+    ('卢森堡', ('卢森堡', 'luxembourg')),
+    ('马耳他', ('马耳他', 'malta', 'maltese')),
+    ('塞浦路斯', ('塞浦路斯', 'cyprus', 'cypriot')),
+    ('冰岛', ('冰岛', 'iceland', 'icelandic')),
+    ('乌克兰', ('乌克兰', 'ukraine', 'ukrainian')),
+]
+_EU_MEMBER_JURISDICTIONS = {'德国','法国','西班牙','意大利','波兰','荷兰','比利时','瑞典','丹麦','芬兰','奥地利','爱尔兰','葡萄牙','希腊','捷克','斯洛伐克','匈牙利','罗马尼亚','保加利亚','克罗地亚','斯洛文尼亚','爱沙尼亚','拉脱维亚','立陶宛','卢森堡','马耳他','塞浦路斯'}
+_CHINA_MARKERS = re.compile(r'中国|中欧|对华|涉华|china|chinese|sino|beijing|hong kong|香港|taiwan|台湾', re.I)
+
+
+def classify_scope(item):
+    title = str(item.get('title') or item.get('nameZh') or item.get('name') or item.get('originalTitle') or '')
+    inst = str(item.get('inst') or '')
+    cat = str(item.get('cat') or item.get('topic') or '')
+    src = str(item.get('src') or item.get('url') or '')
+    tags_s = ' '.join(str(x) for x in (item.get('tags') or item.get('themes') or []))
+    combined = f'{title} {inst} {cat} {src} {tags_s}'.lower()
+    jurisdiction = '国际与多边机制'
+    for country, markers in _COUNTRY_RULES:
+        if any(marker.lower() in combined for marker in markers):
+            jurisdiction = country
+            break
+    if jurisdiction == '中国':
+        region = '中国'
+    elif jurisdiction == '欧盟':
+        region = '欧盟机构'
+    elif jurisdiction in _EU_MEMBER_JURISDICTIONS:
+        region = '欧盟成员国'
+    elif jurisdiction in {'英国','挪威','瑞士','冰岛','乌克兰'}:
+        region = '非欧盟欧洲'
+    else:
+        region = '国际与多边机制'
+    coll = str(item.get('coll') or item.get('archiveCollection') or '')
+    kind = str(item.get('type') or item.get('archiveType') or '')
+    text = f'{title} {kind}'.lower()
+    if re.search(r'协定|条约|公约|agreement|treaty|convention|protocol', text, re.I):
+        legal_type = '条约与协定'
+    elif re.search(r'提案|草案|征求意见|proposal|draft|consultation', text, re.I):
+        legal_type = '立法提案与征求意见'
+    elif re.search(r'判决|案例|法院|judg(e)?ment|case law|curia', text, re.I):
+        legal_type = '司法案例与实务'
+    elif re.search(r'决定|实施法令|decision|implementing regulation|implementing directive', text, re.I):
+        legal_type = '决定与实施法令'
+    elif re.search(r'建议|指南|recommendation|guideline|guidance', text, re.I):
+        legal_type = '建议与指南'
+    elif coll == '01' or re.search(r'法律|条例|指令|法案|法规|regulation|directive|act\b|code\b|legislation|decree', text, re.I):
+        legal_type = '法律与条例'
+    elif coll == '02':
+        legal_type = '官方政策与行政文件'
+    elif coll == '03':
+        legal_type = '会议公报与纪要'
+    elif coll == '04':
+        legal_type = '领导讲话与声明'
+    else:
+        legal_type = '其他文件'
+    china_related = bool(item.get('side') == 'CN' or _CHINA_MARKERS.search(combined))
+    return {'region': region, 'jurisdiction': jurisdiction, 'legalType': legal_type, 'chinaRelated': china_related}
+
+
 def normalize_item(item):
     """Return a shallow copy with canonical coll/collName while preserving original topic."""
     d = dict(item)
@@ -259,6 +348,7 @@ def normalize_item(item):
     coll, coll_name = classify_genre(d)
     d['coll'] = coll
     d['collName'] = coll_name
+    d.update(classify_scope(d))
     return d
 
 

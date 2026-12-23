@@ -64,6 +64,8 @@ def main():
             'affectedCount': 0, 'themes': tags, 'sectors': [],
             'url': src if src.startswith('http') else '', 'file': d.get('file') or '',
             'source': 'ext', 'archiveType': d.get('type'), 'archiveCollection': d.get('coll'),
+            'region': d.get('region'), 'jurisdiction': d.get('jurisdiction'),
+            'legalType': d.get('legalType'), 'chinaRelated': d.get('chinaRelated'),
         })
     payload = json.dumps(archive, ensure_ascii=False, separators=(',', ':'))
     (REPO / 'policy_data.js').write_text('const POLICY_ARCHIVE=' + payload + ';\n', encoding='utf-8')

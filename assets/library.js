@@ -145,7 +145,7 @@
   function fmtSize(kb) { return kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'; }
 
   /* ---------- 状态 ---------- */
-  var state = { q: '', side: 'all', coll: 'all', cat: 'all', type: 'all', year: 'all', sort: 'topic', selectedId: null, rows: [] };
+  var state = { q: '', side: 'all', coll: 'all', cat: 'all', type: 'all', year: 'all', jurisdiction: 'all', legalType: 'all', china: 'all', sort: 'topic', selectedId: null, rows: [] };
   var validSides = { all: 1, EU: 1, CN: 1, INTL: 1 };
   var validColls = { all: 1, '01': 1, '02': 1, '03': 1, '04': 1, '05': 1, '06': 1, '07': 1, '08': 1, '09': 1 };
   var validSorts = { topic: 1, desc: 1, asc: 1, title: 1 };
@@ -157,7 +157,11 @@
   var elCat = document.getElementById('f-cat');
   var elType = document.getElementById('f-type');
   var elYear = document.getElementById('f-year');
+  var elJurisdiction = document.getElementById('f-jurisdiction');
+  var elLegalType = document.getElementById('f-legal-type');
+  var elChina = document.getElementById('f-china');
   var elSort = document.getElementById('f-sort');
+  var JURISDICTIONS = [], LEGAL_TYPES = [];
   var elCount = document.getElementById('result-count');
   var elChips = document.getElementById('chip-row');
   var elList = document.getElementById('result-list');
@@ -189,6 +193,19 @@
   fillSelect(elType, [{ v: 'all', t: '全部类型' }].concat(TYPES.map(function (t) { return { v: t, t: t }; })), 'all');
   fillCats();
   fillSelect(elYear, [{ v: 'all', t: '全部年份' }].concat(YEARS.map(function (y) { return { v: y, t: y + ' 年' }; })), 'all');
+  function fillScopeControls() {
+    var jurisdictions = {}, legalTypes = {};
+    LIB_ALL.forEach(function (d) {
+      if (d.jurisdiction) jurisdictions[d.jurisdiction] = 1;
+      if (d.legalType) legalTypes[d.legalType] = 1;
+    });
+    JURISDICTIONS = Object.keys(jurisdictions).sort(cmpZh);
+    LEGAL_TYPES = Object.keys(legalTypes).sort(cmpZh);
+    fillSelect(elJurisdiction, [{ v: 'all', t: '全部国家与法域' }].concat(JURISDICTIONS.map(function (x) { return { v: x, t: x }; })), state.jurisdiction);
+    fillSelect(elLegalType, [{ v: 'all', t: '全部法律文件类型' }].concat(LEGAL_TYPES.map(function (x) { return { v: x, t: x }; })), state.legalType);
+    fillSelect(elChina, [{ v: 'all', t: '全部涉华属性' }, { v: 'yes', t: '仅涉华法律与政策' }, { v: 'no', t: '排除涉华' }], state.china);
+  }
+  fillScopeControls();
   fillSelect(elSort, [
     { v: 'topic', t: '主题 · 文种 · 日期' },
     { v: 'desc', t: '日期 ↓ 新→旧' },
@@ -214,6 +231,9 @@
       var y = p.get('year');
       if (y === 'all' || YEARS.indexOf(y) !== -1) state.year = y;
     }
+    if (p.has('jurisdiction') && (p.get('jurisdiction') === 'all' || JURISDICTIONS.indexOf(p.get('jurisdiction')) !== -1)) state.jurisdiction = p.get('jurisdiction');
+    if (p.has('legalType') && (p.get('legalType') === 'all' || LEGAL_TYPES.indexOf(p.get('legalType')) !== -1)) state.legalType = p.get('legalType');
+    if (p.has('china') && ['all', 'yes', 'no'].indexOf(p.get('china')) !== -1) state.china = p.get('china');
     if (p.has('sort') && validSorts[p.get('sort')]) state.sort = p.get('sort');
     if (p.has('id')) {
       var id = p.get('id');
@@ -229,6 +249,9 @@
     if (state.cat !== 'all') p.set('cat', state.cat);
     if (state.type !== 'all') p.set('type', state.type);
     if (state.year !== 'all') p.set('year', state.year);
+    if (state.jurisdiction !== 'all') p.set('jurisdiction', state.jurisdiction);
+    if (state.legalType !== 'all') p.set('legalType', state.legalType);
+    if (state.china !== 'all') p.set('china', state.china);
     if (state.sort !== 'topic') p.set('sort', state.sort);
     if (state.selectedId) p.set('id', state.selectedId);
     var qs = p.toString();
@@ -278,6 +301,10 @@
       if (state.cat !== 'all' && d.cat !== state.cat) continue;
       if (state.type !== 'all' && d.type !== state.type) continue;
       if (state.year !== 'all' && String(d.year) !== state.year) continue;
+      if (state.jurisdiction !== 'all' && d.jurisdiction !== state.jurisdiction) continue;
+      if (state.legalType !== 'all' && d.legalType !== state.legalType) continue;
+      if (state.china === 'yes' && !d.chinaRelated) continue;
+      if (state.china === 'no' && d.chinaRelated) continue;
       candidates.push(d);
     }
     var rows;
@@ -388,7 +415,10 @@
     { key: 'coll', label: function () { return '专题：' + state.coll + ' ' + (COLL_DEFS[state.coll] ? COLL_DEFS[state.coll].name : ''); } },
     { key: 'cat', label: function () { return '分类：' + state.cat; } },
     { key: 'type', label: function () { return '类型：' + state.type; } },
-    { key: 'year', label: function () { return '年份：' + state.year; } }
+    { key: 'year', label: function () { return '年份：' + state.year; } },
+    { key: 'jurisdiction', label: function () { return '法域：' + state.jurisdiction; } },
+    { key: 'legalType', label: function () { return '法律类型：' + state.legalType; } },
+    { key: 'china', label: function () { return state.china === 'yes' ? '仅涉华' : '排除涉华'; } }
   ];
 
   function renderChips() {
@@ -543,6 +573,9 @@
     elCat.value = state.cat;
     elType.value = state.type;
     elYear.value = state.year;
+    elJurisdiction.value = state.jurisdiction;
+    elLegalType.value = state.legalType;
+    elChina.value = state.china;
     elSort.value = state.sort;
   }
 
@@ -874,8 +907,9 @@
     ), state.coll);
     fillSelect(elType, [{ v: 'all', t: '全部类型' }].concat(TYPES.map(function (t) { return { v: t, t: t }; })), state.type);
     fillSelect(elYear, [{ v: 'all', t: '全部年份' }].concat(YEARS.map(function (y) { return { v: y, t: y + ' 年' }; })), state.year);
+    fillScopeControls();
     fillCats();
-    if (state.coll === 'all' && !state.q && state.side === 'all' && state.cat === 'all' && state.type === 'all' && state.year === 'all' && state.sort === 'topic') {
+    if (state.coll === 'all' && !state.q && state.side === 'all' && state.cat === 'all' && state.type === 'all' && state.year === 'all' && state.jurisdiction === 'all' && state.legalType === 'all' && state.china === 'all' && state.sort === 'topic') {
       /* 无闪烁平滑追加后续专题记录到 state.rows，不重置当前已浏览位置 */
       state.rows = LIB_ALL.slice();
       renderCount();
@@ -883,11 +917,14 @@
       return;
     }
     renderCount();
-    if (state.coll === 'all' || state.q || state.side !== 'all' || state.cat !== 'all' || state.type !== 'all' || state.year !== 'all' || state.sort !== 'topic') applyFilters();
+    if (state.coll === 'all' || state.q || state.side !== 'all' || state.cat !== 'all' || state.type !== 'all' || state.year !== 'all' || state.jurisdiction !== 'all' || state.legalType !== 'all' || state.china !== 'all' || state.sort !== 'topic') applyFilters();
   });
   elCat.addEventListener('change', function () { state.cat = elCat.value; applyFilters(); });
   elType.addEventListener('change', function () { state.type = elType.value; applyFilters(); });
   elYear.addEventListener('change', function () { state.year = elYear.value; applyFilters(); });
+  elJurisdiction.addEventListener('change', function () { state.jurisdiction = elJurisdiction.value; applyFilters(); });
+  elLegalType.addEventListener('change', function () { state.legalType = elLegalType.value; applyFilters(); });
+  elChina.addEventListener('change', function () { state.china = elChina.value; applyFilters(); });
   elSort.addEventListener('change', function () { state.sort = elSort.value; applyFilters(); });
 
   elChips.addEventListener('click', function (ev) {
@@ -901,7 +938,7 @@
   });
 
   function resetFilters() {
-    state.q = ''; state.side = 'all'; state.coll = 'all'; state.cat = 'all'; state.type = 'all'; state.year = 'all'; state.sort = 'topic';
+    state.q = ''; state.side = 'all'; state.coll = 'all'; state.cat = 'all'; state.type = 'all'; state.year = 'all'; state.jurisdiction = 'all'; state.legalType = 'all'; state.china = 'all'; state.sort = 'topic';
     fillCats();
     applyFilters();
   }
@@ -910,9 +947,9 @@
   /* ---------- CSV 导出（字段用原始标题，不改源数据） ---------- */
   btnCsv.addEventListener('click', function () {
     if (!state.rows.length) { Site.toast('当前没有可导出的记录'); return; }
-    var headers = ['ID', '侧别', '日期', '标题（原始）', '专题编号', '专题名称', '类目', '类型', '机构', '标签', '格式', '大小KB', '文件路径', '源路径'];
+    var headers = ['ID', '侧别', '日期', '标题（原始）', '专题编号', '专题名称', '区域', '国家与法域', '法律文件类型', '是否涉华', '类目', '类型', '机构', '标签', '格式', '大小KB', '文件路径', '源路径'];
     var rows = state.rows.map(function (d) {
-      return [d.id, d.side, d.date, d.title, d.coll, d.collName, d.cat || '', d.type || '', d.inst || '',
+      return [d.id, d.side, d.date, d.title, d.coll, d.collName, d.region || '', d.jurisdiction || '', d.legalType || '', d.chinaRelated ? '是' : '否', d.cat || '', d.type || '', d.inst || '',
         (d.tags || []).join('；'), d.fmt, String(d.sizeKB), d.file, d.src || ''];
     });
     Site.downloadCSV('cea-library-' + Site.todayStamp() + '.csv', headers, rows);
@@ -979,7 +1016,7 @@
 
   window.addEventListener('popstate', function () {
     closeDetail(true);
-    state.q = ''; state.side = 'all'; state.coll = 'all'; state.cat = 'all'; state.type = 'all'; state.year = 'all'; state.sort = 'topic';
+    state.q = ''; state.side = 'all'; state.coll = 'all'; state.cat = 'all'; state.type = 'all'; state.year = 'all'; state.jurisdiction = 'all'; state.legalType = 'all'; state.china = 'all'; state.sort = 'topic';
     state.selectedId = null; state.rows = [];
     fromURL();
     fillCats();

@@ -107,6 +107,7 @@ def main():
     }
     pol_packed_obj = {}
     for key, arr in pol_data.items():
+        arr = [dict(d, **taxonomy.classify_scope(d)) for d in arr]
         keys = []
         seen = set()
         for d in arr:
