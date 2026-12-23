@@ -597,4 +597,51 @@
     enableSwipeDismiss: enableSwipeDismiss,
     reduceMotion: reduceMotion
   };
+
+  /* 悬停/触控意图预加载：鼠标移入或轻触政策库/文献库专题链接时，提前把对应分片写入 Cache API */
+  (function initIntentPrefetch() {
+    if (!window.fetch || !('caches' in window)) return;
+    var conn = navigator.connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+    var manifestPromise = null;
+    var warmed = Object.create(null);
+    function getManifest() {
+      if (!manifestPromise) {
+        manifestPromise = fetch('data/manifest.json').then(function (r) {
+          return r.ok ? r.json() : null;
+        }).catch(function () { return null; });
+      }
+      return manifestPromise;
+    }
+    function warmUrl(url) {
+      if (!url || warmed[url]) return;
+      warmed[url] = 1;
+      caches.open('cea-bundle-v8').then(function (cache) {
+        return cache.match(url).then(function (hit) {
+          if (hit && hit.ok) return;
+          return fetch(url, { cache: 'force-cache', priority: 'low' }).then(function (res) {
+            if (res && res.ok) return cache.put(url, res);
+          });
+        });
+      }).catch(function () {});
+    }
+    function onIntent(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (href.indexOf('policies.html') !== -1) {
+        getManifest().then(function (m) { if (m && m.policiesFile) warmUrl(m.policiesFile); });
+      } else if (href.indexOf('library.html') !== -1) {
+        var mColl = href.match(/[?&]coll=([0-9]{2})/);
+        var shardKey = mColl ? mColl[1] : '01';
+        getManifest().then(function (m) {
+          if (m && m.shards && m.shards[shardKey] && m.shards[shardKey].file) {
+            warmUrl(m.shards[shardKey].file);
+          }
+        });
+      }
+    }
+    document.addEventListener('pointerenter', onIntent, { capture: true, passive: true });
+    document.addEventListener('touchstart', onIntent, { capture: true, passive: true });
+  })();
 })();

@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://github.com">
 <link rel="preconnect" href="https://objects.githubusercontent.com" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17.5' fill='%23f2f2ef' stroke='%23082d4f' stroke-width='2'/%3E%3Cellipse cx='20' cy='20' rx='17.5' ry='7.5' fill='none' stroke='%23082d4f' stroke-width='1.2'/%3E%3Ccircle cx='27.5' cy='13' r='4' fill='%23c24e32'/%3E%3Ccircle cx='11.5' cy='26.5' r='4' fill='%23c24e32'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.min.css?v=4e826988c6">
+<link rel="stylesheet" href="assets/app.min.css?v=aafe4a689c">
 <link rel="canonical" href="https://eu-policy.cn/library.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CEA 中欧档案">
@@ -82,7 +82,13 @@
 
   <div class="app-body">
     <section class="results-pane" aria-label="文献结果列表">
-      <ul class="results-list" id="result-list" aria-label="文献结果" tabindex="0"></ul>
+      <ul class="results-list" id="result-list" aria-label="文献结果" tabindex="0">
+        <li class="skeleton-row" aria-hidden="true"><span class="skeleton-line w-35"></span><span class="skeleton-line w-85"></span><span class="skeleton-line w-60"></span></li>
+        <li class="skeleton-row" aria-hidden="true"><span class="skeleton-line w-30"></span><span class="skeleton-line w-90"></span><span class="skeleton-line w-55"></span></li>
+        <li class="skeleton-row" aria-hidden="true"><span class="skeleton-line w-40"></span><span class="skeleton-line w-80"></span><span class="skeleton-line w-50"></span></li>
+        <li class="skeleton-row" aria-hidden="true"><span class="skeleton-line w-35"></span><span class="skeleton-line w-85"></span><span class="skeleton-line w-60"></span></li>
+        <li class="skeleton-row" aria-hidden="true"><span class="skeleton-line w-30"></span><span class="skeleton-line w-75"></span><span class="skeleton-line w-45"></span></li>
+      </ul>
     </section>
     <dialog class="detail-pane" id="detail-pane" aria-labelledby="detail-title">
       <div class="detail-inner" id="detail-inner"></div>
@@ -97,8 +103,8 @@ window.LIBRARY_SHARDS={"01":"data/lib/01.json.gz?v=94fb635d82","02":"data/lib/02
 window.LIBRARY_FALLBACK=['library_data.js?v=a4c7f5d28a','era_data.js?v=a4c7f5d28a','longterm_data.js?v=a4c7f5d28a','leadership_data.js?v=a4c7f5d28a','country_data.js?v=a4c7f5d28a'];
 </script>
 <link rel="preload" href="data/lib/01.json.gz?v=94fb635d82" as="fetch" crossorigin>
-<script src="assets/site.js?v=20261223-nav1"></script>
-<script src="assets/library_preview.js?v=a71012e760"></script>
+<script src="assets/site.js?v=20261223-perf2"></script>
+<script src="assets/library_preview.js?v=a71012e760" defer></script>
 <script src="assets/library_shell.js?v=20261221-cea1"></script>
 <link rel="preload" href="assets/library.js?v=20261223-perf1" as="script">
 <script src="assets/library_loader.js?v=20261223-perf1"></script>

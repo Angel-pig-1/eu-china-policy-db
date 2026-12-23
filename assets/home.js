@@ -247,35 +247,35 @@
     var conn = navigator.connection;
     if (!window.fetch || !('caches' in window)) return;
     if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
-    var queue = [
-      "data/policies.json.gz?v=fa6d94f117",
-      "data/lib/01.json.gz?v=233aebec8d",
-      "data/lib/02.json.gz?v=14082d12dd",
-      "data/lib/03.json.gz?v=2274cb77f6",
-      "data/lib/04.json.gz?v=e9dc046ca0",
-      "data/lib/05.json.gz?v=72ee579421",
-      "data/lib/06.json.gz?v=48a42893c1",
-      "data/lib/07.json.gz?v=959c19874f",
-      "data/lib/08.json.gz?v=5393793425",
-      "data/lib/09.json.gz?v=d0660ea14a"
-];
-    caches.open('cea-bundle-v8').then(function (cache) {
-      return queue.reduce(function (chain, url) {
-        return chain.then(function () {
-          return cache.match(url).then(function (hit) {
-            if (hit && hit.ok) return;
-            return fetch(url, { cache: 'force-cache', priority: 'low' }).then(function (res) {
-              if (res && res.ok) return cache.put(url, res);
+    fetch('data/manifest.json').then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (m) {
+      if (!m) return;
+      var queue = [];
+      if (m.policiesFile) queue.push(m.policiesFile);
+      if (m.shards) {
+        Object.keys(m.shards).sort().forEach(function (k) {
+          if (m.shards[k] && m.shards[k].file) queue.push(m.shards[k].file);
+        });
+      }
+      return caches.open('cea-bundle-v8').then(function (cache) {
+        return queue.reduce(function (chain, url) {
+          return chain.then(function () {
+            return cache.match(url).then(function (hit) {
+              if (hit && hit.ok) return;
+              return fetch(url, { cache: 'force-cache', priority: 'low' }).then(function (res) {
+                if (res && res.ok) return cache.put(url, res);
+              });
             });
           });
-        });
-      }, Promise.resolve());
+        }, Promise.resolve());
+      });
     }).catch(function () { /* silent optional prefetch */ });
   }
   window.addEventListener('load', function () {
     setTimeout(function () {
-      if ('requestIdleCallback' in window) requestIdleCallback(prefetchArchives, { timeout: 3000 });
+      if ('requestIdleCallback' in window) requestIdleCallback(prefetchArchives, { timeout: 1500 });
       else prefetchArchives();
-    }, 2200);
+    }, 600);
   }, { once: true });
 })();

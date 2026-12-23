@@ -6,84 +6,81 @@
 <meta name="theme-color" content="#1f6193">
 <meta name="color-scheme" content="light">
 <title>数据总览 · CEA 中欧档案</title>
-<meta name="description" content="中欧档案数据总览：年度对比、侧别占比、议题主题与涉及行业排行，每张图表都可以继续检索。">
+<meta name="description" content="中欧关系官方数据可视化：经贸往来、双向投资、政治高层对话与文化人文交流核心指标。">
 <link rel="preload" as="image" href="assets/brand-color-128.webp" type="image/webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17.5' fill='%23f2f2ef' stroke='%23082d4f' stroke-width='2'/%3E%3Cellipse cx='20' cy='20' rx='17.5' ry='7.5' fill='none' stroke='%23082d4f' stroke-width='1.2'/%3E%3Ccircle cx='27.5' cy='13' r='4' fill='%23c24e32'/%3E%3Ccircle cx='11.5' cy='26.5' r='4' fill='%23c24e32'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.min.css?v=4e826988c6">
+<link rel="stylesheet" href="assets/app.min.css?v=aafe4a689c">
 <link rel="canonical" href="https://eu-policy.cn/stats.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CEA 中欧档案">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://eu-policy.cn/stats.html">
 <meta property="og:title" content="数据总览 · CEA 中欧档案">
-<meta property="og:description" content="CEA 中欧档案年度对比、EU/CN/INTL 占比、议题主题与涉及行业排行图表。">
+<meta property="og:description" content="中欧关系官方数据可视化：经贸往来、双向投资、政治高层对话与文化人文交流核心指标。">
 <meta property="og:image" content="https://eu-policy.cn/assets/og-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="数据总览 · CEA 中欧档案">
-<meta name="twitter:description" content="CEA 中欧档案年度对比、EU/CN/INTL 占比、议题主题与涉及行业排行图表。">
+<meta name="twitter:description" content="中欧关系官方数据可视化：经贸往来、双向投资、政治高层对话与文化人文交流核心指标。">
 <meta name="twitter:image" content="https://eu-policy.cn/assets/og-cover.jpg">
 </head>
-<body>
+<body class="page-stats">
 <a class="skip-link" href="#main">跳至主要内容</a>
 <div id="site-header"></div>
 
 <main id="main">
-  <section class="section" style="padding-top:clamp(36px,6vh,72px)">
-    <nav class="page-back" aria-label="返回上一级"><a href="index.html"><span aria-hidden="true">←</span> 返回首页</a></nav>
+  <section class="section stats-top-section" style="padding-top:clamp(32px,5vh,56px)">
     <div class="section-head">
-      <h1 style="font-size:clamp(28px,3vw,40px)">数据总览</h1>
+      <h1 style="font-size:clamp(28px,3vw,40px)">中欧关系数据总览</h1>
     </div>
-    <p class="stats-asof" id="stats-asof"></p>
-    <div class="stats-grid" id="stats-grid"></div>
+    <div class="stats-grid" id="stats-kpi-grid"></div>
   </section>
 
-  <section class="section" aria-label="年度对比">
-    <div class="section-head">
-      <h2>年度双向对比</h2>
-    </div>
-    <div class="legend" style="margin-bottom:14px">
-      <span class="legend-item"><span class="legend-swatch eu"></span>EU →</span>
-      <span class="legend-item"><span class="legend-swatch cn"></span>← CN</span>
-    </div>
-    <div id="diverging-chart"></div>
-  </section>
-
-  <section class="section" aria-label="占比与排行">
-    <div class="charts-2col">
-      <div>
-        <div class="panel">
-          <h2 class="panel-title">议题主题 · 前八位</h2>
-          <p class="panel-sub">点击条目进入对应检索</p>
-          <div class="rank-list" id="themes-rank"></div>
-        </div>
-        <div class="panel">
-          <h2 class="panel-title">涉及行业 · 前十二位</h2>
-          <p class="panel-sub">点击条目进入对应检索</p>
-          <div class="rank-list" id="sectors-rank"></div>
+  <section class="section" aria-label="中欧货物贸易趋势">
+    <div class="panel stats-panel-wide">
+      <div class="stats-panel-head">
+        <h2 class="panel-title">中欧货物贸易（2020—2025）</h2>
+        <div class="stats-seg" role="tablist" aria-label="贸易统计口径">
+          <button type="button" class="stats-seg-btn is-active" data-trade-src="eurostat" role="tab" aria-selected="true">Eurostat（十亿欧元）</button>
+          <button type="button" class="stats-seg-btn" data-trade-src="customs" role="tab" aria-selected="false">中国海关（亿美元）</button>
         </div>
       </div>
-      <div>
-        <div class="panel">
-          <h2 class="panel-title">侧别占比</h2>
-          <p class="panel-sub">点击图例进入对应筛选</p>
-          <div class="donut-wrap" id="donut"></div>
-        </div>
-        <div class="panel">
-          <h2 class="panel-title">最新六项收录</h2>
-          <p class="panel-sub">点击标题打开记录</p>
-          <div class="compact-list" id="latest6"></div>
-        </div>
+      <div class="stats-legend-row" id="trade-legend"></div>
+      <div class="stats-chart-wrap" id="trade-chart"></div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="双向投资与高层对话">
+    <div class="charts-2col">
+      <div class="panel">
+        <h2 class="panel-title">双向直接投资（FDI）</h2>
+        <div id="invest-viz"></div>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">核心对话机制</h2>
+        <div class="rank-list" id="dialogue-rank"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="政治交流与文化交流" style="padding-bottom:clamp(40px,6vh,72px)">
+    <div class="charts-2col">
+      <div class="panel">
+        <h2 class="panel-title">政治与外交交流</h2>
+        <div class="stats-timeline" id="diplomacy-timeline"></div>
+      </div>
+      <div class="panel">
+        <h2 class="panel-title">文化与人文交流（2025）</h2>
+        <div class="stats-culture-grid" id="culture-grid"></div>
       </div>
     </div>
   </section>
 </main>
 
 <div id="site-footer"></div>
-<script src="archive_summary.js?v=387043fe84"></script>
-<script src="assets/site.js?v=20261223-nav1"></script>
-<script src="assets/stats.js?v=20261222-cea2"></script>
+<script src="assets/site.js?v=20261223-perf2"></script>
+<script src="assets/stats.js?v=20261223-viz1"></script>
 <script src="assets/telemetry.js?v=20261221-an3" defer></script>
 </body>
 </html>
