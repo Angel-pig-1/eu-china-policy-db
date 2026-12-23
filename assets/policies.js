@@ -346,7 +346,7 @@
   }
 
   function syncControls() {
-    elQ.value = state.q;
+    if (document.activeElement !== elQ && elQ.value !== state.q) elQ.value = state.q;
     Array.prototype.forEach.call(elSide.querySelectorAll('button'), function (b) {
       b.setAttribute('aria-pressed', b.dataset.val === state.side ? 'true' : 'false');
     });
@@ -630,11 +630,32 @@
   });
 
   /* ---------- 筛选事件 ---------- */
+  var isComposing = false;
   var debouncedQ = Site.debounce(function () {
+    if (isComposing) return;
+    if (state.q === elQ.value) return;
     state.q = elQ.value;
     applyFilters();
-  }, 100);
-  elQ.addEventListener('input', debouncedQ);
+  }, 320);
+  elQ.addEventListener('compositionstart', function () { isComposing = true; });
+  elQ.addEventListener('compositionend', function () {
+    isComposing = false;
+    state.q = elQ.value;
+    applyFilters();
+  });
+  elQ.addEventListener('input', function (ev) {
+    if ((ev && ev.isComposing) || isComposing) return;
+    debouncedQ();
+  });
+  elQ.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter') return;
+    if (ev.isComposing || isComposing) { ev.preventDefault(); return; }
+    ev.preventDefault();
+    if (state.q !== elQ.value) {
+      state.q = elQ.value;
+      applyFilters();
+    }
+  });
 
   elSide.addEventListener('click', function (ev) {
     var b = ev.target.closest('button[data-val]');

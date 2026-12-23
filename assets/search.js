@@ -20,6 +20,13 @@
     { keys: ['欧美', '美欧', '跨大西洋', 'transatlantic', 'eu-us', 'us-eu'], terms: ['欧美', '美欧', '跨大西洋', 'transatlantic', 'eu-us', 'us-eu', 'u.s.-eu'] },
     { keys: ['安全防务', '防务', '北约', '国防', 'defense', 'defence', 'nato'], terms: ['安全防务', '防务', '北约', '国防', 'defense', 'defence', 'nato', 'deterrence'] },
     { keys: ['安全', 'security'], terms: ['安全', 'security', 'defense', 'defence', 'deterrence'] },
+    { keys: ['电动汽车', '新能源汽车', '电动车', 'electric vehicle', 'electric vehicles', 'bev', 'ev'], terms: ['电动汽车', '新能源汽车', '电动车', '纯电动', 'electric vehicle', 'electric vehicles', 'bev', 'battery electric'] },
+    { keys: ['反补贴', '反倾销', '贸易救济', 'anti-subsidy', 'countervailing', 'anti-dumping', 'trade defense'], terms: ['反补贴', '反倾销', '贸易救济', '贸易防御', 'anti-subsidy', 'countervailing', 'anti-dumping', 'trade defense', 'duties'] },
+    { keys: ['半导体', '芯片', '出口管制', '两用物项', 'semiconductor', 'chips act', 'export control', 'dual-use'], terms: ['半导体', '芯片', '出口管制', '两用物项', 'semiconductor', 'chips', 'export control', 'dual-use'] },
+    { keys: ['中欧投资协定', '投资协定', 'cai'], terms: ['中欧投资协定', '全面投资协定', '投资协定', 'cai', 'comprehensive agreement on investment'] },
+    { keys: ['乳制品', '农产品', '猪肉', '烈酒', '白兰地', 'dairy', 'agri-food', 'pork', 'brandy'], terms: ['乳制品', '农产品', '猪肉', '烈酒', '白兰地', 'dairy', 'agri-food', 'pork', 'brandy'] },
+    { keys: ['世贸组织', 'wto', '争端解决'], terms: ['wto', '世贸组织', '世界贸易组织', '争端', 'dispute'] },
+    { keys: ['经济安全', '去风险', '战略自主', 'economic security', 'strategic autonomy'], terms: ['经济安全', '去风险', '战略自主', '供应链', 'economic security', 'de-risking', 'strategic autonomy'] },
     { keys: ['中国', '中方', '对华', '涉华', 'china', 'chinese', 'prc'], terms: ['中国', '中方', '对华', '涉华', 'china', 'chinese', 'prc', 'people’s republic of china', "people's republic of china"] },
     { keys: ['欧盟委员会', '欧洲议会', '欧盟理事会', '欧洲联盟', '欧洲', '欧盟', 'european commission', 'european parliament', 'european union', 'council of the eu'], terms: ['欧洲', '欧盟', '欧洲联盟', '欧盟委员会', '欧洲议会', '欧盟理事会', 'eu', 'european commission', 'european parliament', 'european union', 'council of the eu', 'european'], broad: true }
   ];
@@ -76,12 +83,22 @@
       var tok = rawTokens[k];
       if (!tok) continue;
       tokens.push(tok);
-      groups.push({
-        terms: [{ t: tok, base: 10 + Math.min(4, tok.length / 4) }],
-        broad: false,
-        isConcept: false,
-        raw: tok
-      });
+      // 对较长的连续中文自然语言词组（>=4字），自动补充2字切分候选以提升自然语言召回
+      if (HAS_CJK.test(tok) && tok.length >= 4 && !/^[a-z0-9]+$/i.test(tok)) {
+        var subTerms = [{ t: tok, base: 14 }];
+        for (var bi = 0; bi < tok.length - 1; bi++) {
+          var bg = tok.slice(bi, bi + 2);
+          if (HAS_CJK.test(bg)) subTerms.push({ t: bg, base: 8 });
+        }
+        groups.push({ terms: subTerms, broad: false, isConcept: false, raw: tok });
+      } else {
+        groups.push({
+          terms: [{ t: tok, base: 10 + Math.min(4, tok.length / 4) }],
+          broad: false,
+          isConcept: false,
+          raw: tok
+        });
+      }
     }
     if (!groups.length) {
       groups.push({

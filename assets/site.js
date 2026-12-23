@@ -310,6 +310,23 @@
       '</div>' +
       '<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>';
 
+    var headerForm = mount.querySelector('.header-search');
+    if (headerForm) {
+      var hInput = headerForm.querySelector('input[type="search"]');
+      var hComp = false;
+      if (hInput) {
+        hInput.addEventListener('compositionstart', function () { hComp = true; });
+        hInput.addEventListener('compositionend', function () { hComp = false; });
+        hInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && (e.isComposing || hComp)) e.preventDefault();
+        });
+      }
+      headerForm.addEventListener('submit', function (e) {
+        if (hComp) { e.preventDefault(); return; }
+        if (hInput && !hInput.value.trim()) { e.preventDefault(); hInput.focus(); }
+      });
+    }
+
     var menuBtn = mount.querySelector('[data-menu-toggle]');
     var menu = document.createElement('dialog');
     menu.className = 'mobile-menu';

@@ -104,12 +104,12 @@ window.LIBRARY_SHARDS={"01":"data/lib/01.json.gz?v=d313e62d22","02":"data/lib/02
 window.LIBRARY_FALLBACK=['library_data.js?v=e990e32071','era_data.js?v=e990e32071','longterm_data.js?v=e990e32071','leadership_data.js?v=e990e32071','country_data.js?v=e990e32071'];
 </script>
 <link rel="preload" href="data/lib/01.json.gz?v=d313e62d22" as="fetch" crossorigin>
-<script src="assets/site.js?v=20261223-mob1"></script>
+<script src="assets/site.js?v=20261223-search1"></script>
 <script src="assets/library_preview.js?v=e990e32071" defer></script>
 <script src="assets/library_shell.js?v=20261221-cea1"></script>
-<link rel="preload" href="assets/library.js?v=20261223-perf1" as="script">
+<link rel="preload" href="assets/library.js?v=20261223-search1" as="script">
 <script src="assets/library_loader.js?v=20261223-perf1"></script>
-<script src="assets/search.js?v=20261223-div1"></script>
+<script src="assets/search.js?v=20261223-search1"></script>
 <script src="assets/telemetry.js?v=20261221-an3" defer></script>
 <script>
 (function () {
@@ -119,7 +119,7 @@ window.LIBRARY_FALLBACK=['library_data.js?v=e990e32071','era_data.js?v=e990e3207
   hint.textContent = '正在极速加载当前专题…';
   if (countEl) countEl.appendChild(hint);
   LibraryData.load().then(function () {
-    return LibraryData.loadScript('assets/library.js?v=20261223-perf1');
+    return LibraryData.loadScript('assets/library.js?v=20261223-search1');
   }).then(function () {
     var rail = document.getElementById('lib-facet-rail');
     var selSort = document.getElementById('f-sort');
