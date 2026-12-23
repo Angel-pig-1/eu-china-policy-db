@@ -576,6 +576,24 @@
           '<p>本站页面设计、栏目编排及自制内容归北京外国语大学欧盟与区域发展研究中心所有；网站说明由本中心负责解释和修订。如有权利异议，请联系本中心核实处理。<a href="assets/photos/LICENSE.txt">影像授权说明</a></p>' +
         '</div>' +
       '</div>';
+
+    if (!document.getElementById('btn-back-top')) {
+      var topBtn = document.createElement('button');
+      topBtn.type = 'button';
+      topBtn.id = 'btn-back-top';
+      topBtn.className = 'btn-back-top';
+      topBtn.setAttribute('aria-label', '返回顶部');
+      topBtn.innerHTML = '<span aria-hidden="true">↑</span><span>顶部</span>';
+      document.body.appendChild(topBtn);
+      var toggleTop = function () {
+        topBtn.classList.toggle('is-visible', window.scrollY > 360);
+      };
+      window.addEventListener('scroll', toggleTop, { passive: true });
+      toggleTop();
+      topBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+      });
+    }
   }
 
   /* ---------------- 导出 ---------------- */
