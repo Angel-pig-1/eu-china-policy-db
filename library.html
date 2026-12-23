@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://github.com">
 <link rel="preconnect" href="https://objects.githubusercontent.com" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17.5' fill='%23f2f2ef' stroke='%23082d4f' stroke-width='2'/%3E%3Cellipse cx='20' cy='20' rx='17.5' ry='7.5' fill='none' stroke='%23082d4f' stroke-width='1.2'/%3E%3Ccircle cx='27.5' cy='13' r='4' fill='%23c24e32'/%3E%3Ccircle cx='11.5' cy='26.5' r='4' fill='%23c24e32'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.min.css?v=aafe4a689c">
+<link rel="stylesheet" href="assets/app.min.css?v=4c5c90425f">
 <link rel="canonical" href="https://eu-policy.cn/library.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CEA 中欧档案">
@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="浏览 4,389 条欧洲与中欧关系原始文献档案，涵盖法律法规与条约、官方政策、会议公报、领导讲话、中外学术论文、智库报告与公开数据 9 大专题。">
 <meta name="twitter:image" content="https://eu-policy.cn/assets/og-cover.jpg">
 </head>
-<body class="page-app">
+<body class="page-app page-library">
 <a class="skip-link" href="#main">跳至主要内容</a>
 <div id="site-header"></div>
 
@@ -81,6 +81,7 @@
   </div>
 
   <div class="app-body">
+    <aside class="lib-facet-rail" id="lib-facet-rail" aria-label="专题与排序分类"></aside>
     <section class="results-pane" aria-label="文献结果列表">
       <ul class="results-list" id="result-list" aria-label="文献结果" tabindex="0">
         <li class="skeleton-row" aria-hidden="true"><span class="skeleton-line w-35"></span><span class="skeleton-line w-85"></span><span class="skeleton-line w-60"></span></li>
@@ -119,6 +120,41 @@ window.LIBRARY_FALLBACK=['library_data.js?v=a4c7f5d28a','era_data.js?v=a4c7f5d28
   if (countEl) countEl.appendChild(hint);
   LibraryData.load().then(function () {
     return LibraryData.loadScript('assets/library.js?v=20261223-perf1');
+  }).then(function () {
+    var rail = document.getElementById('lib-facet-rail');
+    var selSort = document.getElementById('f-sort');
+    var selColl = document.getElementById('f-coll');
+    if (!rail || !selSort || !selColl) return;
+    function buildBox(title, selectEl) {
+      var opts = Array.prototype.slice.call(selectEl.options);
+      var rows = opts.map(function (o) {
+        var active = o.value === selectEl.value;
+        return '<button type="button" class="facet-row' + (active ? ' is-active' : '') + '" data-val="' + o.value.replace(/"/g, '&quot;') + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+          '<span class="facet-label">' + o.textContent + '</span>' +
+          '<span class="facet-radio" aria-hidden="true"></span>' +
+        '</button>';
+      }).join('');
+      return '<div class="facet-box"><div class="facet-box-head">' + title + '</div>' + rows + '</div>';
+    }
+    function syncRail() {
+      rail.innerHTML = buildBox('排序 / Order', selSort) + buildBox('专题分类 / Categories', selColl);
+      var boxes = rail.querySelectorAll('.facet-box');
+      if (boxes[0]) boxes[0].dataset.target = 'f-sort';
+      if (boxes[1]) boxes[1].dataset.target = 'f-coll';
+    }
+    syncRail();
+    rail.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.facet-row') : null;
+      if (!btn) return;
+      var box = btn.closest('.facet-box');
+      var sel = box && box.dataset.target ? document.getElementById(box.dataset.target) : null;
+      if (!sel) return;
+      sel.value = btn.getAttribute('data-val') || '';
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      syncRail();
+    });
+    selSort.addEventListener('change', syncRail);
+    selColl.addEventListener('change', syncRail);
   }).catch(function (error) {
     document.getElementById('result-list').removeAttribute('aria-busy');
     if (countEl) countEl.textContent = '完整数据加载失败：' + error.message;

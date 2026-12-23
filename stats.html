@@ -9,7 +9,7 @@
 <meta name="description" content="中欧关系官方数据可视化：经贸往来、双向投资、政治高层对话与文化人文交流核心指标。">
 <link rel="preload" as="image" href="assets/brand-color-128.webp" type="image/webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='17.5' fill='%23f2f2ef' stroke='%23082d4f' stroke-width='2'/%3E%3Cellipse cx='20' cy='20' rx='17.5' ry='7.5' fill='none' stroke='%23082d4f' stroke-width='1.2'/%3E%3Ccircle cx='27.5' cy='13' r='4' fill='%23c24e32'/%3E%3Ccircle cx='11.5' cy='26.5' r='4' fill='%23c24e32'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/app.min.css?v=aafe4a689c">
+<link rel="stylesheet" href="assets/app.min.css?v=4c5c90425f">
 <link rel="canonical" href="https://eu-policy.cn/stats.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CEA 中欧档案">
@@ -42,8 +42,8 @@
       <div class="stats-panel-head">
         <h2 class="panel-title">中欧货物贸易（2020—2025）</h2>
         <div class="stats-seg" role="tablist" aria-label="贸易统计口径">
-          <button type="button" class="stats-seg-btn is-active" data-trade-src="eurostat" role="tab" aria-selected="true">Eurostat（十亿欧元）</button>
-          <button type="button" class="stats-seg-btn" data-trade-src="customs" role="tab" aria-selected="false">中国海关（亿美元）</button>
+          <button type="button" class="stats-seg-btn is-active" data-trade-src="eurostat" role="tab" aria-selected="true">欧元口径 · Eurostat（€B）</button>
+          <button type="button" class="stats-seg-btn" data-trade-src="customs" role="tab" aria-selected="false">人民币口径 · 中国海关（万亿元）</button>
         </div>
       </div>
       <div class="stats-legend-row" id="trade-legend"></div>
@@ -70,7 +70,7 @@
         <h2 class="panel-title">政治与外交交流</h2>
         <div class="stats-timeline" id="diplomacy-timeline"></div>
       </div>
-      <div class="panel">
+      <div class="panel stats-panel-dark">
         <h2 class="panel-title">文化与人文交流（2025）</h2>
         <div class="stats-culture-grid" id="culture-grid"></div>
       </div>
