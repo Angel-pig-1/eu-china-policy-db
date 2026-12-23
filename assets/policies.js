@@ -48,6 +48,19 @@
   function policyTopic(d) {
     return String((d.themes && d.themes[0]) || d.archiveType || d.backgroundZh || d.background || '其他政策').trim().toLowerCase();
   }
+  function browseGroup(d) {
+    var coll = String(d.archiveCollection || '');
+    if (coll === '01' || coll === '02') return (d.region || '国际与多边机制') + ' · ' + (d.jurisdiction || '未标明法域') + ' · ' + (d.legalType || d.archiveType || '其他文件');
+    if (coll === '03' || coll === '04') return (d.region || '国际与多边机制') + ' · ' + (d.jurisdiction || '未标明机构');
+    return String((d.themes && d.themes[0]) || d.archiveType || '其他政策');
+  }
+  var REGION_ORDER = {'欧盟机构': 0, '欧盟成员国': 1, '非欧盟欧洲': 2, '中国': 3, '国际与多边机制': 4};
+  function browseRegionRank(d) { var rank = REGION_ORDER[d.region]; return rank === undefined ? 9 : rank; }
+  function browseCompare(a, b) {
+    var ga = browseGroup(a), gb = browseGroup(b);
+    return (policyGenre(a) - policyGenre(b)) || (browseRegionRank(a) - browseRegionRank(b)) || cmpZh(ga, gb) ||
+      (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)) || cmpZh(a.nameZh || a.name, b.nameZh || b.name);
+  }
 
   /* ---------- DOM ---------- */
   var elQ = document.getElementById('f-q');
@@ -93,7 +106,7 @@
     { v: 'ext', t: '延伸收录' }
   ], 'all');
   fillSelect(elSort, [
-    { v: 'topic', t: '主题 · 文种 · 日期' },
+    { v: 'topic', t: '分类整理（推荐）' },
     { v: 'desc', t: '日期 ↓ 新→旧' },
     { v: 'asc', t: '日期 ↑ 旧→新' },
     { v: 'title', t: '按标题排序' }
@@ -223,11 +236,7 @@
         (scores[b.id] - scores[a.id]) || (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)) || cmpZh(a.nameZh || a.name, b.nameZh || b.name);
     });
     else if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
-    else if (state.sort === 'topic') rows.sort(function (a, b) {
-      var ta = policyTopic(a), tb = policyTopic(b);
-      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) || (policyGenre(a) - policyGenre(b)) ||
-        (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)) || cmpZh(a.nameZh || a.name, b.nameZh || b.name);
-    });
+    else if (state.sort === 'topic') rows.sort(browseCompare);
     else if (state.sort === 'desc') rows.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
     else if (state.sort === 'asc') rows.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
     else rows.sort(function (a, b) { return cmpZh(a.nameZh || a.name, b.nameZh || b.name); });
@@ -347,6 +356,19 @@
     }
   }
 
+  function groupedRowsHTML(start, end) {
+    var html = '', previous = start > 0 && state.sort === 'topic' ? browseGroup(state.rows[start - 1]) : '';
+    for (var i = start; i < end; i++) {
+      var d = state.rows[i], group = browseGroup(d);
+      if (state.sort === 'topic' && group !== previous) {
+        html += '<li class="result-group">' + esc(group) + '</li>';
+        previous = group;
+      }
+      html += rowHTML(d);
+    }
+    return html;
+  }
+
   function renderList() {
     loadMoreNode = null;
     renderedCount = initialRenderCount();
@@ -358,7 +380,7 @@
       if (c) c.addEventListener('click', resetFilters);
       return;
     }
-    var html = state.rows.slice(0, renderedCount).map(rowHTML).join('') + loadMoreBarHTML();
+    var html = groupedRowsHTML(0, renderedCount) + loadMoreBarHTML();
     elList.innerHTML = html;
     loadMoreNode = elList.querySelector('.list-load-more');
   }
@@ -366,7 +388,7 @@
   function appendRows(start, end) {
     if (start >= end) { syncLoadMoreBar(); return; }
     var template = document.createElement('template');
-    template.innerHTML = state.rows.slice(start, end).map(rowHTML).join('');
+    template.innerHTML = groupedRowsHTML(start, end);
     elList.insertBefore(template.content, loadMoreNode);
     syncLoadMoreBar();
   }

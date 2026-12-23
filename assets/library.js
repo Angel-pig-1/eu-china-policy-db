@@ -47,16 +47,25 @@
   var EVIDENCE_ORDER = {'01': 0, '02': 1, '03': 2, '04': 3, '07': 4, '05': 5, '06': 6, '08': 7, '09': 8};
   function topicKey(d) { return String(d.cat || d.topic || d.collName || '其他').trim().toLowerCase(); }
   function genreRank(d) { var rank = EVIDENCE_ORDER[String(d.coll)]; return rank === undefined ? 99 : rank; }
+  function browseGroup(d) {
+    if (d.coll === '01' || d.coll === '02') return (d.region || '国际与多边机制') + ' · ' + (d.jurisdiction || '未标明法域') + ' · ' + (d.legalType || d.type || '其他文件');
+    if (d.coll === '03' || d.coll === '04') return (d.region || '国际与多边机制') + ' · ' + (d.jurisdiction || d.inst || '未标明机构');
+    if (d.coll === '07') return String(d.inst || d.cat || d.topic || '其他研究');
+    return String(d.cat || d.topic || d.collName || '其他主题');
+  }
+  var REGION_ORDER = {'欧盟机构': 0, '欧盟成员国': 1, '非欧盟欧洲': 2, '中国': 3, '国际与多边机制': 4};
+  function browseRegionRank(d) { var rank = REGION_ORDER[d.region]; return rank === undefined ? 9 : rank; }
+  function browseCompare(a, b) {
+    var rank = state.coll === 'all' ? genreRank(a) - genreRank(b) : 0;
+    var ga = browseGroup(a), gb = browseGroup(b);
+    return rank || (browseRegionRank(a) - browseRegionRank(b)) || cmpZh(ga, gb) || compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
+  }
   var COLL_DEFS = {};
   var TOTAL_EXPECTED = (window.LIBRARY_PREVIEW && window.LIBRARY_PREVIEW.total) || LIB_ALL.length;
   function rebuildIndexes(items) {
     LIB_ALL = items;
     buildFastFields(LIB_ALL);
-    LIB_ALL.sort(function (a, b) {
-      var ta = topicKey(a), tb = topicKey(b);
-      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) || (genreRank(a) - genreRank(b)) ||
-        compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
-    });
+    LIB_ALL.sort(browseCompare);
     NUM = {};
     COLL_DEFS = {};
     var yearMap = {}, typeMap = {}, catMap = {};
@@ -207,7 +216,7 @@
   }
   fillScopeControls();
   fillSelect(elSort, [
-    { v: 'topic', t: '主题 · 文种 · 日期' },
+    { v: 'topic', t: '分类整理（推荐）' },
     { v: 'desc', t: '日期 ↓ 新→旧' },
     { v: 'asc', t: '日期 ↑ 旧→新' },
     { v: 'title', t: '标题字母' }
@@ -342,10 +351,7 @@
         (scores[b.id] - scores[a.id]) || compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
     });
     else if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
-    else if (state.sort === 'topic') rows.sort(function (a, b) {
-      var ta = topicKey(a), tb = topicKey(b);
-      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) || (genreRank(a) - genreRank(b)) || compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
-    });
+    else if (state.sort === 'topic') rows.sort(browseCompare);
     else if (state.sort === 'desc') rows.sort(function (a, b) { return compareDescDate(a, b) || cmpZh(a.title || '', b.title || ''); });
     else if (state.sort === 'asc') rows.sort(function (a, b) { return compareAscDate(a, b) || cmpZh(a.title || '', b.title || ''); });
     else rows.sort(function (a, b) { return cmpZh(a.title || '', b.title || ''); });
@@ -500,6 +506,19 @@
     }
   }
 
+  function groupedRowsHTML(start, end) {
+    var html = '', previous = start > 0 && state.sort === 'topic' ? browseGroup(state.rows[start - 1]) : '';
+    for (var i = start; i < end; i++) {
+      var d = state.rows[i], group = browseGroup(d);
+      if (state.sort === 'topic' && group !== previous) {
+        html += '<li class="result-group">' + esc(group) + '</li>';
+        previous = group;
+      }
+      html += rowHTML(d);
+    }
+    return html;
+  }
+
   function renderList() {
     loadMoreNode = null;
     renderedCount = initialRenderCount();
@@ -511,7 +530,7 @@
       if (c) c.addEventListener('click', resetFilters);
       return;
     }
-    var html = state.rows.slice(0, renderedCount).map(rowHTML).join('') + loadMoreBarHTML();
+    var html = groupedRowsHTML(0, renderedCount) + loadMoreBarHTML();
     elList.innerHTML = html;
     loadMoreNode = elList.querySelector('.list-load-more');
   }
@@ -519,7 +538,7 @@
   function appendRows(start, end) {
     if (start >= end) { syncLoadMoreBar(); return; }
     var template = document.createElement('template');
-    template.innerHTML = state.rows.slice(start, end).map(rowHTML).join('');
+    template.innerHTML = groupedRowsHTML(start, end);
     elList.insertBefore(template.content, loadMoreNode);
     syncLoadMoreBar();
   }

@@ -3607,3 +3607,20 @@ dialog.mobile-menu::backdrop,
   body.page-app { animation: none; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1ms; }
 }
+
+
+.result-group {
+  padding: 18px 18px 8px;
+  border-left: 3px solid var(--archive-gold);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--archive-blue);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: 0.025em;
+}
+@media (max-width: 900px) {
+  .result-group { padding: 15px 16px 7px; font-size: 12.5px; }
+}
