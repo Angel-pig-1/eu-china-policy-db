@@ -108,7 +108,13 @@ def main():
         html = html_path.read_text(encoding='utf-8')
         html = re.sub(r'archive_summary\.js\?v=[^"\']+', 'archive_summary.js?v=' + version, html)
         html = re.sub(r'const ARCHIVE_SUMMARY=\{.*?\};', 'const ARCHIVE_SUMMARY=' + payload + ';', html)
+        html = re.sub(r'汇聚 [\d,]+ 条政策索引与 [\d,]+ 条文献档案', f'汇聚 {len(policies):,} 条政策索引与 {len(library):,} 条文献档案', html)
+        html = re.sub(r'（INTL）[\d,]+ 条政策文件', f'（INTL）{len(policies):,} 条政策文件', html)
         html_path.write_text(html, encoding='utf-8')
+    policies_path = REPO / 'policies.html'
+    policies_html = policies_path.read_text(encoding='utf-8')
+    policies_html = re.sub(r'（INTL）[\d,]+ 条政策文件', f'（INTL）{len(policies):,} 条政策文件', policies_html)
+    policies_path.write_text(policies_html, encoding='utf-8')
     print('首页摘要', len(payload), '字符；政策', len(policies), '文献', len(library), '最新', latest_date)
     import subprocess
     subprocess.run(['python3', str(REPO / 'build_library_bundle.py')], check=True)

@@ -6,8 +6,8 @@ import taxonomy
 
 REPO = Path(__file__).resolve().parent
 # Canonical genres synced into the policy index:
-# 01 法律法规与条约, 02 官方政策文件, 03 会议公报与纪要
-POLICY_COLLS = {'01', '02', '03'}
+# 01 法律法规与条约, 02 官方政策文件, 03 会议公报与纪要, 04 领导讲话与声明
+POLICY_COLLS = {'01', '02', '03', '04'}
 SKIP_TYPES = {'学术论文', '工作论文', '智库报告', '智库分析', '政策研究', '民间社会政策声明', '法律研究资料', '法律教学手册', '公开数据集', '清单索引'}
 
 

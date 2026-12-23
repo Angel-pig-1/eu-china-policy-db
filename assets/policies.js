@@ -30,10 +30,23 @@
   var latestDate = DATA_ALL.reduce(function (a, b) { return a.date > b.date ? a : b; }).date;
 
   /* ---------- 状态 ---------- */
-  var state = { q: '', side: 'all', year: 'all', source: 'all', sort: 'desc', selectedId: null, rows: [] };
+  var state = { q: '', side: 'all', year: 'all', source: 'all', sort: 'topic', selectedId: null, rows: [] };
   var validSides = { all: 1, EU: 1, CN: 1, INTL: 1 };
   var validSources = { all: 1, core: 1, official: 1, ext: 1 };
-  var validSorts = { desc: 1, asc: 1, title: 1 };
+  var validSorts = { topic: 1, desc: 1, asc: 1, title: 1 };
+  var POLICY_GENRE = {'01': 0, '02': 1, '03': 2, '04': 3};
+  var POLICY_GENRE_NAMES = {'01': '法律法规', '02': '官方政策', '03': '会议公报', '04': '领导声明'};
+  function policyGenre(d) {
+    var coll = String(d.archiveCollection || '');
+    return POLICY_GENRE[coll] === undefined ? 1 : POLICY_GENRE[coll];
+  }
+  function policyGenreName(d) {
+    var coll = String(d.archiveCollection || '');
+    return POLICY_GENRE_NAMES[coll] || '官方政策';
+  }
+  function policyTopic(d) {
+    return String((d.themes && d.themes[0]) || d.archiveType || d.backgroundZh || d.background || '其他政策').trim().toLowerCase();
+  }
 
   /* ---------- DOM ---------- */
   var elQ = document.getElementById('f-q');
@@ -63,10 +76,11 @@
     { v: 'ext', t: '延伸收录' }
   ], 'all');
   fillSelect(elSort, [
+    { v: 'topic', t: '主题 · 文种 · 日期' },
     { v: 'desc', t: '日期 ↓ 新→旧' },
     { v: 'asc', t: '日期 ↑ 旧→新' },
     { v: 'title', t: '按标题排序' }
-  ], 'desc');
+  ], 'topic');
 
   document.getElementById('search-icon').innerHTML = Site.icon('search');
   var btnReset = document.getElementById('btn-reset');
@@ -97,7 +111,7 @@
     if (state.side !== 'all') p.set('side', state.side);
     if (state.year !== 'all') p.set('year', state.year);
     if (state.source !== 'all') p.set('source', state.source);
-    if (state.sort !== 'desc') p.set('sort', state.sort);
+    if (state.sort !== 'topic') p.set('sort', state.sort);
     if (state.selectedId) p.set('id', state.selectedId);
     var qs = p.toString();
     var url = location.pathname + (qs ? '?' + qs : '');
@@ -174,7 +188,19 @@
       }
     }
     state.fuzzy = usedFuzzy;
-    if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
+    if (q && state.sort === 'topic') rows.sort(function (a, b) {
+      var rank = policyGenre(a) - policyGenre(b);
+      if (rank) return rank;
+      var ta = policyTopic(a), tb = policyTopic(b);
+      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) ||
+        (scores[b.id] - scores[a.id]) || (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)) || cmpZh(a.nameZh || a.name, b.nameZh || b.name);
+    });
+    else if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
+    else if (state.sort === 'topic') rows.sort(function (a, b) {
+      var ta = policyTopic(a), tb = policyTopic(b);
+      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) || (policyGenre(a) - policyGenre(b)) ||
+        (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)) || cmpZh(a.nameZh || a.name, b.nameZh || b.name);
+    });
     else if (state.sort === 'desc') rows.sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); });
     else if (state.sort === 'asc') rows.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
     else rows.sort(function (a, b) { return cmpZh(a.nameZh || a.name, b.nameZh || b.name); });
@@ -240,6 +266,7 @@
       '<span class="row-num">' + NUM[d.id] + '</span>' +
       '<span class="row-main">' +
         '<span class="row-meta">' + sideBadge(d.side) +
+          '<span class="badge badge-src">' + esc(policyGenreName(d)) + '</span>' +
           '<span class="badge badge-src">' + (d.source === 'core' ? '核心' : d.source === 'official' ? '官方' : '延伸') + '</span>' +
           '<span class="row-date">' + esc(Site.formatDate(d.date)) + '</span>' +
         '</span>' +

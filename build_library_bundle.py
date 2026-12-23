@@ -46,6 +46,8 @@ def main():
     (REPO / 'assets' / 'library_preview.js').write_text('window.LIBRARY_PREVIEW=' + preview_payload + ';\n', encoding='utf-8')
     html_path = REPO / 'library.html'
     html = html_path.read_text(encoding='utf-8')
+    count_label = f'{len(all_items):,}'
+    html = re.sub(r'浏览 [\d,]+ 条欧洲与中欧关系原始文献档案', '浏览 ' + count_label + ' 条欧洲与中欧关系原始文献档案', html)
     html = re.sub(r"window\.LIBRARY_BUNDLE_VERSION='[^']*'", "window.LIBRARY_BUNDLE_VERSION='" + version + "'", html)
     html = re.sub(r"library_bundle\.json\.gz\?v=[^\"']+", 'library_bundle.json.gz?v=' + version, html)
     html = re.sub(r"assets/library_preview\.js\?v=[^\"']+", 'assets/library_preview.js?v=' + version, html)

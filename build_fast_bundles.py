@@ -137,7 +137,7 @@ def main():
         json.dumps(manifest, ensure_ascii=False, separators=(',', ':')), encoding='utf-8'
     )
 
-    # 4. Combined + minified CSS (2 HTTP requests -> 1)
+    # 4. Inline minified CSS so a slow or failed stylesheet request can never expose bare HTML.
     site_css = (REPO / 'assets' / 'site.css').read_text(encoding='utf-8')
     ed_css = (REPO / 'assets' / 'editorial.css').read_text(encoding='utf-8')
     combined = site_css + '\n' + ed_css
@@ -145,6 +145,31 @@ def main():
     css_v = hashlib.sha256(minified.encode('utf-8')).hexdigest()[:10]
     (REPO / 'assets' / 'app.min.css').write_text(minified, encoding='utf-8')
     print(f'  app.min.css: {len(combined)//1024}KB -> {len(minified)//1024}KB (v={css_v})')
+
+    inline_css = '<style id="app-styles" data-version="' + css_v + '">' + minified + '</style>'
+    for html_path in REPO.glob('*.html'):
+        html = html_path.read_text(encoding='utf-8')
+        if 'id="app-styles"' in html:
+            html = re.sub(r'<style id="app-styles"[^>]*>[\s\S]*?</style>', inline_css, html, count=1)
+        else:
+            html = re.sub(r'<link rel="stylesheet" href="assets/app\.min\.css\?v=[^"]+">', inline_css, html, count=1)
+        html_path.write_text(html, encoding='utf-8')
+
+    policies_path = REPO / 'policies.html'
+    html = policies_path.read_text(encoding='utf-8')
+    html = re.sub(r"window\.POLICY_BUNDLE_URL='[^']*'", "window.POLICY_BUNDLE_URL='data/policies.json.gz?v=" + pol_v + "'", html)
+    html = re.sub(r'data/policies\.json\.gz\?v=[^"\']+', 'data/policies.json.gz?v=' + pol_v, html)
+    fallback = json.dumps([name + '.js?v=' + pol_v for name in ['data', 'legal_data', 'leadership_data', 'policy_data']], separators=(',', ':'))
+    html = re.sub(r'window\.POLICY_FALLBACK=\[[^;]+;', 'window.POLICY_FALLBACK=' + fallback + ';', html)
+    policies_path.write_text(html, encoding='utf-8')
+
+    library_path = REPO / 'library.html'
+    html = library_path.read_text(encoding='utf-8')
+    shard_urls = {coll: meta['file'] for coll, meta in shard_meta.items()}
+    html = re.sub(r'window\.LIBRARY_SHARDS=\{[^;]+;', 'window.LIBRARY_SHARDS=' + json.dumps(shard_urls, separators=(',', ':')) + ';', html)
+    dynamic_preload = '''<script>(function(){var c=new URLSearchParams(location.search).get('coll')||'01';var u=window.LIBRARY_SHARDS[c]||window.LIBRARY_SHARDS['01'];if(!u)return;var l=document.createElement('link');l.rel='preload';l.as='fetch';l.href=u;l.crossOrigin='anonymous';document.head.appendChild(l);})();</script>'''
+    html = re.sub(r'<link rel="preload" href="data/lib/01\.json\.gz\?v=[^"]+" as="fetch" crossorigin>', dynamic_preload, html)
+    library_path.write_text(html, encoding='utf-8')
     print(f'SUMMARY: CSS_V={css_v} POL_V={pol_v} LIB_V={lib_all_v}')
 
 

@@ -1,0 +1,170 @@
+{
+  "series": [
+    {
+      "name": "ETNC",
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "complete": true,
+      "count": 12
+    },
+    {
+      "name": "EUISS",
+      "catalog": 165,
+      "years": [
+        {
+          "year": "2025",
+          "statuses": {
+            "existing": 1,
+            "failed": 4,
+            "no_pdf": 57,
+            "valid": 33
+          }
+        },
+        {
+          "year": "2026",
+          "statuses": {
+            "existing": 4,
+            "failed": 6,
+            "no_pdf": 41,
+            "valid": 19
+          }
+        }
+      ],
+      "summary": {
+        "catalogRecords": 165,
+        "existing": 5,
+        "validNew": 54,
+        "noPdf": 98,
+        "failed": 8
+      }
+    },
+    {
+      "name": "ECA Special Reports",
+      "catalog": 62,
+      "years": [
+        {
+          "year": "2025",
+          "statuses": {
+            "failed": 5,
+            "valid": 26
+          }
+        },
+        {
+          "year": "2026",
+          "statuses": {
+            "existing": 6,
+            "valid": 25
+          }
+        }
+      ],
+      "summary": {
+        "existing": 1,
+        "valid": 56,
+        "no_pdf": 0,
+        "failed": 5,
+        "not_published": 0,
+        "titleCorrected": true
+      }
+    },
+    {
+      "name": "UN General Debate",
+      "catalog": 352,
+      "years": [
+        {
+          "year": "2015",
+          "statuses": {
+            "valid": 32
+          }
+        },
+        {
+          "year": "2016",
+          "statuses": {
+            "valid": 32
+          }
+        },
+        {
+          "year": "2017",
+          "statuses": {
+            "existing": 2,
+            "valid": 30
+          }
+        },
+        {
+          "year": "2018",
+          "statuses": {
+            "existing": 3,
+            "valid": 29
+          }
+        },
+        {
+          "year": "2019",
+          "statuses": {
+            "existing": 3,
+            "valid": 29
+          }
+        },
+        {
+          "year": "2020",
+          "statuses": {
+            "existing": 3,
+            "valid": 29
+          }
+        },
+        {
+          "year": "2021",
+          "statuses": {
+            "existing": 3,
+            "valid": 29
+          }
+        },
+        {
+          "year": "2022",
+          "statuses": {
+            "existing": 4,
+            "valid": 28
+          }
+        },
+        {
+          "year": "2023",
+          "statuses": {
+            "existing": 4,
+            "valid": 28
+          }
+        },
+        {
+          "year": "2024",
+          "statuses": {
+            "existing": 5,
+            "valid": 27
+          }
+        },
+        {
+          "year": "2025",
+          "statuses": {
+            "existing": 5,
+            "valid": 27
+          }
+        }
+      ],
+      "summary": {
+        "catalog": 352,
+        "existing": 32,
+        "validHtml": 320,
+        "unavailable": 0,
+        "failed": 0
+      }
+    }
+  ]
+}

@@ -432,85 +432,49 @@
 
     var filterBar = document.querySelector('.filter-bar');
     if (filterBar) {
-      var lastScrollY = window.scrollY;
-      var scrollQueued = false;
-      var filterHideTimer = null;
-      var filterReveal = document.createElement('button');
       filterBar.id = filterBar.id || 'filter-bar';
-      filterReveal.type = 'button';
-      filterReveal.className = 'btn filter-reveal';
-      filterReveal.textContent = '筛选';
-      filterReveal.setAttribute('aria-label', '展开筛选');
-      filterReveal.setAttribute('aria-controls', filterBar.id);
-      filterReveal.setAttribute('aria-expanded', 'false');
-      filterReveal.hidden = true;
-      filterReveal.style.cssText = 'position:fixed;right:var(--pad-page);bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:40;display:none;';
-      filterBar.insertAdjacentElement('afterend', filterReveal);
-      function showFilterReveal(show) {
-        filterReveal.hidden = !show;
-        filterReveal.style.display = show ? 'inline-flex' : 'none';
+      var searchInput = filterBar.querySelector('input[type="search"]');
+      var filterToggleButton = document.querySelector('[data-filter-toggle]');
+      var dock = document.createElement('div');
+      dock.className = 'mobile-filter-dock';
+      dock.innerHTML = '<button type="button" class="btn mobile-search-trigger" aria-controls="' + filterBar.id + '" aria-expanded="false">' + icon('search') + '<span>搜索档案</span></button>' +
+        '<button type="button" class="btn mobile-filter-trigger" aria-expanded="false">筛选</button>';
+      filterBar.insertAdjacentElement('beforebegin', dock);
+      var searchTrigger = dock.querySelector('.mobile-search-trigger');
+      var mobileFilterTrigger = dock.querySelector('.mobile-filter-trigger');
+      var searchClose = document.createElement('button');
+      searchClose.type = 'button';
+      searchClose.className = 'mobile-search-close';
+      searchClose.setAttribute('aria-label', '关闭搜索');
+      searchClose.innerHTML = '<span aria-hidden="true">&times;</span>';
+      filterBar.appendChild(searchClose);
+      function setSearchOpen(open, focus) {
+        if (!mobileQuery.matches) open = false;
+        filterBar.classList.toggle('mobile-search-open', open);
+        searchTrigger.setAttribute('aria-expanded', String(open));
+        if (open && focus && searchInput) requestAnimationFrame(function () { searchInput.focus(); });
+        if (!open && filterBar.contains(document.activeElement)) searchTrigger.focus();
       }
-      function revealFilters() {
-        clearTimeout(filterHideTimer);
-        filterHideTimer = null;
-        filterBar.removeAttribute('inert');
-        filterBar.setAttribute('aria-hidden', 'false');
-        filterBar.classList.remove('is-collapsed');
-        showFilterReveal(false);
-      }
-      function finishFilterCollapse() {
-        if (!filterBar.classList.contains('is-collapsed')) return;
-        filterBar.setAttribute('inert', '');
-        filterBar.setAttribute('aria-hidden', 'true');
-        filterHideTimer = null;
-      }
-      function collapseFilters() {
-        if (filterBar.classList.contains('is-collapsed')) return;
-        filterBar.classList.add('is-collapsed');
-        showFilterReveal(true);
-        clearTimeout(filterHideTimer);
-        filterHideTimer = setTimeout(finishFilterCollapse, 240);
-      }
-      function updateFilterVisibility() {
-        scrollQueued = false;
-        var y = window.scrollY;
-        var delta = y - lastScrollY;
-        lastScrollY = y;
-        if (!mobileQuery.matches || menuOpen || filterBar.contains(document.activeElement) || y < 100 || delta < -4) {
-          revealFilters();
-        } else if (delta > 6 && y > 140) {
-          collapseFilters();
-        }
-      }
-      window.addEventListener('scroll', function () {
-        if (!scrollQueued) {
-          scrollQueued = true;
-          requestAnimationFrame(updateFilterVisibility);
-        }
-      }, { passive: true });
-      filterBar.addEventListener('focusin', revealFilters);
-      filterBar.addEventListener('transitionend', function (e) {
-        if (e.target === filterBar && e.propertyName === 'transform') finishFilterCollapse();
+      searchTrigger.addEventListener('click', function () {
+        setSearchOpen(!filterBar.classList.contains('mobile-search-open'), true);
       });
-      filterReveal.addEventListener('click', function () {
-        revealFilters();
-        var search = filterBar.querySelector('input[type="search"]');
-        if (search) search.focus();
+      searchClose.addEventListener('click', function () { setSearchOpen(false, false); });
+      if (searchInput) searchInput.addEventListener('input', function () {
+        searchTrigger.querySelector('span').textContent = searchInput.value.trim() ? '搜索：' + searchInput.value.trim() : '搜索档案';
       });
+      if (filterToggleButton) mobileFilterTrigger.addEventListener('click', function () { filterToggleButton.click(); });
       document.addEventListener('keydown', function (e) {
         var t = e.target;
         var typing = t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
-        if (e.key !== '/' || typing || menuOpen) return;
-        var search = filterBar.querySelector('input[type="search"]');
-        if (!search) return;
+        if (e.key !== '/' || typing || menuOpen || !searchInput) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        revealFilters();
-        search.focus();
-        search.select();
+        setSearchOpen(true, true);
+        searchInput.select();
       }, true);
-      if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', revealFilters);
-      else mobileQuery.addListener(revealFilters);
+      function handleSearchBreakpoint() { if (!mobileQuery.matches) setSearchOpen(false, false); }
+      if (mobileQuery.addEventListener) mobileQuery.addEventListener('change', handleSearchBreakpoint);
+      else mobileQuery.addListener(handleSearchBreakpoint);
     }
 
     initScrollEnhancements(mount);
@@ -594,23 +558,6 @@
         '</div>' +
       '</div>';
 
-    if (!document.getElementById('btn-back-top')) {
-      var topBtn = document.createElement('button');
-      topBtn.type = 'button';
-      topBtn.id = 'btn-back-top';
-      topBtn.className = 'btn-back-top';
-      topBtn.setAttribute('aria-label', '返回顶部');
-      topBtn.innerHTML = '<span aria-hidden="true">↑</span><span>顶部</span>';
-      document.body.appendChild(topBtn);
-      var toggleTop = function () {
-        topBtn.classList.toggle('is-visible', window.scrollY > 360);
-      };
-      window.addEventListener('scroll', toggleTop, { passive: true });
-      toggleTop();
-      topBtn.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
-      });
-    }
   }
 
   /* ---------------- 导出 ---------------- */

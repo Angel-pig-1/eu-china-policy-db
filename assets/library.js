@@ -1,6 +1,6 @@
 /* ==========================================================================
    文献库 — 复用政策库主从工作台，替换检索语义
-   状态：{ q, side:all|EU|CN|INTL, coll:all|01–07, year, sort, selectedId, rows }
+   状态：{ q, side:all|EU|CN|INTL, coll:all|01–09, year, sort, selectedId, rows }
    ========================================================================== */
 (function () {
   'use strict';
@@ -44,11 +44,19 @@
   LIB_ALL.forEach(function (d, i) { NUM[d.id] = String(i + 1).padStart(3, '0'); });
 
   var COLL_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08', '09'];
+  var EVIDENCE_ORDER = {'01': 0, '02': 1, '03': 2, '04': 3, '07': 4, '05': 5, '06': 6, '08': 7, '09': 8};
+  function topicKey(d) { return String(d.cat || d.topic || d.collName || '其他').trim().toLowerCase(); }
+  function genreRank(d) { var rank = EVIDENCE_ORDER[String(d.coll)]; return rank === undefined ? 99 : rank; }
   var COLL_DEFS = {};
   var TOTAL_EXPECTED = (window.LIBRARY_PREVIEW && window.LIBRARY_PREVIEW.total) || LIB_ALL.length;
   function rebuildIndexes(items) {
     LIB_ALL = items;
     buildFastFields(LIB_ALL);
+    LIB_ALL.sort(function (a, b) {
+      var ta = topicKey(a), tb = topicKey(b);
+      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) || (genreRank(a) - genreRank(b)) ||
+        compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
+    });
     NUM = {};
     COLL_DEFS = {};
     var yearMap = {}, typeMap = {}, catMap = {};
@@ -182,7 +190,7 @@
   fillCats();
   fillSelect(elYear, [{ v: 'all', t: '全部年份' }].concat(YEARS.map(function (y) { return { v: y, t: y + ' 年' }; })), 'all');
   fillSelect(elSort, [
-    { v: 'topic', t: '分类别 · 分时间' },
+    { v: 'topic', t: '主题 · 文种 · 日期' },
     { v: 'desc', t: '日期 ↓ 新→旧' },
     { v: 'asc', t: '日期 ↑ 旧→新' },
     { v: 'title', t: '标题字母' }
@@ -299,10 +307,17 @@
       }
     }
     state.fuzzy = usedFuzzy;
-    if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
+    if (q && state.sort === 'topic') rows.sort(function (a, b) {
+      var rank = genreRank(a) - genreRank(b);
+      if (rank) return rank;
+      var ta = topicKey(a), tb = topicKey(b);
+      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) ||
+        (scores[b.id] - scores[a.id]) || compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
+    });
+    else if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
     else if (state.sort === 'topic') rows.sort(function (a, b) {
-      var ca = String(a.coll), cb = String(b.coll);
-      return (ca < cb ? -1 : (ca > cb ? 1 : 0)) || compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
+      var ta = topicKey(a), tb = topicKey(b);
+      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) || (genreRank(a) - genreRank(b)) || compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
     });
     else if (state.sort === 'desc') rows.sort(function (a, b) { return compareDescDate(a, b) || cmpZh(a.title || '', b.title || ''); });
     else if (state.sort === 'asc') rows.sort(function (a, b) { return compareAscDate(a, b) || cmpZh(a.title || '', b.title || ''); });

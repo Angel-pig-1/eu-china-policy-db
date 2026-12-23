@@ -187,7 +187,8 @@ def classify_genre(item):
         return '07', GENRE_DEFS['07']
 
     # Non-official think-tank / parliamentary research service / advocacy docs
-    if t in ('官方文件', '立场文件', '专题文献') and _RE_THINK_TANK.search(f'{inst} {title}'):
+    if (t in ('官方文件', '立场文件', '专题文献') and _RE_THINK_TANK.search(f'{inst} {title}')
+            and not re.search(r'欧洲审计院|European Court of Auditors', inst, re.I)):
         if not ('欧盟委员会' in inst and '战略展望' in title) and '条例' not in title and '法案' not in title:
             if not ('欧洲议会' in inst and '决议' in title and 'EPRS' not in inst and 'Research Service' not in inst):
                 return '07', GENRE_DEFS['07']
@@ -261,8 +262,14 @@ def normalize_item(item):
     return d
 
 
+GENRE_EVIDENCE_ORDER = {
+    '01': 0, '02': 1, '03': 2, '04': 3, '07': 4,
+    '05': 5, '06': 6, '08': 7, '09': 8,
+}
+
+
 def sort_key(item):
-    """Sort by canonical genre ascending, then date descending (missing last), then title."""
+    """Sort by topic, evidence level, date descending (missing last), then title."""
     date = str(item.get('date') or '').strip()
     if re.match(r'^\d{4}$', date):
         norm_date = date + '-00-00'
@@ -272,8 +279,10 @@ def sort_key(item):
         norm_date = date[:10]
     else:
         norm_date = ''
+    topic = str(item.get('cat') or item.get('topic') or item.get('collName') or '其他').strip().casefold()
     return (
-        str(item.get('coll') or '99'),
+        topic,
+        GENRE_EVIDENCE_ORDER.get(str(item.get('coll') or ''), 99),
         0 if norm_date else 1,
         ''.join(chr(255 - ord(c)) if ord(c) < 256 else c for c in norm_date),
         str(item.get('title') or ''),
