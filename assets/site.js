@@ -273,7 +273,8 @@
     { href: 'policies.html', label: '政策库', key: 'policies' },
     { href: 'library.html', label: '文献库', key: 'library' },
     { href: 'stats.html', label: '数据总览', key: 'stats' },
-    { href: 'about.html', label: '关于', key: 'about' }
+    { href: 'about.html', label: '关于', key: 'about' },
+    { href: 'director.html', label: '中心主任', key: 'director' }
   ];
 
   function brandMark() {

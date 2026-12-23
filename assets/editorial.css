@@ -2971,3 +2971,24 @@ dialog.mobile-menu::backdrop,
 .list-load-more.is-done .load-more-meta {
   color: #7c8b99;
 }
+
+/* ── Standalone Director page & reduced-motion polish ──────────────────────── */
+.page-director .about-director {
+  padding-top: 48px;
+}
+.about-director-footer-nav {
+  padding: 28px var(--pad-page) 56px;
+  border-top: 1px solid #e3e8ee;
+  background: #fafbfd;
+}
+.about-director-footer-nav .about-cta-row {
+  margin-top: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sync-hint::before {
+    animation: none !important;
+  }
+  .btn-load-more {
+    transition: none !important;
+  }
+}

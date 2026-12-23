@@ -1,4 +1,4 @@
-const CACHE = 'cea-runtime-v36';
+const CACHE = 'cea-runtime-v37';
 
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(
@@ -14,27 +14,24 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin || url.pathname.includes('/assets/pdfjs/')) return;
 
   const isNav = request.mode === 'navigate' || request.destination === 'document';
+  const isManifest = url.pathname.endsWith('/data/manifest.json');
   const isGz = url.pathname.endsWith('.json.gz');
   const isVersionedAsset = ['script', 'style'].includes(request.destination) && url.searchParams.has('v');
 
   /* 带 ?v= 的 CSS/JS 与分片包：Cache-First（图片交由浏览器原生缓存处理，避免 iOS Safari SW 竞态模糊） */
   if (isGz || isVersionedAsset) {
     event.respondWith(caches.match(request).then(cached => {
-      const fetchAndStore = fetch(request).then(response => {
+      if (cached) return cached;
+      return fetch(request).then(response => {
         if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
         return response;
-      }).catch(() => cached || Response.error());
-      if (cached) {
-        if (!isGz && !url.searchParams.has('v')) event.waitUntil(fetchAndStore);
-        return cached;
-      }
-      return fetchAndStore;
+      }).catch(() => Response.error());
     }));
     return;
   }
 
-  /* HTML 文档：网络优先（保证始终拿到最新 ?v= 入口），断网回退缓存 */
-  if (isNav) {
+  /* HTML 文档与数据清单：网络优先（保证始终拿到最新 ?v= 入口），断网回退缓存 */
+  if (isNav || isManifest) {
     event.respondWith(fetch(request).then(response => {
       if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
       return response;
