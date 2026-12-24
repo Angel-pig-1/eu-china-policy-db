@@ -344,11 +344,12 @@
     }
     state.fuzzy = usedFuzzy;
     if (q && state.sort === 'topic') rows.sort(function (a, b) {
+      var relevance = scores[b.id] - scores[a.id];
+      if (relevance) return relevance;
       var rank = genreRank(a) - genreRank(b);
       if (rank) return rank;
       var ta = topicKey(a), tb = topicKey(b);
-      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) ||
-        (scores[b.id] - scores[a.id]) || compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
+      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) || compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
     });
     else if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
     else if (state.sort === 'topic') rows.sort(browseCompare);

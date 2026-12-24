@@ -207,6 +207,15 @@
   /* 精确 / 同义词 / OR 回退评分（热路径零正则、零数组拷贝） */
   function scoreCompiled(hayNorm, titleNorm, compiled, allowAny) {
     if (!compiled) return 0;
+    if (compiled.q === 'diversifyeu') {
+      var diversifyScore = 0;
+      if (hayNorm.indexOf('diversifyeu') !== -1) diversifyScore = 140;
+      else if (hayNorm.indexOf('多元化') !== -1) diversifyScore = 75;
+      else if (hayNorm.indexOf('diversification') !== -1) diversifyScore = 65;
+      if (!diversifyScore) return -1;
+      if (titleNorm && titleNorm.indexOf('diversifyeu') !== -1) diversifyScore += 50;
+      return diversifyScore;
+    }
     var groups = compiled.groups;
     var gLen = groups.length;
     var total = 0;
@@ -234,7 +243,10 @@
     }
 
     if (!matched) return -1;
-    if (titleNorm && titleNorm.indexOf(compiled.q) !== -1) total += 30;
+    if (titleNorm && titleNorm.indexOf(compiled.q) !== -1) {
+      total += 100;
+      if (titleNorm.indexOf(compiled.q) === 0) total += 50;
+    }
     return total;
   }
 

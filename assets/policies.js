@@ -229,11 +229,12 @@
     }
     state.fuzzy = usedFuzzy;
     if (q && state.sort === 'topic') rows.sort(function (a, b) {
+      var relevance = scores[b.id] - scores[a.id];
+      if (relevance) return relevance;
       var rank = policyGenre(a) - policyGenre(b);
       if (rank) return rank;
       var ta = policyTopic(a), tb = policyTopic(b);
-      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) ||
-        (scores[b.id] - scores[a.id]) || (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)) || cmpZh(a.nameZh || a.name, b.nameZh || b.name);
+      return (ta < tb ? -1 : (ta > tb ? 1 : 0)) || (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)) || cmpZh(a.nameZh || a.name, b.nameZh || b.name);
     });
     else if (q) rows.sort(function (a, b) { return scores[b.id] - scores[a.id]; });
     else if (state.sort === 'topic') rows.sort(browseCompare);
