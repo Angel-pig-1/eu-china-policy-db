@@ -142,6 +142,11 @@ def is_chinese_paper(item):
 
 def classify_genre(item):
     """Return canonical (coll_code, coll_name) for a library item."""
+    item_id = str(item.get('id') or '').upper()
+    if item_id.startswith('EP_PV_'):
+        return '03', GENRE_DEFS['03']
+    if item_id.startswith('EC_IP_'):
+        return '02', GENRE_DEFS['02']
     t = str(item.get('type') or '').strip()
     cat = str(item.get('cat') or '').strip()
     title = str(item.get('title') or '').strip()
