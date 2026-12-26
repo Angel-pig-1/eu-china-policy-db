@@ -370,14 +370,14 @@
   /* ---------- 渲染 ---------- */
   var COLL_BANNERS = {
     '01': { file: 'european-parliament.webp', w: 800, h: 500, pos: 'center 62%' },
-    '02': { file: 'eu-flags.webp', w: 1280, h: 800, pos: 'center 35%' },
+    '02': { file: 'eu-flags.webp', w: 1080, h: 675, pos: 'center 35%' },
     '03': { file: 'eu-china-summit-2025.webp', w: 1600, h: 900, pos: 'center 26%' },
     '04': { file: 'eu-china-summit-2025.webp', w: 1600, h: 900, pos: 'center 26%' },
     '05': { file: 'research-library.webp', w: 800, h: 500, pos: 'center 34%' },
     '06': { file: 'research-library.webp', w: 800, h: 500, pos: 'center 34%' },
-    '07': { file: 'europa-building.webp', w: 1040, h: 780, pos: 'center 45%' },
+    '07': { file: 'europa-building.webp', w: 960, h: 720, pos: 'center 45%' },
     '08': { file: 'european-parliament.webp', w: 800, h: 500, pos: 'center 62%' },
-    '09': { file: 'europa-building.webp', w: 1040, h: 780, pos: 'center 45%' }
+    '09': { file: 'europa-building.webp', w: 960, h: 720, pos: 'center 45%' }
   };
   function renderCollectionBanner() {
     var banner = document.getElementById('collection-banner');
@@ -395,7 +395,14 @@
       document.querySelector('.app-head').appendChild(banner);
     }
     var src = 'assets/photos/' + cfg.file;
-    if (banner.getAttribute('src') !== src) banner.src = src;
+    if (banner.getAttribute('src') !== src) {
+      banner.src = src;
+      var base = src.replace(/\.webp$/, '');
+      var srcset = base + '-640.webp 640w, ' + src + ' ' + cfg.w + 'w';
+      if (cfg.w > 960 && cfg.file !== 'europa-building.webp') srcset = base + '-640.webp 640w, ' + base + '-960.webp 960w, ' + src + ' ' + cfg.w + 'w';
+      banner.srcset = srcset;
+      banner.sizes = '100vw';
+    }
     banner.dataset.coll = state.coll;
     banner.style.objectPosition = cfg.pos;
     banner.alt = COLL_DEFS[state.coll].name + '专题配图';
@@ -649,6 +656,7 @@
           (d.cat ? '<div class="detail-meta-cell"><dt>类目</dt><dd>' + esc(d.cat) + '</dd></div>' : '') +
         '</dl>' +
         (tags ? '<div class="detail-section"><div class="detail-tags-block"><div class="detail-tags-row"><span class="detail-tags-label">标签</span>' + tags + '</div></div></div>' : '') +
+        '<section class="detail-section related-section" id="related-docs" aria-label="关联文献" hidden></section>' +
       '</div>' +
       '<div role="tabpanel" id="panel-original" aria-labelledby="tab-original" tabindex="0" hidden>' +
         '<div class="original-frame-wrap" id="original-mount">' +
@@ -663,6 +671,49 @@
   var originalLoaded = false;
   var currentItem = null;
   var tabRefs = null;
+  var relatedVersion = 0;
+  var relatedDataPromise = null;
+
+  function readRelatedData() {
+    if (!relatedDataPromise) {
+      relatedDataPromise = fetch(window.RELATIONS_URL, { credentials: 'same-origin' }).then(function (response) {
+        if (!response.ok) throw new Error('related data unavailable');
+        return response.arrayBuffer();
+      }).then(function (buffer) {
+        var bytes = new Uint8Array(buffer);
+        if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+          var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+          return new Response(stream).text();
+        }
+        return new TextDecoder('utf-8').decode(bytes);
+      }).then(JSON.parse);
+    }
+    return relatedDataPromise;
+  }
+
+  function loadRelated(d) {
+    var request = ++relatedVersion;
+    var mount = elDetailInner.querySelector('#related-docs');
+    if (!mount || !window.RELATIONS_URL || !window.DecompressionStream) return;
+    mount.hidden = true;
+    readRelatedData().then(function (data) {
+      if (request !== relatedVersion || !mount.isConnected) return;
+      var ids = (data.r[d.id] || []).filter(function (id) { return data.d[id]; }).slice(0, 6);
+      if (!ids.length) return;
+      var series = data.s[data.m[d.id]];
+      var heading = series ? '同系列 · ' + series.name + ' · ' + series.items.length + ' 份' : '同主题与相关资料';
+      var links = ids.map(function (id) {
+        var meta = data.d[id];
+        return '<a class="related-doc-link" href="library.html?coll=' + encodeURIComponent(meta.c) + '&id=' + encodeURIComponent(id) + '">' +
+          '<span class="related-doc-year">' + esc(meta.y || meta.d || '—') + '</span>' +
+          '<span class="related-doc-title">' + esc(meta.t) + '</span><span aria-hidden="true">→</span></a>';
+      }).join('');
+      mount.innerHTML = '<div class="related-docs-head"><h3>关联文献</h3><p>' + esc(heading) + '</p></div><div class="related-docs-list">' + links + '</div>';
+      mount.hidden = false;
+    }).catch(function () {
+      if (request === relatedVersion) mount.hidden = true;
+    });
+  }
 
   function initTabs(d) {
     tabRefs = {
@@ -753,6 +804,8 @@
     originalLoaded = false;
     elDetailInner.innerHTML = detailHTML(d);
     initTabs(d);
+    if (userInitiated || new URLSearchParams(location.search).has('id')) loadRelated(d);
+    else relatedVersion++;
     syncDetailMode();
     if (!skipURL) toURL(push);
     elDetail.scrollTop = 0;

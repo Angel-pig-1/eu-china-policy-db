@@ -150,8 +150,9 @@
       slideEl.setAttribute('data-hydrated', '1');
     }
 
-    function hydrateAllRemaining() {
-      for (var i = 1; i < slides.length; i++) hydrateSlide(slides[i]);
+    function hydrateAround(index) {
+      hydrateSlide(slides[index]);
+      hydrateSlide(slides[(index + 1) % slides.length]);
     }
 
     var cur = 0;
@@ -161,7 +162,7 @@
     function go(nextIdx) {
       var idx = (nextIdx + slides.length) % slides.length;
       if (idx === cur) return;
-      hydrateAllRemaining();
+      hydrateAround(idx);
       slides[cur].classList.remove('is-active');
       slides[cur].setAttribute('aria-hidden', 'true');
       dots[cur].classList.remove('is-active');
@@ -230,14 +231,13 @@
       hd.src = hdSrc;
     }
 
-    // Parallel-prefetch Slides 2–4 once page finishes painting so switches are fast
     var warmed = false;
-    function warmAll() {
+    function warmNext() {
       if (warmed) return;
       warmed = true;
-      hydrateAllRemaining();
+      hydrateAround(cur);
     }
-    setTimeout(warmAll, 350);
+    setTimeout(warmNext, 350);
 
     start();
   })();

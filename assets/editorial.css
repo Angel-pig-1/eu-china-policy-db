@@ -3624,3 +3624,50 @@ dialog.mobile-menu::backdrop,
 @media (max-width: 900px) {
   .result-group { padding: 15px 16px 7px; font-size: 12.5px; }
 }
+
+.related-section {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.related-docs-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.related-docs-head h3 {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 800;
+}
+.related-docs-head p {
+  color: var(--muted);
+  font-size: 12px;
+}
+.related-docs-list { border-top: 1px solid var(--line); }
+.related-doc-link {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 18px;
+  align-items: start;
+  gap: 10px;
+  padding: 10px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.related-doc-link:hover { background: var(--accent-soft); }
+.related-doc-year {
+  padding-top: 2px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.related-doc-title {
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+@media (max-width: 640px) {
+  .related-doc-link { grid-template-columns: 40px minmax(0, 1fr) 14px; gap: 8px; padding: 10px 2px; }
+  .related-doc-title { font-size: 13px; }
+}

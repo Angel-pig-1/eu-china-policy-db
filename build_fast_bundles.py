@@ -150,6 +150,9 @@ def main():
     inline_css = '<style id="app-styles" data-version="' + css_v + '">' + minified + '</style>'
     for html_path in REPO.glob('*.html'):
         html = html_path.read_text(encoding='utf-8')
+        html = re.sub(r"assets/site\.js\?v=[^\"']+", 'assets/site.js?v=20261227-rel1', html)
+        html = re.sub(r"assets/library\.js\?v=[^\"']+", 'assets/library.js?v=20261227-rel1', html)
+        html = re.sub(r"assets/home\.js\?v=[^\"']+", 'assets/home.js?v=20261227-rel1', html)
         if 'id="app-styles"' in html:
             html = re.sub(r'<style id="app-styles"[^>]*>[\s\S]*?</style>', inline_css, html, count=1)
         else:

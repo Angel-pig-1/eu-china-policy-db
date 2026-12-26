@@ -1,7 +1,101 @@
 {
   "series": [
     {
-      "name": "ETNC",
+      "id": "ep-plenary-minutes",
+      "name": "欧洲议会全体会议纪要",
+      "count": 416,
+      "years": [
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "euiss-briefs",
+      "name": "EUISS · Briefs",
+      "count": 133,
+      "years": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "euiss-commentary",
+      "name": "EUISS · Commentary",
+      "count": 129,
+      "years": [
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "ec-ip-2026",
+      "name": "欧委会官方政策文件 · 2026",
+      "count": 89,
+      "years": [
+        2026
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "eca-special-reports",
+      "name": "欧洲审计院特别报告",
+      "count": 47,
+      "years": [
+        2025,
+        2026
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "diversifyeu",
+      "name": "DiversifyEU 多元化一揽子计划",
+      "count": 31,
+      "years": [
+        2026
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "euiss-chaillot-papers",
+      "name": "EUISS · Chaillot Papers",
+      "count": 26,
+      "years": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "etnc-annual",
+      "name": "ETNC 中国欧洲研究年度报告",
+      "count": 16,
       "years": [
         2015,
         2016,
@@ -16,155 +110,675 @@
         2025,
         2026
       ],
-      "complete": true,
-      "count": 12
+      "missingYears": [],
+      "completeYearSpan": true
     },
     {
-      "name": "EUISS",
-      "catalog": 165,
+      "id": "euiss-analysis",
+      "name": "EUISS · Analysis",
+      "count": 15,
       "years": [
-        {
-          "year": "2025",
-          "statuses": {
-            "existing": 1,
-            "failed": 4,
-            "no_pdf": 57,
-            "valid": 33
-          }
-        },
-        {
-          "year": "2026",
-          "statuses": {
-            "existing": 4,
-            "failed": 6,
-            "no_pdf": 41,
-            "valid": 19
-          }
-        }
+        2021,
+        2024,
+        2025,
+        2026
       ],
-      "summary": {
-        "catalogRecords": 165,
-        "existing": 5,
-        "validNew": 54,
-        "noPdf": 98,
-        "failed": 8
-      }
+      "missingYears": [
+        2022,
+        2023
+      ],
+      "completeYearSpan": false
     },
     {
-      "name": "ECA Special Reports",
-      "catalog": 62,
+      "id": "unga-aut",
+      "name": "联合国大会一般性辩论 · AUT",
+      "count": 11,
       "years": [
-        {
-          "year": "2025",
-          "statuses": {
-            "failed": 5,
-            "valid": 26
-          }
-        },
-        {
-          "year": "2026",
-          "statuses": {
-            "existing": 6,
-            "valid": 25
-          }
-        }
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
       ],
-      "summary": {
-        "existing": 1,
-        "valid": 56,
-        "no_pdf": 0,
-        "failed": 5,
-        "not_published": 0,
-        "titleCorrected": true
-      }
+      "missingYears": [],
+      "completeYearSpan": true
     },
     {
-      "name": "UN General Debate",
-      "catalog": 352,
+      "id": "unga-bel",
+      "name": "联合国大会一般性辩论 · BEL",
+      "count": 11,
       "years": [
-        {
-          "year": "2015",
-          "statuses": {
-            "valid": 32
-          }
-        },
-        {
-          "year": "2016",
-          "statuses": {
-            "valid": 32
-          }
-        },
-        {
-          "year": "2017",
-          "statuses": {
-            "existing": 2,
-            "valid": 30
-          }
-        },
-        {
-          "year": "2018",
-          "statuses": {
-            "existing": 3,
-            "valid": 29
-          }
-        },
-        {
-          "year": "2019",
-          "statuses": {
-            "existing": 3,
-            "valid": 29
-          }
-        },
-        {
-          "year": "2020",
-          "statuses": {
-            "existing": 3,
-            "valid": 29
-          }
-        },
-        {
-          "year": "2021",
-          "statuses": {
-            "existing": 3,
-            "valid": 29
-          }
-        },
-        {
-          "year": "2022",
-          "statuses": {
-            "existing": 4,
-            "valid": 28
-          }
-        },
-        {
-          "year": "2023",
-          "statuses": {
-            "existing": 4,
-            "valid": 28
-          }
-        },
-        {
-          "year": "2024",
-          "statuses": {
-            "existing": 5,
-            "valid": 27
-          }
-        },
-        {
-          "year": "2025",
-          "statuses": {
-            "existing": 5,
-            "valid": 27
-          }
-        }
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
       ],
-      "summary": {
-        "catalog": 352,
-        "existing": 32,
-        "validHtml": 320,
-        "unavailable": 0,
-        "failed": 0
-      }
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-che",
+      "name": "联合国大会一般性辩论 · CHE",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-cyp",
+      "name": "联合国大会一般性辩论 · CYP",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-cze",
+      "name": "联合国大会一般性辩论 · CZE",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-dnk",
+      "name": "联合国大会一般性辩论 · DNK",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-est",
+      "name": "联合国大会一般性辩论 · EST",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-fin",
+      "name": "联合国大会一般性辩论 · FIN",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-grc",
+      "name": "联合国大会一般性辩论 · GRC",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-hrv",
+      "name": "联合国大会一般性辩论 · HRV",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-hun",
+      "name": "联合国大会一般性辩论 · HUN",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-irl",
+      "name": "联合国大会一般性辩论 · IRL",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-isl",
+      "name": "联合国大会一般性辩论 · ISL",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-ltu",
+      "name": "联合国大会一般性辩论 · LTU",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-lux",
+      "name": "联合国大会一般性辩论 · LUX",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-lva",
+      "name": "联合国大会一般性辩论 · LVA",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-mlt",
+      "name": "联合国大会一般性辩论 · MLT",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-nld",
+      "name": "联合国大会一般性辩论 · NLD",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-nor",
+      "name": "联合国大会一般性辩论 · NOR",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-pol",
+      "name": "联合国大会一般性辩论 · POL",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-prt",
+      "name": "联合国大会一般性辩论 · PRT",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-svk",
+      "name": "联合国大会一般性辩论 · SVK",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-svn",
+      "name": "联合国大会一般性辩论 · SVN",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-swe",
+      "name": "联合国大会一般性辩论 · SWE",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-ukr",
+      "name": "联合国大会一般性辩论 · UKR",
+      "count": 11,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-bgr",
+      "name": "联合国大会一般性辩论 · BGR",
+      "count": 10,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-rou",
+      "name": "联合国大会一般性辩论 · ROU",
+      "count": 10,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-gbr",
+      "name": "联合国大会一般性辩论 · GBR",
+      "count": 9,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-ita",
+      "name": "联合国大会一般性辩论 · ITA",
+      "count": 8,
+      "years": [
+        2015,
+        2016,
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2025
+      ],
+      "missingYears": [
+        2022,
+        2023,
+        2024
+      ],
+      "completeYearSpan": false
+    },
+    {
+      "id": "euiss-books",
+      "name": "EUISS · Books",
+      "count": 4,
+      "years": [
+        2021,
+        2022,
+        2023
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "euiss-publications",
+      "name": "EUISS · Publications",
+      "count": 4,
+      "years": [
+        2019,
+        2026
+      ],
+      "missingYears": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "completeYearSpan": false
+    },
+    {
+      "id": "unga-esp",
+      "name": "联合国大会一般性辩论 · ESP",
+      "count": 3,
+      "years": [
+        2015,
+        2016,
+        2017
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
+      "id": "unga-fra",
+      "name": "联合国大会一般性辩论 · FRA",
+      "count": 3,
+      "years": [
+        2015,
+        2016,
+        2025
+      ],
+      "missingYears": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024
+      ],
+      "completeYearSpan": false
+    },
+    {
+      "id": "unga-deu",
+      "name": "联合国大会一般性辩论 · DEU",
+      "count": 2,
+      "years": [
+        2015,
+        2016
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
     }
   ]
 }
