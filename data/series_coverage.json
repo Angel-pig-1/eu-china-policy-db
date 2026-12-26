@@ -18,6 +18,22 @@
       "completeYearSpan": true
     },
     {
+      "id": "eca-special-reports",
+      "name": "欧洲审计院特别报告",
+      "count": 173,
+      "years": [
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "missingYears": [],
+      "completeYearSpan": true
+    },
+    {
       "id": "euiss-briefs",
       "name": "EUISS · Briefs",
       "count": 133,
@@ -51,17 +67,6 @@
       "name": "欧委会官方政策文件 · 2026",
       "count": 89,
       "years": [
-        2026
-      ],
-      "missingYears": [],
-      "completeYearSpan": true
-    },
-    {
-      "id": "eca-special-reports",
-      "name": "欧洲审计院特别报告",
-      "count": 47,
-      "years": [
-        2025,
         2026
       ],
       "missingYears": [],

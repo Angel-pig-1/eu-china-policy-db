@@ -47,17 +47,14 @@ def prepare(item, root, target_name):
 
 
 def candidates():
-    manifest = json.loads((NEW_ROOT / 'manifest.json').read_text())
-    for item in manifest['items']:
-        if item.get('status') == 'valid':
-            yield prepare(item, NEW_ROOT, item['file'])
-    extra_root = Path('/tmp/cea-euiss-series-2021')
-    extra_manifest = extra_root / 'manifest.json'
-    if extra_manifest.exists():
-        manifest = json.loads(extra_manifest.read_text())
+    for root in [Path('/tmp/cea-euiss-series-2015-2020'), NEW_ROOT, Path('/tmp/cea-euiss-series-2021')]:
+        manifest_path = root / 'manifest.json'
+        if not manifest_path.exists():
+            continue
+        manifest = json.loads(manifest_path.read_text())
         for item in manifest['items']:
             if item.get('status') == 'valid':
-                yield prepare(item, extra_root, item['file'])
+                yield prepare(item, root, item['file'])
     manifest = json.loads((OLD_ROOT / 'euiss_manifest.json').read_text())
     for item in manifest['items']:
         if item.get('status') not in ('no_pdf', 'failed'):

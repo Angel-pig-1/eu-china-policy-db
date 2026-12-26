@@ -147,6 +147,8 @@ def classify_genre(item):
         return '03', GENRE_DEFS['03']
     if item_id.startswith('EC_IP_'):
         return '02', GENRE_DEFS['02']
+    if re.search(r'\bSR[-_](?:19|20)\d{2}[-_]\d{2}', item_id + str(item.get('file') or ''), re.I) or str(item.get('cat') or '').startswith('欧洲审计院特别报告'):
+        return '02', GENRE_DEFS['02']
     t = str(item.get('type') or '').strip()
     cat = str(item.get('cat') or '').strip()
     title = str(item.get('title') or '').strip()
