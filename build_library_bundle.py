@@ -26,7 +26,7 @@ def main():
     packed = gzip.compress(payload, compresslevel=9, mtime=0)
     (REPO / 'library_bundle.json.gz').write_bytes(packed)
     version = hashlib.sha256(payload).hexdigest()[:10]
-    all_items = [taxonomy.normalize_item(d) for d in (data['LIB'] + data['ERA'] + data['LONGTERM'] + lead + country_ext)]
+    all_items = data['LIB'] + data['ERA'] + data['LONGTERM'] + data['LEAD'] + data['COUNTRY_EXT']
     all_items.sort(key=taxonomy.sort_key)
     groups = {}
     for item in all_items:
@@ -51,7 +51,8 @@ def main():
     html = re.sub(r'浏览 [\d,]+ 条欧洲与中欧关系原始文献档案', '浏览 ' + count_label + ' 条欧洲与中欧关系原始文献档案', html)
     html = re.sub(r"window\.LIBRARY_BUNDLE_VERSION='[^']*'", "window.LIBRARY_BUNDLE_VERSION='" + version + "'", html)
     html = re.sub(r"library_bundle\.json\.gz\?v=[^\"']+", 'library_bundle.json.gz?v=' + version, html)
-    html = re.sub(r"assets/library_preview\.js\?v=[^\"']+", 'assets/library_preview.js?v=' + version, html)
+    preview_version = hashlib.sha256(preview_payload.encode()).hexdigest()[:10]
+    html = re.sub(r"assets/library_preview\.js\?v=[^\"']+", 'assets/library_preview.js?v=' + preview_version, html)
     fallback = '[' + ','.join(repr(name + '.js?v=' + version) for name in ['library_data', 'era_data', 'longterm_data', 'leadership_data', 'country_data']) + ']'
     html = re.sub(r"window\.LIBRARY_FALLBACK=\[[^;]+;", 'window.LIBRARY_FALLBACK=' + fallback + ';', html)
     html_path.write_text(html, encoding='utf-8')
