@@ -51,6 +51,9 @@ def series_for(item):
         return 'diversifyeu', 'DiversifyEU 多元化一揽子计划'
     if item_id.startswith('EC_IP_'):
         return 'ec-ip-' + str(item.get('year') or ''), '欧委会官方政策文件 · ' + str(item.get('year') or '')
+    if item.get('country') and item_id.startswith(('LAW-', 'LAW_')):
+        country = str(item['country'])
+        return 'national-law-' + re.sub(r'\W+', '', country), country + '国家法律与版本'
     return None
 
 

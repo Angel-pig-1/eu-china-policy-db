@@ -649,6 +649,9 @@
           '<div class="detail-meta-cell"><dt>专题</dt><dd>' + esc(d.coll) + ' ' + esc(d.collName) + '</dd></div>' +
           '<div class="detail-meta-cell"><dt>侧别</dt><dd>' + esc(d.side) + '</dd></div>' +
           '<div class="detail-meta-cell"><dt>日期</dt><dd>' + esc(Site.formatDate(d.date)) + '</dd></div>' +
+          (d.adoptedDate ? '<div class="detail-meta-cell"><dt>制定日期</dt><dd>' + esc(d.adoptedDate) + '</dd></div>' : '') +
+          (d.versionYear || d.versionNote ? '<div class="detail-meta-cell"><dt>法律版本</dt><dd>' + esc([d.versionYear, d.versionNote].filter(Boolean).join(' · ')) + '</dd></div>' : '') +
+          (d.provenanceType ? '<div class="detail-meta-cell"><dt>官方溯源</dt><dd>' + esc(d.provenanceType) + '</dd></div>' : '') +
           '<div class="detail-meta-cell"><dt>类型</dt><dd>' + esc(d.type || '—') + '</dd></div>' +
           '<div class="detail-meta-cell"><dt>格式 / 大小</dt><dd>' + (d.external && !d.hosted ? '在线资源' : esc(d.fmt.toUpperCase()) + ' · ' + esc(fmtSize(d.sizeKB))) + '</dd></div>' +
           (d.authors ? '<div class="detail-meta-cell"><dt>作者</dt><dd>' + esc(d.authors) + '</dd></div>' : '') +
