@@ -117,8 +117,13 @@ def main():
                 if other != doc_id:
                     candidates[other] = max(candidates.get(other, 0), score)
         series_id = series_membership.get(doc_id)
-        if series_id:
-            add(groups['series'][series_id], 100)
+        if series_id and len(groups['series'][series_id]) > 1:
+            current_date = date_number(item.get('date') or item.get('year'))
+            related[doc_id] = sorted(
+                (entry[2] for entry in groups['series'][series_id] if entry[2] != doc_id),
+                key=lambda other: (abs(date_number(docs[other]['d']) - current_date), docs[other]['t'], other)
+            )[:8]
+            continue
         title_key = norm_title(item.get('originalTitle') or item.get('title'))
         if len(title_key) >= 10:
             add(groups['title'].get(title_key, []), 85)

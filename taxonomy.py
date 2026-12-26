@@ -201,6 +201,11 @@ def classify_genre(item):
                 return '07', GENRE_DEFS['07']
 
     # 01: Laws, regulations, treaties & trade agreements
+    if t == '法律法规':
+        if re.search(r'临时议程|会议通知|会议结论|理事会.*结论|欧洲理事会.*结论', title, re.I):
+            return '03', GENRE_DEFS['03']
+        if re.search(r'影响评估|评估表|执行摘要|年度报告|年报|行动计划|实施方案|工作文件|封面函|情况说明|审查报告|实施与执行审查|正式报告|统计与趋势|报告\(|报告$|意见\b|EESC意见', title, re.I):
+            return '02', GENRE_DEFS['02']
     if t in ('法律法规', '协定文本'):
         return '01', GENRE_DEFS['01']
     if t == '官方文件' and (
@@ -353,6 +358,10 @@ def normalize_item(item):
     if d.get('side') == 'INTL' and ('国新办' in str(d.get('inst') or '') + str(d.get('title') or '') or '中方官方' in str(d.get('inst') or '')):
         d['side'] = 'CN'
     coll, coll_name = classify_genre(d)
+    if d.get('type') == '法律法规' and coll == '02':
+        d['type'] = '官方文件'
+    elif d.get('type') == '法律法规' and coll == '03':
+        d['type'] = '会议记录'
     d['coll'] = coll
     d['collName'] = coll_name
     d.update(classify_scope(d))

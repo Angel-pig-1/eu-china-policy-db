@@ -1,0 +1,1011 @@
+{
+  "summary": {
+    "countries": 51,
+    "countriesWithLaws": 51,
+    "missingCountries": [],
+    "thinCountries": [],
+    "documents": 455,
+    "withProvenance": 455,
+    "withHistoricalIndicators": 323
+  },
+  "countries": [
+    {
+      "country": "奥地利",
+      "lawCount": 16,
+      "legalTypes": {
+        "知识产权": 7,
+        "数据与个人信息保护": 2,
+        "劳动、平等与社会": 1,
+        "资源、工业与农业": 2,
+        "气候、环境与能源": 1,
+        "数字与人工智能": 1,
+        "投资、竞争与贸易": 1,
+        "财税与金融": 1
+      },
+      "versionYears": [
+        "1961",
+        "1969",
+        "1990",
+        "1999",
+        "2011",
+        "2015",
+        "2018",
+        "2020",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "withProvenance": 16,
+      "withVersionNote": 16,
+      "withHistoricalIndicators": 11
+    },
+    {
+      "country": "比利时",
+      "lawCount": 3,
+      "legalTypes": {
+        "知识产权": 2,
+        "数字与人工智能": 1
+      },
+      "versionYears": [
+        "2006",
+        "2022",
+        "2024"
+      ],
+      "withProvenance": 3,
+      "withVersionNote": 3,
+      "withHistoricalIndicators": 2
+    },
+    {
+      "country": "保加利亚",
+      "lawCount": 7,
+      "legalTypes": {
+        "知识产权": 7
+      },
+      "versionYears": [
+        "2019",
+        "2020",
+        "2022"
+      ],
+      "withProvenance": 7,
+      "withVersionNote": 7,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "克罗地亚",
+      "lawCount": 9,
+      "legalTypes": {
+        "知识产权": 8,
+        "网络与信息安全": 1
+      },
+      "versionYears": [
+        "2011",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2024"
+      ],
+      "withProvenance": 9,
+      "withVersionNote": 9,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "塞浦路斯",
+      "lawCount": 7,
+      "legalTypes": {
+        "知识产权": 7
+      },
+      "versionYears": [
+        "2004",
+        "2006",
+        "2021",
+        "2022",
+        "2023"
+      ],
+      "withProvenance": 7,
+      "withVersionNote": 7,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "捷克",
+      "lawCount": 10,
+      "legalTypes": {
+        "知识产权": 10
+      },
+      "versionYears": [
+        "2017",
+        "2018",
+        "2021",
+        "2023",
+        "2025"
+      ],
+      "withProvenance": 10,
+      "withVersionNote": 10,
+      "withHistoricalIndicators": 10
+    },
+    {
+      "country": "丹麦",
+      "lawCount": 8,
+      "legalTypes": {
+        "知识产权": 8
+      },
+      "versionYears": [
+        "2018",
+        "2019",
+        "2020",
+        "2023"
+      ],
+      "withProvenance": 8,
+      "withVersionNote": 8,
+      "withHistoricalIndicators": 8
+    },
+    {
+      "country": "爱沙尼亚",
+      "lawCount": 8,
+      "legalTypes": {
+        "知识产权": 8
+      },
+      "versionYears": [
+        "2019",
+        "2023"
+      ],
+      "withProvenance": 8,
+      "withVersionNote": 8,
+      "withHistoricalIndicators": 8
+    },
+    {
+      "country": "芬兰",
+      "lawCount": 16,
+      "legalTypes": {
+        "知识产权": 9,
+        "数据与个人信息保护": 1,
+        "劳动、平等与社会": 2,
+        "资源、工业与农业": 1,
+        "气候、环境与能源": 1,
+        "投资、竞争与贸易": 2
+      },
+      "versionYears": [
+        "2011",
+        "2012",
+        "2014",
+        "2016",
+        "2018",
+        "2019",
+        "2021",
+        "2022",
+        "2023"
+      ],
+      "withProvenance": 16,
+      "withVersionNote": 16,
+      "withHistoricalIndicators": 9
+    },
+    {
+      "country": "法国",
+      "lawCount": 4,
+      "legalTypes": {
+        "数据与个人信息保护": 2,
+        "知识产权": 1,
+        "移民、边境与融入": 1
+      },
+      "versionYears": [
+        "1978",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "withProvenance": 4,
+      "withVersionNote": 4,
+      "withHistoricalIndicators": 2
+    },
+    {
+      "country": "德国",
+      "lawCount": 28,
+      "legalTypes": {
+        "知识产权": 13,
+        "网络与信息安全": 1,
+        "数据与个人信息保护": 1,
+        "劳动、平等与社会": 3,
+        "卫生与健康": 1,
+        "民商事与消费者": 1,
+        "教育与文化": 1,
+        "气候、环境与能源": 2,
+        "移民、边境与融入": 1,
+        "投资、竞争与贸易": 3,
+        "财税与金融": 1
+      },
+      "versionYears": [
+        "1896",
+        "1936",
+        "1957",
+        "1965",
+        "1994",
+        "2000",
+        "2002",
+        "2004",
+        "2005",
+        "2006",
+        "2013",
+        "2014",
+        "2018",
+        "2019",
+        "2021",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "withProvenance": 28,
+      "withVersionNote": 28,
+      "withHistoricalIndicators": 8
+    },
+    {
+      "country": "希腊",
+      "lawCount": 6,
+      "legalTypes": {
+        "知识产权": 5,
+        "气候、环境与能源": 1
+      },
+      "versionYears": [
+        "1914",
+        "1987",
+        "1993",
+        "2011",
+        "2022",
+        "2024"
+      ],
+      "withProvenance": 6,
+      "withVersionNote": 6,
+      "withHistoricalIndicators": 5
+    },
+    {
+      "country": "匈牙利",
+      "lawCount": 11,
+      "legalTypes": {
+        "知识产权": 10,
+        "国防与国家安全": 1
+      },
+      "versionYears": [
+        "2018",
+        "2019",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "withProvenance": 11,
+      "withVersionNote": 11,
+      "withHistoricalIndicators": 10
+    },
+    {
+      "country": "爱尔兰",
+      "lawCount": 19,
+      "legalTypes": {
+        "知识产权": 7,
+        "数据与个人信息保护": 1,
+        "劳动、平等与社会": 4,
+        "资源、工业与农业": 1,
+        "教育与文化": 2,
+        "气候、环境与能源": 2,
+        "投资、竞争与贸易": 2
+      },
+      "versionYears": [
+        "1980",
+        "1992",
+        "1996",
+        "1997",
+        "1998",
+        "2000",
+        "2001",
+        "2005",
+        "2015",
+        "2017",
+        "2018",
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "withProvenance": 19,
+      "withVersionNote": 19,
+      "withHistoricalIndicators": 6
+    },
+    {
+      "country": "意大利",
+      "lawCount": 3,
+      "legalTypes": {
+        "知识产权": 3
+      },
+      "versionYears": [
+        "2003",
+        "2022",
+        "2023"
+      ],
+      "withProvenance": 3,
+      "withVersionNote": 3,
+      "withHistoricalIndicators": 3
+    },
+    {
+      "country": "拉脱维亚",
+      "lawCount": 6,
+      "legalTypes": {
+        "知识产权": 6
+      },
+      "versionYears": [
+        "2012",
+        "2016",
+        "2020",
+        "2023",
+        "2024"
+      ],
+      "withProvenance": 6,
+      "withVersionNote": 6,
+      "withHistoricalIndicators": 6
+    },
+    {
+      "country": "立陶宛",
+      "lawCount": 7,
+      "legalTypes": {
+        "知识产权": 7
+      },
+      "versionYears": [
+        "2006",
+        "2017",
+        "2021",
+        "2022"
+      ],
+      "withProvenance": 7,
+      "withVersionNote": 7,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "卢森堡",
+      "lawCount": 5,
+      "legalTypes": {
+        "知识产权": 5
+      },
+      "versionYears": [
+        "1988",
+        "2001",
+        "2006",
+        "2013",
+        "2019"
+      ],
+      "withProvenance": 5,
+      "withVersionNote": 5,
+      "withHistoricalIndicators": 5
+    },
+    {
+      "country": "马耳他",
+      "lawCount": 4,
+      "legalTypes": {
+        "知识产权": 3,
+        "数字与人工智能": 1
+      },
+      "versionYears": [
+        "2018",
+        "2023"
+      ],
+      "withProvenance": 4,
+      "withVersionNote": 4,
+      "withHistoricalIndicators": 4
+    },
+    {
+      "country": "荷兰",
+      "lawCount": 11,
+      "legalTypes": {
+        "知识产权": 9,
+        "气候、环境与能源": 1,
+        "投资、竞争与贸易": 1
+      },
+      "versionYears": [
+        "1912",
+        "1921",
+        "1987",
+        "2005",
+        "2006",
+        "2017",
+        "2018",
+        "2019",
+        "2022",
+        "2023",
+        "2026"
+      ],
+      "withProvenance": 11,
+      "withVersionNote": 11,
+      "withHistoricalIndicators": 9
+    },
+    {
+      "country": "波兰",
+      "lawCount": 7,
+      "legalTypes": {
+        "知识产权": 3,
+        "劳动、平等与社会": 1,
+        "资源、工业与农业": 1,
+        "移民、边境与融入": 1,
+        "投资、竞争与贸易": 1
+      },
+      "versionYears": [
+        "2020",
+        "2022",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "withProvenance": 7,
+      "withVersionNote": 7,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "葡萄牙",
+      "lawCount": 4,
+      "legalTypes": {
+        "知识产权": 3,
+        "宪法、选举与治理": 1
+      },
+      "versionYears": [
+        "1990",
+        "2021",
+        "2023",
+        "2025"
+      ],
+      "withProvenance": 4,
+      "withVersionNote": 4,
+      "withHistoricalIndicators": 3
+    },
+    {
+      "country": "罗马尼亚",
+      "lawCount": 11,
+      "legalTypes": {
+        "知识产权": 11
+      },
+      "versionYears": [
+        "1991",
+        "1998",
+        "2012",
+        "2013",
+        "2014",
+        "2022"
+      ],
+      "withProvenance": 11,
+      "withVersionNote": 11,
+      "withHistoricalIndicators": 11
+    },
+    {
+      "country": "斯洛伐克",
+      "lawCount": 10,
+      "legalTypes": {
+        "知识产权": 10
+      },
+      "versionYears": [
+        "2001",
+        "2007",
+        "2009",
+        "2015",
+        "2018",
+        "2022",
+        "2023"
+      ],
+      "withProvenance": 10,
+      "withVersionNote": 10,
+      "withHistoricalIndicators": 10
+    },
+    {
+      "country": "斯洛文尼亚",
+      "lawCount": 8,
+      "legalTypes": {
+        "知识产权": 6,
+        "网络与信息安全": 1,
+        "劳动、平等与社会": 1
+      },
+      "versionYears": [
+        "1995",
+        "2007",
+        "2012",
+        "2013",
+        "2019",
+        "2022",
+        "2023",
+        "2025"
+      ],
+      "withProvenance": 8,
+      "withVersionNote": 8,
+      "withHistoricalIndicators": 6
+    },
+    {
+      "country": "西班牙",
+      "lawCount": 29,
+      "legalTypes": {
+        "知识产权": 12,
+        "数据与个人信息保护": 1,
+        "数字与人工智能": 2,
+        "劳动、平等与社会": 2,
+        "民商事与消费者": 1,
+        "资源、工业与农业": 2,
+        "宪法、选举与治理": 1,
+        "气候、环境与能源": 2,
+        "移民、边境与融入": 2,
+        "投资、竞争与贸易": 2,
+        "财税与金融": 2
+      },
+      "versionYears": [
+        "1973",
+        "2000",
+        "2001",
+        "2002",
+        "2003",
+        "2007",
+        "2010",
+        "2014",
+        "2015",
+        "2017",
+        "2018",
+        "2019",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "withProvenance": 29,
+      "withVersionNote": 29,
+      "withHistoricalIndicators": 10
+    },
+    {
+      "country": "瑞典",
+      "lawCount": 9,
+      "legalTypes": {
+        "知识产权": 8,
+        "投资、竞争与贸易": 1
+      },
+      "versionYears": [
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "withProvenance": 9,
+      "withVersionNote": 9,
+      "withHistoricalIndicators": 8
+    },
+    {
+      "country": "阿尔巴尼亚",
+      "lawCount": 7,
+      "legalTypes": {
+        "知识产权": 6,
+        "投资、竞争与贸易": 1
+      },
+      "versionYears": [
+        "1999",
+        "2002",
+        "2018",
+        "2022",
+        "2025"
+      ],
+      "withProvenance": 7,
+      "withVersionNote": 7,
+      "withHistoricalIndicators": 6
+    },
+    {
+      "country": "安道尔",
+      "lawCount": 5,
+      "legalTypes": {
+        "知识产权": 3,
+        "数据与个人信息保护": 1,
+        "财税与金融": 1
+      },
+      "versionYears": [
+        "1995",
+        "1999",
+        "2014",
+        "2021",
+        "2025"
+      ],
+      "withProvenance": 5,
+      "withVersionNote": 5,
+      "withHistoricalIndicators": 3
+    },
+    {
+      "country": "亚美尼亚",
+      "lawCount": 8,
+      "legalTypes": {
+        "知识产权": 7,
+        "宪法、选举与治理": 1
+      },
+      "versionYears": [
+        "2013",
+        "2020",
+        "2021",
+        "2022",
+        "2023",
+        "2025"
+      ],
+      "withProvenance": 8,
+      "withVersionNote": 8,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "阿塞拜疆",
+      "lawCount": 11,
+      "legalTypes": {
+        "知识产权": 10,
+        "数据与个人信息保护": 1
+      },
+      "versionYears": [
+        "2010",
+        "2018",
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "withProvenance": 11,
+      "withVersionNote": 11,
+      "withHistoricalIndicators": 11
+    },
+    {
+      "country": "白俄罗斯",
+      "lawCount": 8,
+      "legalTypes": {
+        "知识产权": 7,
+        "宪法、选举与治理": 1
+      },
+      "versionYears": [
+        "2013",
+        "2023",
+        "2025"
+      ],
+      "withProvenance": 8,
+      "withVersionNote": 8,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "波斯尼亚和黑塞哥维那",
+      "lawCount": 7,
+      "legalTypes": {
+        "知识产权": 7
+      },
+      "versionYears": [
+        "2010"
+      ],
+      "withProvenance": 7,
+      "withVersionNote": 7,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "格鲁吉亚",
+      "lawCount": 9,
+      "legalTypes": {
+        "知识产权": 8,
+        "数据与个人信息保护": 1
+      },
+      "versionYears": [
+        "1999",
+        "2017",
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "withProvenance": 9,
+      "withVersionNote": 9,
+      "withHistoricalIndicators": 8
+    },
+    {
+      "country": "冰岛",
+      "lawCount": 7,
+      "legalTypes": {
+        "知识产权": 7
+      },
+      "versionYears": [
+        "2000",
+        "2011",
+        "2019",
+        "2020",
+        "2024"
+      ],
+      "withProvenance": 7,
+      "withVersionNote": 7,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "哈萨克斯坦",
+      "lawCount": 5,
+      "legalTypes": {
+        "知识产权": 5
+      },
+      "versionYears": [
+        "2022",
+        "2024"
+      ],
+      "withProvenance": 5,
+      "withVersionNote": 5,
+      "withHistoricalIndicators": 5
+    },
+    {
+      "country": "科索沃",
+      "lawCount": 5,
+      "legalTypes": {
+        "投资、竞争与贸易": 4,
+        "数据与个人信息保护": 1
+      },
+      "versionYears": [
+        "2006",
+        "2013",
+        "2014",
+        "2019",
+        "2024"
+      ],
+      "withProvenance": 5,
+      "withVersionNote": 5,
+      "withHistoricalIndicators": 0
+    },
+    {
+      "country": "列支敦士登",
+      "lawCount": 6,
+      "legalTypes": {
+        "知识产权": 5,
+        "数据与个人信息保护": 1
+      },
+      "versionYears": [
+        "2017",
+        "2018",
+        "2021",
+        "2023"
+      ],
+      "withProvenance": 6,
+      "withVersionNote": 6,
+      "withHistoricalIndicators": 5
+    },
+    {
+      "country": "摩尔多瓦",
+      "lawCount": 7,
+      "legalTypes": {
+        "知识产权": 7
+      },
+      "versionYears": [
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "withProvenance": 7,
+      "withVersionNote": 7,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "摩纳哥",
+      "lawCount": 5,
+      "legalTypes": {
+        "知识产权": 4,
+        "数据与个人信息保护": 1
+      },
+      "versionYears": [
+        "1956",
+        "1983",
+        "2022",
+        "2024"
+      ],
+      "withProvenance": 5,
+      "withVersionNote": 5,
+      "withHistoricalIndicators": 4
+    },
+    {
+      "country": "黑山",
+      "lawCount": 8,
+      "legalTypes": {
+        "知识产权": 8
+      },
+      "versionYears": [
+        "2011",
+        "2016",
+        "2017",
+        "2021",
+        "2023"
+      ],
+      "withProvenance": 8,
+      "withVersionNote": 8,
+      "withHistoricalIndicators": 8
+    },
+    {
+      "country": "北马其顿",
+      "lawCount": 3,
+      "legalTypes": {
+        "知识产权": 3
+      },
+      "versionYears": [
+        "2009",
+        "2011",
+        "2021"
+      ],
+      "withProvenance": 3,
+      "withVersionNote": 3,
+      "withHistoricalIndicators": 3
+    },
+    {
+      "country": "挪威",
+      "lawCount": 11,
+      "legalTypes": {
+        "知识产权": 6,
+        "劳动、平等与社会": 2,
+        "资源、工业与农业": 1,
+        "气候、环境与能源": 2
+      },
+      "versionYears": [
+        "2005",
+        "2009",
+        "2017",
+        "2021",
+        "2022",
+        "2023"
+      ],
+      "withProvenance": 11,
+      "withVersionNote": 11,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "俄罗斯",
+      "lawCount": 4,
+      "legalTypes": {
+        "知识产权": 4
+      },
+      "versionYears": [
+        "2021",
+        "2022",
+        "2024",
+        "2025"
+      ],
+      "withProvenance": 4,
+      "withVersionNote": 4,
+      "withHistoricalIndicators": 4
+    },
+    {
+      "country": "圣马力诺",
+      "lawCount": 3,
+      "legalTypes": {
+        "知识产权": 2,
+        "数据与个人信息保护": 1
+      },
+      "versionYears": [
+        "1991",
+        "2014",
+        "2018"
+      ],
+      "withProvenance": 3,
+      "withVersionNote": 3,
+      "withHistoricalIndicators": 2
+    },
+    {
+      "country": "塞尔维亚",
+      "lawCount": 8,
+      "legalTypes": {
+        "知识产权": 8
+      },
+      "versionYears": [
+        "2011",
+        "2018",
+        "2019",
+        "2020",
+        "2021"
+      ],
+      "withProvenance": 8,
+      "withVersionNote": 8,
+      "withHistoricalIndicators": 8
+    },
+    {
+      "country": "瑞士",
+      "lawCount": 21,
+      "legalTypes": {
+        "知识产权": 9,
+        "数据与个人信息保护": 1,
+        "劳动、平等与社会": 1,
+        "卫生与健康": 1,
+        "资源、工业与农业": 2,
+        "气候、环境与能源": 2,
+        "移民、边境与融入": 1,
+        "国防与国家安全": 2,
+        "投资、竞争与贸易": 1,
+        "财税与金融": 1
+      },
+      "versionYears": [
+        "2011",
+        "2018",
+        "2022",
+        "2023",
+        "2024",
+        "2025",
+        "2026"
+      ],
+      "withProvenance": 21,
+      "withVersionNote": 21,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "土耳其",
+      "lawCount": 16,
+      "legalTypes": {
+        "知识产权": 5,
+        "数据与个人信息保护": 1,
+        "劳动、平等与社会": 1,
+        "卫生与健康": 1,
+        "资源、工业与农业": 2,
+        "教育与文化": 1,
+        "气候、环境与能源": 1,
+        "民商事与消费者": 1,
+        "财税与金融": 3
+      },
+      "versionYears": [
+        "1961",
+        "1973",
+        "1983",
+        "1985",
+        "1987",
+        "2003",
+        "2008",
+        "2010",
+        "2011",
+        "2016",
+        "2018",
+        "2020",
+        "2021"
+      ],
+      "withProvenance": 16,
+      "withVersionNote": 16,
+      "withHistoricalIndicators": 5
+    },
+    {
+      "country": "乌克兰",
+      "lawCount": 7,
+      "legalTypes": {
+        "知识产权": 7
+      },
+      "versionYears": [
+        "2025",
+        "2026"
+      ],
+      "withProvenance": 7,
+      "withVersionNote": 7,
+      "withHistoricalIndicators": 7
+    },
+    {
+      "country": "英国",
+      "lawCount": 15,
+      "legalTypes": {
+        "知识产权": 5,
+        "网络与信息安全": 1,
+        "数据与个人信息保护": 1,
+        "劳动、平等与社会": 1,
+        "气候、环境与能源": 1,
+        "国防与国家安全": 1,
+        "移民、边境与融入": 1,
+        "投资、竞争与贸易": 2,
+        "数字与人工智能": 1,
+        "财税与金融": 1
+      },
+      "versionYears": [
+        "1949",
+        "1977",
+        "1988",
+        "1994",
+        "2021",
+        "2023",
+        "2024",
+        "2025"
+      ],
+      "withProvenance": 15,
+      "withVersionNote": 15,
+      "withHistoricalIndicators": 5
+    },
+    {
+      "country": "梵蒂冈",
+      "lawCount": 3,
+      "legalTypes": {
+        "知识产权": 1,
+        "数字与人工智能": 1,
+        "宪法、选举与治理": 1
+      },
+      "versionYears": [
+        "2017",
+        "2024",
+        "2026"
+      ],
+      "withProvenance": 3,
+      "withVersionNote": 3,
+      "withHistoricalIndicators": 1
+    }
+  ]
+}

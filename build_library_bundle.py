@@ -21,6 +21,7 @@ def main():
         'LONGTERM': load_const('longterm_data.js', 'LONGTERM'), 'LEAD': lead,
         'COUNTRY_EXT': country_ext,
     }
+    data = {name: [taxonomy.normalize_item(d) for d in values] for name, values in data.items()}
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode()
     packed = gzip.compress(payload, compresslevel=9, mtime=0)
     (REPO / 'library_bundle.json.gz').write_bytes(packed)
