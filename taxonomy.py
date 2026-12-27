@@ -55,7 +55,7 @@ _RE_SPEECH = re.compile(
     re.I,
 )
 _RE_THINK_TANK = re.compile(
-    r'(bruegel|merics|ecfr|ceps|epc|csis|stimson|carnegie|chatham|espi|brookings|rand|'
+    r'(bruegel|merics|ecfr|ceps|epc|csis|stimson|carnegie|chatham|\bespi\b|brookings|\brand\b|'
     r'istituto affari internazionali|\biai\b|euiss|european union institute for security studies|'
     r'\beprs\b|european parliamentary research service|\bcer\b|centre for european reform|'
     r'\bswp\b|stiftung wissenschaft und politik|\bcrs\b|congressional research service|'
@@ -68,6 +68,25 @@ _RE_THINK_TANK = re.compile(
 _RE_OFFICIAL_POLICY = re.compile(
     r'(白皮书|国家安全战略|eu-china战略展望|战略展望|商务部回应|对欧盟政策文件|'
     r'中欧合作2020战略规划)',
+    re.I,
+)
+_RE_THINK_TANK_INST = re.compile(
+    r'(bruegel|merics|ecfr|ceps|epc|csis|stimson|carnegie|chatham|\bespi\b|brookings|\brand\b|'
+    r'istituto affari internazionali|\biai\b|euiss|european union institute for security studies|'
+    r'\beprs\b|european parliamentary research service|\bcer\b|centre for european reform|'
+    r'\bswp\b|stiftung wissenschaft und politik|\bcrs\b|congressional research service|'
+    r'europeum|businesseurope|\betuc\b|medicines for europe|senedd\s*research|\biied\b|'
+    r'stanford university|greens\s*efa|kielinstitute|rhodium|etnc|uscc|banca\s*d\'?italia|bertelsmann|eupinions)',
+    re.I,
+)
+_RE_RESEARCH_TITLE = re.compile(
+    r'(policy brief|briefing|commentary|analysis|outlook|yearbook|review|audit|report|'
+    r'可视化报告|政治全景汇编|慕安会报告|munich security report)',
+    re.I,
+)
+_RE_OFFICIAL_INST = re.compile(
+    r'(european central bank|european commission|european council|european parliament|'
+    r'欧盟委员会|欧委会|欧洲央行|欧盟理事会|欧洲理事会|国务院|外交部|商务部)',
     re.I,
 )
 _RE_FOREIGN_PAPER_MARKER = re.compile(
@@ -196,7 +215,10 @@ def classify_genre(item):
         return '07', GENRE_DEFS['07']
 
     # Non-official think-tank / parliamentary research service / advocacy docs
-    if (t in ('官方文件', '立场文件', '专题文献') and _RE_THINK_TANK.search(f'{inst} {title}')
+    if (t in ('官方文件', '立场文件', '专题文献')
+            and (_RE_THINK_TANK_INST.search(f'{inst} {title}')
+                 or (_RE_RESEARCH_TITLE.search(title) and not _RE_OFFICIAL_INST.search(inst)))
+            and not _RE_OFFICIAL_POLICY.search(title)
             and not re.search(r'欧洲审计院|European Court of Auditors', inst, re.I)):
         if not ('欧盟委员会' in inst and '战略展望' in title) and '条例' not in title and '法案' not in title:
             if not ('欧洲议会' in inst and '决议' in title and 'EPRS' not in inst and 'Research Service' not in inst):
@@ -208,7 +230,7 @@ def classify_genre(item):
             return '03', GENRE_DEFS['03']
         if re.search(r'影响评估|评估表|执行摘要|年度报告|年报|行动计划|实施方案|工作文件|封面函|情况说明|审查报告|实施与执行审查|正式报告|统计与趋势|报告\(|报告$|意见\b|EESC意见', title, re.I):
             return '02', GENRE_DEFS['02']
-    if t in ('法律法规', '协定文本', '官方文件') and re.search(r'press release|新闻稿|原则性达成|agreement in principle', f'{title} {orig}', re.I):
+    if t in ('法律法规', '协定文本', '官方文件') and re.search(r'^\s*(?:press release|新闻稿)|原则性达成|agreement in principle', f'{title} {orig}', re.I):
         return '02', GENRE_DEFS['02']
     if t in ('法律法规', '协定文本'):
         return '01', GENRE_DEFS['01']
@@ -216,7 +238,7 @@ def classify_genre(item):
         '联合国条约' in cat or '条约' in title or '公约' in title or '协定' in title
         or '条例' in title or '法规' in title or _RE_DECISION.search(title)
     ):
-        if '白皮书' not in title and '战略' not in title and '评析' not in title:
+        if all(word not in title for word in ('白皮书', '战略', '评析', '行动计划', '意见')):
             return '01', GENRE_DEFS['01']
     if t == '专题文献' and _RE_TREATY_LAW.search(title) and not any(
         w in title for w in ('合作是否稳固', '影响', '报告', '规则：', '分析')
