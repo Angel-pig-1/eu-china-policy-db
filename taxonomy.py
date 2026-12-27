@@ -162,7 +162,7 @@ def classify_genre(item):
         return '09', GENRE_DEFS['09']
 
     # 08: ERA / case-law practical legal training materials & manuals
-    if t in ('法律研究资料', '法律教学手册'):
+    if t in ('法律研究资料', '法律教学手册', '法律案例', '司法判决'):
         return '08', GENRE_DEFS['08']
     if t == '专题文献' and '法院' in title and '新闻稿' in title:
         return '08', GENRE_DEFS['08']

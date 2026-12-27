@@ -47,7 +47,7 @@ def prepare(item, root, target_name):
 
 
 def candidates():
-    for root in [Path('/tmp/cea-euiss-series-2015-2020'), NEW_ROOT, Path('/tmp/cea-euiss-series-2021')]:
+    for root in [Path('/tmp/cea-euiss-series-2010-2014'), Path('/tmp/cea-euiss-series-2015-2020'), NEW_ROOT, Path('/tmp/cea-euiss-series-2021')]:
         manifest_path = root / 'manifest.json'
         if not manifest_path.exists():
             continue
@@ -118,7 +118,7 @@ def main():
         if not target.exists():
             shutil.copy2(source, target)
         kind = item['src'].split('/publications/')[-1].split('/')[0]
-        kind_name = {'chaillot-papers': 'Chaillot Papers', 'briefs': 'Briefs', 'commentary': 'Commentary', 'analysis': 'Analysis', 'books': 'Books'}.get(kind, kind)
+        kind_name = {'chaillot-papers': 'Chaillot Papers', 'briefs': 'Briefs', 'commentary': 'Commentary', 'analysis': 'Analysis', 'books': 'Books', 'occasional-papers': 'Occasional Papers', 'alerts': 'Alerts'}.get(kind, kind)
         year = item['date'][:4]
         entry = {
             'id': item['id'], 'title': item['title'], 'originalTitle': item['title'],

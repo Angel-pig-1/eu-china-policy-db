@@ -41,9 +41,24 @@ def provenance_type(src):
 
 
 def is_policy_not_law(title):
-    if re.search(r'法令|法案|法典|条例|基本法|宪法', title):
+    if re.search(r'法令|法案|法典|条例|基本法|宪法|Program Law|Decree-Law', title, re.I):
         return False
-    return bool(re.search(r'报告|计划|规划|纲要|蓝皮书|国家议程|人工智能议程|行动计划|进展|年报|简报|影响评估|审议意见|政府纲领|国家纲领|主席国计划|数字化.*概念|人工智能发展概念', title))
+    return bool(re.search(r'报告|计划|规划|纲要|蓝皮书|国家议程|人工智能议程|行动计划|进展|年报|简报|影响评估|审议意见|政府纲领|国家纲领|主席国计划|数字化.*概念|人工智能发展概念|Strategic Plan|Intellectual Property and Innovation Strategy|Strategy for Intellectual Property', title, re.I))
+
+
+def repair_future_year(item):
+    values = [str(item.get('versionYear') or ''), str(item.get('year') or ''), str(item.get('date') or '')[:4]]
+    if all(not value.isdigit() or int(value) <= 2026 for value in values):
+        return
+    text = str(item.get('title') or '') + ' ' + str(item.get('originalTitle') or '')
+    years = [int(value) for value in re.findall(r'\b(?:18|19|20)\d{2}\b', text) if int(value) <= 2026]
+    if not years:
+        return
+    year = str(max(years))
+    item['year'] = year
+    item['versionYear'] = year
+    if not str(item.get('date') or '') or str(item.get('date'))[:4].isdigit() and int(str(item.get('date'))[:4]) > 2026:
+        item['date'] = year
 
 
 LEGAL_TYPE_RULES = [
@@ -94,12 +109,17 @@ def main():
             item['country'] = country
             item['jurisdiction'] = country
             item['region'] = '中国' if country == '中国' else ('欧盟成员国' if country in EU27 else '非欧盟欧洲')
+            repair_future_year(item)
             item['versionYear'] = item.get('versionYear') or item.get('year') or str(item.get('date') or '')[:4]
             title = str(item.get('title') or '')
             if is_policy_not_law(title):
                 item['type'] = '官方文件'
                 item['coll'] = '02'
                 item['collName'] = taxonomy.GENRE_DEFS['02']
+                adopted_year = str(item.get('adoptedDate') or item.get('adopted') or '')[:4]
+                if adopted_year.isdigit() and int(adopted_year) <= 2026:
+                    item['year'] = adopted_year
+                    item['versionYear'] = adopted_year
                 item.pop('legalType', None)
                 changed = True
                 continue
