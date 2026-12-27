@@ -220,10 +220,12 @@
     var gLen = groups.length;
     var total = 0;
     var matched = 0;
+    var eligible = 0;
 
     for (var i = 0; i < gLen; i++) {
       var g = groups[i];
       if (allowAny && gLen > 1 && g.broad) continue;
+      eligible++;
       var best = -1;
       var terms = g.terms;
       for (var j = 0; j < terms.length; j++) {
@@ -243,6 +245,7 @@
     }
 
     if (!matched) return -1;
+    if (allowAny && eligible > 1 && matched < 2) return -1;
     if (titleNorm && titleNorm.indexOf(compiled.q) !== -1) {
       total += 100;
       if (titleNorm.indexOf(compiled.q) === 0) total += 50;

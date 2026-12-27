@@ -197,8 +197,8 @@ def main():
     for html_path in REPO.glob('*.html'):
         html = html_path.read_text(encoding='utf-8')
         html = re.sub(r"assets/site\.js\?v=[^\"']+", 'assets/site.js?v=20261227-shards1', html)
-        html = re.sub(r"assets/library\.js\?v=[^\"']+", 'assets/library.js?v=20261227-rel2', html)
-        html = re.sub(r"assets/search\.js\?v=[^\"']+", 'assets/search.js?v=20261227-fuzzy1', html)
+        html = re.sub(r"assets/library\.js\?v=[^\"']+", 'assets/library.js?v=20261228-summary1', html)
+        html = re.sub(r"assets/search\.js\?v=[^\"']+", 'assets/search.js?v=20261228-or1', html)
         html = re.sub(r"assets/home\.js\?v=[^\"']+", 'assets/home.js?v=20261227-rel2', html)
         if 'id="app-styles"' in html:
             html = re.sub(r'<style id="app-styles"[^>]*>[\s\S]*?</style>', inline_css, html, count=1)
