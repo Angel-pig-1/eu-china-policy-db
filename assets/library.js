@@ -638,7 +638,7 @@
         '<span class="row-date">№ ' + NUM[d.id] + '</span>' +
       '</div>' +
       '<h2 class="detail-title-zh" id="detail-title">' + esc(displayTitle(d.title, d)) + '</h2>' +
-      '<p class="detail-title-en" style="font-style:normal;font-family:var(--mono);font-size:12px">' + esc(d.title) + '</p>' +
+      '<p class="detail-title-en" style="font-style:normal;font-family:var(--mono);font-size:12px">' + esc(d.originalTitle && d.originalTitle !== d.title ? d.originalTitle : '') + '</p>' +
       '<div class="detail-actions">' + actions + '</div>' +
       '<div class="tablist" role="tablist" aria-label="文献内容">' +
         '<button type="button" role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="true">文献信息</button>' +
@@ -658,6 +658,7 @@
           (d.inst ? '<div class="detail-meta-cell"><dt>机构 / 来源</dt><dd>' + esc(d.inst) + '</dd></div>' : '') +
           (d.cat ? '<div class="detail-meta-cell"><dt>类目</dt><dd>' + esc(d.cat) + '</dd></div>' : '') +
         '</dl>' +
+        '<section class="detail-section detail-summary" id="detail-summary"' + (d.summaryZh ? '' : ' hidden') + '><h3>' + (d.summaryBasis === 'original' ? '内容摘要' : '编目摘要') + '</h3><p>' + esc(d.summaryZh || '') + '</p></section>' +
         (tags ? '<div class="detail-section"><div class="detail-tags-block"><div class="detail-tags-row"><span class="detail-tags-label">标签</span>' + tags + '</div></div></div>' : '') +
         '<section class="detail-section related-section" id="related-docs" aria-label="关联文献" hidden></section>' +
       '</div>' +
@@ -701,6 +702,12 @@
     mount.hidden = true;
     readRelatedData().then(function (data) {
       if (request !== relatedVersion || !mount.isConnected) return;
+      var meta = data.d[d.id] || {};
+      var summaryMount = elDetailInner.querySelector('#detail-summary');
+      if (summaryMount && meta.z) {
+        summaryMount.innerHTML = '<h3>' + (meta.b === 'original' ? '内容摘要' : '编目摘要') + '</h3><p>' + esc(meta.z) + '</p>';
+        summaryMount.hidden = false;
+      }
       var ids = (data.r[d.id] || []).filter(function (id) { return data.d[id]; }).slice(0, 6);
       if (!ids.length) return;
       var series = data.s[data.m[d.id]];

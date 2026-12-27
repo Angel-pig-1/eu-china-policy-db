@@ -1,4 +1,4 @@
-const CACHE = 'cea-runtime-v42';
+const CACHE = 'cea-runtime-v43';
 
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(
@@ -17,8 +17,24 @@ self.addEventListener('fetch', event => {
   const isManifest = url.pathname.endsWith('/data/manifest.json');
   const isGz = url.pathname.endsWith('.json.gz');
   const isVersionedAsset = ['script', 'style'].includes(request.destination) && url.searchParams.has('v');
+  const isImage = request.destination === 'image';
 
-  /* 带 ?v= 的 CSS/JS 与分片包：Cache-First（图片交由浏览器原生缓存处理，避免 iOS Safari SW 竞态模糊） */
+  if (isImage) {
+    event.respondWith(caches.match(request).then(cached => {
+      const network = fetch(request).then(response => {
+        if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
+        return response;
+      }).catch(() => null);
+      if (cached) {
+        event.waitUntil(network);
+        return cached;
+      }
+      return network.then(response => response || Response.error());
+    }));
+    return;
+  }
+
+  /* 带 ?v= 的 CSS/JS 与分片包：Cache-First */
   if (isGz || isVersionedAsset) {
     event.respondWith(caches.match(request).then(cached => {
       if (cached) return cached;

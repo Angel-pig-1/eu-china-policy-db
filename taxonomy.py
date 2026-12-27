@@ -170,6 +170,8 @@ def classify_genre(item):
     # 03: Meeting communiqués, council conclusions, summit joint statements
     if t in ('智库公报', '会议纪要', '会议记录', '峰会公报'):
         return '03', GENRE_DEFS['03']
+    if t == '领导讲话' and re.search(r'联合声明|joint statement|峰会公报|会议公报|communiqu', f'{title} {orig}', re.I):
+        return '03', GENRE_DEFS['03']
     if t in ('官方文件', '政策文件', '专题文献', '部长声明', '主席声明') and _RE_MEETING.search(f'{title} {orig}'):
         if '官方公报' not in title and '条例' not in title and '法案' not in title and '网络安全法' not in title:
             return '03', GENRE_DEFS['03']
@@ -206,6 +208,8 @@ def classify_genre(item):
             return '03', GENRE_DEFS['03']
         if re.search(r'影响评估|评估表|执行摘要|年度报告|年报|行动计划|实施方案|工作文件|封面函|情况说明|审查报告|实施与执行审查|正式报告|统计与趋势|报告\(|报告$|意见\b|EESC意见', title, re.I):
             return '02', GENRE_DEFS['02']
+    if t in ('法律法规', '协定文本', '官方文件') and re.search(r'press release|新闻稿|原则性达成|agreement in principle', f'{title} {orig}', re.I):
+        return '02', GENRE_DEFS['02']
     if t in ('法律法规', '协定文本'):
         return '01', GENRE_DEFS['01']
     if t == '官方文件' and (
@@ -303,42 +307,78 @@ def classify_scope(item):
     src = str(item.get('src') or item.get('url') or '')
     tags_s = ' '.join(str(x) for x in (item.get('tags') or item.get('themes') or []))
     combined = f'{title} {inst} {cat} {src} {tags_s}'.lower()
-    jurisdiction = '国际与多边机制'
-    for country, markers in _COUNTRY_RULES:
-        if any(marker.lower() in combined for marker in markers):
-            jurisdiction = country
-            break
+    coll = str(item.get('coll') or item.get('archiveCollection') or '')
+    kind = str(item.get('type') or item.get('archiveType') or '')
+    official_eu = re.compile(
+        r'European Commission|European Council(?! on Foreign Relations)|Council of the European Union|'
+        r'European Parliament|European Central Bank|European Court of Auditors|'
+        r'European Union Institute for Security Studies|European External Action Service|'
+        r'欧盟委员会|欧委会|欧洲理事会|欧盟理事会|欧洲议会|欧洲央行|欧洲审计院|欧盟对外行动署',
+        re.I,
+    )
+    jurisdiction = ''
+    if official_eu.search(inst) or (not inst and official_eu.search(title)):
+        jurisdiction = '欧盟'
+    elif not inst and re.search(r'(eur-lex\.europa\.eu|consilium\.europa\.eu|ec\.europa\.eu|ecb\.europa\.eu|europarl\.europa\.eu)', src, re.I):
+        jurisdiction = '欧盟'
+    if not jurisdiction and str(item.get('country') or '') in {country for country, _ in _COUNTRY_RULES}:
+        jurisdiction = str(item['country'])
+    if not jurisdiction and coll == '01' and str(item.get('id') or '').startswith(('LAW-', 'LAW_')):
+        existing = str(item.get('jurisdiction') or '')
+        if existing in {country for country, _ in _COUNTRY_RULES} | {'欧盟', '国际与多边机制'}:
+            jurisdiction = existing
+    if not jurisdiction:
+        for country, markers in _COUNTRY_RULES[1:]:
+            if any(marker.lower() in inst.lower() for marker in markers):
+                jurisdiction = country
+                break
+    if not jurisdiction and (coll == '05' or (item.get('side') == 'CN' and coll in ('01', '02', '03', '04'))):
+        jurisdiction = '中国'
+    if not jurisdiction and coll == '01':
+        for country, markers in _COUNTRY_RULES:
+            if any(marker.lower() in title.lower() for marker in markers):
+                jurisdiction = country
+                break
+    if not jurisdiction:
+        jurisdiction = '国际与多边机制'
+    non_eu_europe = {'英国', '挪威', '瑞士', '冰岛', '乌克兰', '阿尔巴尼亚', '安道尔', '亚美尼亚', '阿塞拜疆', '白俄罗斯', '波斯尼亚和黑塞哥维那', '格鲁吉亚', '哈萨克斯坦', '科索沃', '列支敦士登', '摩尔多瓦', '摩纳哥', '黑山', '北马其顿', '俄罗斯', '圣马力诺', '塞尔维亚', '土耳其', '梵蒂冈'}
     if jurisdiction == '中国':
         region = '中国'
     elif jurisdiction == '欧盟':
         region = '欧盟机构'
     elif jurisdiction in _EU_MEMBER_JURISDICTIONS:
         region = '欧盟成员国'
-    elif jurisdiction in {'英国','挪威','瑞士','冰岛','乌克兰'}:
+    elif jurisdiction in non_eu_europe:
         region = '非欧盟欧洲'
     else:
         region = '国际与多边机制'
-    coll = str(item.get('coll') or item.get('archiveCollection') or '')
-    kind = str(item.get('type') or item.get('archiveType') or '')
     text = f'{title} {kind}'.lower()
-    if re.search(r'协定|条约|公约|agreement|treaty|convention|protocol', text, re.I):
-        legal_type = '条约与协定'
-    elif re.search(r'提案|草案|征求意见|proposal|draft|consultation', text, re.I):
-        legal_type = '立法提案与征求意见'
-    elif re.search(r'判决|案例|法院|judg(e)?ment|case law|curia', text, re.I):
-        legal_type = '司法案例与实务'
-    elif re.search(r'决定|实施法令|decision|implementing regulation|implementing directive', text, re.I):
-        legal_type = '决定与实施法令'
-    elif re.search(r'建议|指南|recommendation|guideline|guidance', text, re.I):
-        legal_type = '建议与指南'
-    elif coll == '01' or re.search(r'法律|条例|指令|法案|法规|regulation|directive|act\b|code\b|legislation|decree', text, re.I):
-        legal_type = '法律与条例'
+    if coll == '01':
+        if re.search(r'提案|草案|征求意见|proposal|draft|consultation', text, re.I):
+            legal_type = '立法提案与征求意见'
+        elif re.search(r'判决|案例|法院|judg(e)?ment|case law|curia', text, re.I):
+            legal_type = '司法案例与实务'
+        elif re.search(r'协定|条约|公约|agreement|treaty|convention|protocol', text, re.I):
+            legal_type = '条约与协定'
+        elif re.search(r'决定|实施法令|decision|implementing regulation|implementing directive', text, re.I):
+            legal_type = '决定与实施法令'
+        elif re.search(r'建议|指南|recommendation|guideline|guidance', text, re.I):
+            legal_type = '建议与指南'
+        else:
+            legal_type = '法律与条例'
     elif coll == '02':
-        legal_type = '官方政策与行政文件'
+        if re.search(r'提案|草案|征求意见|proposal|draft|consultation', text, re.I):
+            legal_type = '立法提案与征求意见'
+        elif re.search(r'建议|指南|recommendation|guideline|guidance', text, re.I):
+            legal_type = '建议与指南'
+        else:
+            legal_type = '官方政策与行政文件'
     elif coll == '03':
         legal_type = '会议公报与纪要'
     elif coll == '04':
         legal_type = '领导讲话与声明'
+    elif coll == '08':
+        legal_type = '司法案例与实务'
     else:
         legal_type = '其他文件'
     china_related = bool(item.get('side') == 'CN' or _CHINA_MARKERS.search(combined))

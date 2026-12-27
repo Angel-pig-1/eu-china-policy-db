@@ -3,6 +3,7 @@ import gzip
 import hashlib
 import json
 import re
+from bisect import bisect_left
 from collections import defaultdict
 from pathlib import Path
 
@@ -81,6 +82,9 @@ def main():
             'd': date,
             'y': str(item.get('year') or date[:4]),
         }
+        if item.get('summaryZh'):
+            docs[doc_id]['z'] = item['summaryZh']
+            docs[doc_id]['b'] = item.get('summaryBasis') or 'catalog'
         entry = (date, doc_id, doc_id)
         series = series_for(item)
         if series:
@@ -111,8 +115,14 @@ def main():
     related = {}
     for doc_id, item in items.items():
         candidates = {}
+        current_entry = (str(item.get('date') or item.get('year') or ''), doc_id, doc_id)
+        def nearby(group, radius=12):
+            if len(group) <= 32:
+                return group
+            position = bisect_left(group, current_entry)
+            return group[max(0, position - radius):position + radius]
         def add(group, score):
-            for entry in group:
+            for entry in nearby(group):
                 other = entry[2]
                 if other != doc_id:
                     candidates[other] = max(candidates.get(other, 0), score)
@@ -120,7 +130,7 @@ def main():
         if series_id and len(groups['series'][series_id]) > 1:
             current_date = date_number(item.get('date') or item.get('year'))
             related[doc_id] = sorted(
-                (entry[2] for entry in groups['series'][series_id] if entry[2] != doc_id),
+                (entry[2] for entry in nearby(groups['series'][series_id]) if entry[2] != doc_id),
                 key=lambda other: (abs(date_number(docs[other]['d']) - current_date), docs[other]['t'], other)
             )[:8]
             continue

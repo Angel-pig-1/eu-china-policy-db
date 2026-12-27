@@ -308,7 +308,40 @@
           '<button type="button" class="icon-btn menu-btn" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单">' + icon('menu') + '</button>' +
         '</div>' +
       '</div>' +
-      '<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>';
+      '<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>' +
+      '<div class="cea-nav-progress" aria-hidden="true"></div>';
+
+    var prefetched = {};
+    function prefetchNav(href) {
+      if (prefetched[href] || !window.fetch) return;
+      var conn = navigator.connection;
+      if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+      prefetched[href] = true;
+      fetch(href, { cache: 'force-cache', priority: 'low', credentials: 'same-origin' }).then(function (response) {
+        if (!response.ok) return '';
+        return response.text();
+      }).then(function (html) {
+        if (!html) return;
+        var match = html.match(/window\.POLICY_BUNDLE_URL='([^']+)'/);
+        if (match) return fetch(match[1], { cache: 'force-cache', priority: 'low' });
+        match = html.match(/window\.LIBRARY_SHARDS=(\{[^;]+\});/);
+        if (match) {
+          var shards = JSON.parse(match[1]);
+          return fetch(shards['01'], { cache: 'force-cache', priority: 'low' });
+        }
+        match = html.match(/src="(assets\/stats\.js[^"]*)"/);
+        if (match) return fetch(match[1], { cache: 'force-cache', priority: 'low' });
+      }).catch(function () {});
+    }
+    mount.querySelectorAll('.main-nav a').forEach(function (link) {
+      var href = link.getAttribute('href');
+      if (!href) return;
+      link.addEventListener('pointerenter', function () { prefetchNav(href); }, { once: true });
+      link.addEventListener('focus', function () { prefetchNav(href); }, { once: true });
+      link.addEventListener('touchstart', function () { prefetchNav(href); }, { once: true, passive: true });
+      link.addEventListener('click', function () { document.body.classList.add('cea-nav-loading'); });
+    });
+    window.addEventListener('pageshow', function () { document.body.classList.remove('cea-nav-loading'); });
 
     var headerForm = mount.querySelector('.header-search');
     if (headerForm) {

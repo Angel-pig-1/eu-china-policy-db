@@ -92,9 +92,16 @@
       fullLoaded = true;
       return Promise.resolve(window.LIB || []);
     }
-    fullPromise = Promise.all(keys.map(function (k) {
-      return loadShard(shards[k], true);
-    })).then(function (chunks) {
+    fullPromise = (async function () {
+      var chunks = new Array(keys.length);
+      var next = 0;
+      async function worker() {
+        while (next < keys.length) {
+          var index = next++;
+          chunks[index] = await loadShard(shards[keys[index]], true);
+        }
+      }
+      await Promise.all([worker(), worker()]);
       var merged = (window.LIB || []).slice();
       chunks.forEach(function (arr) { merged = merged.concat(arr); });
       assignGlobals(merged);
@@ -102,8 +109,9 @@
       document.documentElement.dataset.libraryFull = 'true';
       window.dispatchEvent(new CustomEvent('libraryfull', { detail: { items: merged, total: merged.length } }));
       return merged;
-    }).catch(function (err) {
+    })().catch(function (err) {
       console.warn('后台补全文献分片失败：', err);
+      fullPromise = null;
       return window.LIB || [];
     });
     return fullPromise;
@@ -119,15 +127,15 @@
         var hasFilter = !!(params.get('id') || params.get('q') || params.get('side') || params.get('cat') || params.get('type') || params.get('year'));
         var primaryColl = (coll && coll !== 'all' && shards[coll]) ? coll : (!hasFilter && shards['01'] ? '01' : null);
         if (primaryColl) {
-          /* 分片极速首屏：仅下载主分片（4KB–100KB），立即进入完全可交互状态 */
+          /* 分片极速首屏：仅下载当前压缩分片，立即进入完全可交互状态 */
           var primary = await loadShard(shards[primaryColl], false);
           assignGlobals(primary);
           document.documentElement.dataset.libraryReady = 'true';
           document.documentElement.dataset.libraryPartial = 'true';
           window.dispatchEvent(new CustomEvent('libraryready', { detail: { total: primary.length, partial: true, coll: primaryColl } }));
-          /* 浏览器空闲后后台静默补全其余分片，不阻塞首屏交互 */
-          var idle = window.requestIdleCallback || function (cb) { return setTimeout(cb, 120); };
-          idle(function () { loadRemainingShards(shards, primaryColl); });
+          /* 浏览器空闲后以最多两个并发补全其余分片 */
+          var idle = window.requestIdleCallback || function (cb) { return setTimeout(cb, 1200); };
+          idle(function () { loadRemainingShards(shards, primaryColl); }, { timeout: 2500 });
           return { partial: true, coll: primaryColl };
         }
         /* 全量模式：9 个分片通过 HTTP/2 并行下载（复用已缓存分片） */

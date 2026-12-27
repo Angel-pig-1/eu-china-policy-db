@@ -8,6 +8,7 @@ import taxonomy
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
+BUNDLE_OMIT = {'sha256', 'authorships', 'locations', 'primary_location', 'best_oa_location', 'pdfSource', 'display_name', 'summaryZh', 'summaryOriginal', 'summaryBasis', 'leadText', 'downloadUrl'}
 
 
 def load_const(filename, name):
@@ -23,7 +24,7 @@ def pack_columnar(items):
     seen = set()
     for d in items:
         for k in d.keys():
-            if k not in seen:
+            if k not in seen and k not in BUNDLE_OMIT:
                 seen.add(k)
                 keys.append(k)
     # Omit trailing nulls only when compacting? Uniform row length keeps decoder tiny & ultra-fast.
@@ -150,9 +151,9 @@ def main():
     inline_css = '<style id="app-styles" data-version="' + css_v + '">' + minified + '</style>'
     for html_path in REPO.glob('*.html'):
         html = html_path.read_text(encoding='utf-8')
-        html = re.sub(r"assets/site\.js\?v=[^\"']+", 'assets/site.js?v=20261227-rel1', html)
-        html = re.sub(r"assets/library\.js\?v=[^\"']+", 'assets/library.js?v=20261227-rel1', html)
-        html = re.sub(r"assets/home\.js\?v=[^\"']+", 'assets/home.js?v=20261227-rel1', html)
+        html = re.sub(r"assets/site\.js\?v=[^\"']+", 'assets/site.js?v=20261227-rel2', html)
+        html = re.sub(r"assets/library\.js\?v=[^\"']+", 'assets/library.js?v=20261227-rel2', html)
+        html = re.sub(r"assets/home\.js\?v=[^\"']+", 'assets/home.js?v=20261227-rel2', html)
         if 'id="app-styles"' in html:
             html = re.sub(r'<style id="app-styles"[^>]*>[\s\S]*?</style>', inline_css, html, count=1)
         else:

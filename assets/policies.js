@@ -30,8 +30,9 @@
   var latestDate = DATA_ALL.reduce(function (a, b) { return a.date > b.date ? a : b; }).date;
 
   /* ---------- 状态 ---------- */
-  var state = { q: '', side: 'all', year: 'all', source: 'all', jurisdiction: 'all', legalType: 'all', china: 'all', sort: 'topic', selectedId: null, rows: [] };
+  var state = { q: '', side: 'all', coll: 'all', year: 'all', source: 'all', jurisdiction: 'all', legalType: 'all', china: 'all', sort: 'topic', selectedId: null, rows: [] };
   var validSides = { all: 1, EU: 1, CN: 1, INTL: 1 };
+  var validColls = { all: 1, '01': 1, '02': 1, '03': 1, '04': 1 };
   var validSources = { all: 1, core: 1, official: 1, ext: 1 };
   var validSorts = { topic: 1, desc: 1, asc: 1, title: 1 };
   var JURISDICTIONS = [], LEGAL_TYPES = [];
@@ -67,6 +68,7 @@
   var elSide = document.getElementById('f-side');
   var elYear = document.getElementById('f-year');
   var elSource = document.getElementById('f-source');
+  var elColl = document.getElementById('f-coll');
   var elJurisdiction = document.getElementById('f-jurisdiction');
   var elLegalType = document.getElementById('f-legal-type');
   var elChina = document.getElementById('f-china');
@@ -111,6 +113,14 @@
     { v: 'asc', t: '日期 ↑ 旧→新' },
     { v: 'title', t: '按标题排序' }
   ], 'topic');
+  var collCounts = { all: DATA_ALL.length };
+  DATA_ALL.forEach(function (d) {
+    var coll = String(d.archiveCollection || '02');
+    collCounts[coll] = (collCounts[coll] || 0) + 1;
+  });
+  fillSelect(elColl, [{ v: 'all', t: '全部专题（' + collCounts.all + '）' }].concat(Object.keys(POLICY_GENRE_NAMES).map(function (coll) {
+    return { v: coll, t: coll + ' ' + POLICY_GENRE_NAMES[coll] + '（' + (collCounts[coll] || 0) + '）' };
+  })), 'all');
 
   document.getElementById('search-icon').innerHTML = Site.icon('search');
   var btnReset = document.getElementById('btn-reset');
@@ -123,6 +133,7 @@
     var p = new URLSearchParams(location.search);
     if (p.has('q')) state.q = p.get('q').slice(0, 200);
     if (p.has('side') && validSides[p.get('side')]) state.side = p.get('side');
+    if (p.has('coll') && validColls[p.get('coll')]) state.coll = p.get('coll');
     if (p.has('year')) {
       var y = p.get('year');
       if (y === 'all' || YEARS.indexOf(y) !== -1) state.year = y;
@@ -142,6 +153,7 @@
     var p = new URLSearchParams();
     if (state.q) p.set('q', state.q);
     if (state.side !== 'all') p.set('side', state.side);
+    if (state.coll !== 'all') p.set('coll', state.coll);
     if (state.year !== 'all') p.set('year', state.year);
     if (state.source !== 'all') p.set('source', state.source);
     if (state.jurisdiction !== 'all') p.set('jurisdiction', state.jurisdiction);
@@ -193,6 +205,7 @@
     for (var i = 0; i < DATA_ALL.length; i++) {
       var d = DATA_ALL[i];
       if (state.side !== 'all' && d.side !== state.side) continue;
+      if (state.coll !== 'all' && String(d.archiveCollection || '02') !== state.coll) continue;
       if (state.year !== 'all' && d.date.slice(0, 4) !== state.year) continue;
       if (state.source !== 'all' && d.source !== state.source) continue;
       if (state.jurisdiction !== 'all' && d.jurisdiction !== state.jurisdiction) continue;
@@ -269,6 +282,7 @@
   var CHIP_DEFS = [
     { key: 'q', label: function () { return '搜索：“' + state.q + '”'; } },
     { key: 'side', label: function () { return '侧别：' + state.side; } },
+    { key: 'coll', label: function () { return '专题：' + state.coll + ' ' + (POLICY_GENRE_NAMES[state.coll] || ''); } },
     { key: 'year', label: function () { return '年份：' + state.year; } },
     { key: 'source', label: function () { return '来源：' + (state.source === 'core' ? '核心收录' : state.source === 'official' ? '官方收录' : '延伸收录'); } },
     { key: 'jurisdiction', label: function () { return '法域：' + state.jurisdiction; } },
@@ -432,6 +446,7 @@
     });
     elYear.value = state.year;
     elSource.value = state.source;
+    elColl.value = state.coll;
     elJurisdiction.value = state.jurisdiction;
     elLegalType.value = state.legalType;
     elChina.value = state.china;
@@ -748,6 +763,7 @@
   });
   elYear.addEventListener('change', function () { state.year = elYear.value; applyFilters(); });
   elSource.addEventListener('change', function () { state.source = elSource.value; applyFilters(); });
+  elColl.addEventListener('change', function () { state.coll = elColl.value; applyFilters(); });
   elJurisdiction.addEventListener('change', function () { state.jurisdiction = elJurisdiction.value; applyFilters(); });
   elLegalType.addEventListener('change', function () { state.legalType = elLegalType.value; applyFilters(); });
   elChina.addEventListener('change', function () { state.china = elChina.value; applyFilters(); });
@@ -763,7 +779,7 @@
   });
 
   function resetFilters() {
-    state.q = ''; state.side = 'all'; state.year = 'all'; state.source = 'all'; state.jurisdiction = 'all'; state.legalType = 'all'; state.china = 'all'; state.sort = 'desc';
+    state.q = ''; state.side = 'all'; state.coll = 'all'; state.year = 'all'; state.source = 'all'; state.jurisdiction = 'all'; state.legalType = 'all'; state.china = 'all'; state.sort = 'desc';
     applyFilters();
   }
   btnReset.addEventListener('click', resetFilters);
@@ -841,7 +857,7 @@
 
   window.addEventListener('popstate', function () {
     closeDetail(true);
-    state.q = ''; state.side = 'all'; state.year = 'all'; state.source = 'all'; state.jurisdiction = 'all'; state.legalType = 'all'; state.china = 'all'; state.sort = 'desc';
+    state.q = ''; state.side = 'all'; state.coll = 'all'; state.year = 'all'; state.source = 'all'; state.jurisdiction = 'all'; state.legalType = 'all'; state.china = 'all'; state.sort = 'desc';
     state.selectedId = null; state.rows = [];
     fromURL();
     syncControls();

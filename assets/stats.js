@@ -82,12 +82,12 @@
       var xA = cx - barW - 3;
       var xB = cx + 3;
       return '<g class="stats-bar-group">' +
-        '<rect x="' + xA.toFixed(1) + '" y="' + yA.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hA.toFixed(1) + '" fill="#111c24"><title>' + d.y + ' ' + cfg.aLabel + ': ' + p + d.a + s + '</title></rect>' +
-        '<text x="' + (xA + barW / 2).toFixed(1) + '" y="' + (yA - 6).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#111c24">' + d.a.toFixed(dec) + '</text>' +
-        '<rect x="' + xB.toFixed(1) + '" y="' + yB.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hB.toFixed(1) + '" fill="#d4a843"><title>' + d.y + ' ' + cfg.bLabel + ': ' + p + d.b + s + '</title></rect>' +
+        '<rect x="' + xA.toFixed(1) + '" y="' + yA.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hA.toFixed(1) + '" fill="#173f63"><title>' + d.y + ' ' + cfg.aLabel + ': ' + p + d.a + s + '</title></rect>' +
+        '<text x="' + (xA + barW / 2).toFixed(1) + '" y="' + (yA - 6).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#173f63">' + d.a.toFixed(dec) + '</text>' +
+        '<rect x="' + xB.toFixed(1) + '" y="' + yB.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + hB.toFixed(1) + '" fill="#c19a46"><title>' + d.y + ' ' + cfg.bLabel + ': ' + p + d.b + s + '</title></rect>' +
         '<text x="' + (xB + barW / 2).toFixed(1) + '" y="' + (yB - 6).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="600" fill="#8a6520">' + d.b.toFixed(dec) + '</text>' +
-        '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#111c24">' + esc(d.y) + '</text>' +
-        '<text x="' + cx.toFixed(1) + '" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#1f6193">' + p + d.total.toFixed(key === 'customs' ? 2 : 1) + s + '</text>' +
+        '<text x="' + cx.toFixed(1) + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#173f63">' + esc(d.y) + '</text>' +
+        '<text x="' + cx.toFixed(1) + '" y="14" text-anchor="middle" font-size="11" font-weight="700" fill="#173f63">' + p + d.total.toFixed(key === 'customs' ? 2 : 1) + s + '</text>' +
       '</g>';
     }).join('');
 
@@ -109,6 +109,51 @@
       renderTrade(src);
     });
   });
+
+  function renderExchangeBars(elId, cfg) {
+    var W = 680, H = 236, left = 52, right = 18, top = 28, bottom = 36;
+    var plotW = W - left - right, plotH = H - top - bottom;
+    var step = plotW / cfg.rows.length;
+    var grid = [0, .5, 1].map(function (ratio) {
+      var value = cfg.max * ratio, y = top + plotH - ratio * plotH;
+      return '<line x1="' + left + '" y1="' + y + '" x2="' + (W - right) + '" y2="' + y + '" stroke="#d7dee5"/>' +
+        '<text x="' + (left - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="11" fill="#5c6873">' + cfg.fmt(value) + '</text>';
+    }).join('');
+    var bars = cfg.rows.map(function (row, index) {
+      var center = left + step * (index + .5), width = Math.min(34, step * (cfg.rows[index].b === undefined ? .42 : .25));
+      function bar(value, series, x, color) {
+        if (value === undefined) return '';
+        var height = value / cfg.max * plotH, y = top + plotH - height;
+        return '<rect x="' + x + '" y="' + y.toFixed(1) + '" width="' + width + '" height="' + height.toFixed(1) + '" fill="' + color + '"><title>' + esc(row.y + ' ' + cfg.labels[series] + '：' + cfg.fmt(value)) + '</title></rect>' +
+          '<text x="' + (x + width / 2) + '" y="' + (y - 6).toFixed(1) + '" text-anchor="middle" font-size="10.5" fill="#173f63">' + cfg.fmt(value) + '</text>';
+      }
+      var xA = row.b === undefined ? center - width / 2 : center - width - 3;
+      return bar(row.a, 0, xA, '#173f63') + (row.b === undefined ? '' : bar(row.b, 1, center + 3, '#c19a46')) +
+        '<text x="' + center + '" y="' + (H - 12) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#173f63">' + esc(row.y) + '</text>';
+    }).join('');
+    document.getElementById(elId).innerHTML = '<svg class="stats-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(cfg.aria) + '">' + grid + bars + '</svg>';
+  }
+
+  var serviceRows = [
+    { y: '2021', a: 63.866, b: 40.918 }, { y: '2022', a: 67.664, b: 48.485 },
+    { y: '2023', a: 61.156, b: 43.529 }, { y: '2024', a: 69.529, b: 46.754 },
+    { y: '2025', a: 67.679, b: 47.048 }
+  ];
+  document.getElementById('services-legend').innerHTML = '<span class="legend-item"><span class="legend-swatch eu"></span>欧盟服务出口</span><span class="legend-item"><span class="legend-swatch cn"></span>欧盟服务进口</span>';
+  renderExchangeBars('services-chart', { rows: serviceRows, max: 80, labels: ['欧盟服务出口', '欧盟服务进口'], fmt: function (v) { return '€' + v.toFixed(v >= 10 ? 0 : 1) + 'B'; }, aria: '2021至2025年中欧服务贸易' });
+
+  var educationRows = [
+    { y: '2021', a: 88851 }, { y: '2022', a: 90319 }, { y: '2023', a: 89044 }, { y: '2024', a: 91771 }
+  ];
+  renderExchangeBars('education-viz', { rows: educationRows, max: 100000, labels: ['中国来源学生'], fmt: function (v) { return (v / 10000).toFixed(1) + '万'; }, aria: '2021至2024年中国学生在欧盟高等教育注册人数' });
+  document.getElementById('education-viz').insertAdjacentHTML('beforeend', '<div class="exchange-facts"><div><strong>91,771</strong><span>2024 年注册总数</span></div><div><strong>54,588</strong><span>硕士阶段</span></div><div><strong>15,861</strong><span>博士阶段</span></div></div><p class="stats-note">中国来源、在欧盟27国高等教育机构注册的学生人数；2025 年欧盟汇总值尚未发布。</p>');
+
+  var tourismRows = [
+    { y: '2021', a: 717304 }, { y: '2022', a: 1582317 }, { y: '2023', a: 4575865 },
+    { y: '2024', a: 7280745 }, { y: '2025', a: 8458581 }
+  ];
+  renderExchangeBars('tourism-viz', { rows: tourismRows, max: 9000000, labels: ['中国游客抵达人次'], fmt: function (v) { return (v / 10000).toFixed(v >= 100000 ? 0 : 1) + '万'; }, aria: '2021至2025年中国游客在欧盟住宿设施抵达人次' });
+  document.getElementById('tourism-viz').insertAdjacentHTML('beforeend', '<p class="stats-note">2025 年全部住宿设施抵达 845.9 万人次，其中酒店及类似住宿 740.6 万人次。</p>');
 
   /* 3. 双向直接投资（人民币 + 欧元） */
   document.getElementById('invest-viz').innerHTML =
