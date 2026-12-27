@@ -65,7 +65,7 @@ def main():
         leadership_text[leadership_text.index('const LEAD_POLICY=') + len('const LEAD_POLICY='):].lstrip()
     )[0]
 
-    # 1. Library shards (columnar gzip-9)
+    # 1. Library shards (columnar gzip-9), split large collections into parallel chunks.
     country_ext = load_const('country_data.js', 'COUNTRY_EXT') if (REPO / 'country_data.js').exists() else []
     lib_sources = [
         ('LIB', load_const('library_data.js', 'LIB')),
@@ -86,27 +86,58 @@ def main():
     shard_meta = {}
     for coll in sorted(groups):
         items = groups[coll]
-        raw, gz = pack_columnar(items)
-        digest = hashlib.sha256(raw).hexdigest()[:10]
-        target = out_lib / f'{coll}.json.gz'
-        target.write_bytes(gz)
+        chunks = [items[i:i + 1000] for i in range(0, len(items), 1000)]
+        files = []
+        expected_names = []
+        total_gz = 0
+        versions = []
+        for index, chunk in enumerate(chunks):
+            raw, gz = pack_columnar(chunk)
+            digest = hashlib.sha256(raw).hexdigest()[:10]
+            filename = f'{coll}.json.gz' if len(chunks) == 1 else f'{coll}-{index + 1}.json.gz'
+            (out_lib / filename).write_bytes(gz)
+            expected_names.append(filename)
+            files.append(f'data/lib/{filename}?v={digest}')
+            total_gz += len(gz)
+            versions.append(digest)
+        for old_file in out_lib.glob(f'{coll}*.json.gz'):
+            if old_file.name not in expected_names:
+                old_file.unlink()
+        version = hashlib.sha256(''.join(versions).encode()).hexdigest()[:10]
         shard_meta[coll] = {
-            'file': f'data/lib/{coll}.json.gz?v={digest}',
+            'file': files[0] if len(files) == 1 else files,
             'count': len(items),
             'name': items[0].get('collName', coll),
-            'bytes': len(gz),
-            'v': digest,
+            'bytes': total_gz,
+            'v': version,
         }
-        print(f'  lib shard {coll}: {len(items):4d} items, {len(raw)//1024:4d}KB -> {len(gz)/1024:6.1f}KB gz (v={digest})')
+        print(f'  lib shard {coll}: {len(items):4d} items, {len(chunks)} chunk(s), {total_gz/1024:6.1f}KB gz (v={version})')
 
-    # 2. Policy columnar bundle (replaces 1.3MB of 4 blocking JS files)
+    # 2. Source and policy-genre packs plus a combined compatibility bundle.
     pol_data = {
         'DATA': load_const('data.js', 'DATA'),
         'LEGAL': load_const('legal_data.js', 'LEGAL'),
         'LEAD_POLICY': lead_pol,
         'POLICY_ARCHIVE': load_const('policy_data.js', 'POLICY_ARCHIVE'),
     }
+    out_policy = REPO / 'data' / 'policies'
+    out_policy.mkdir(parents=True, exist_ok=True)
     pol_packed_obj = {}
+    policy_shard_meta = {}
+
+    def write_policy_pack(name, packed, count):
+        raw = json.dumps(packed, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        gz = gzip.compress(raw, compresslevel=9, mtime=0)
+        digest = hashlib.sha256(raw).hexdigest()[:10]
+        filename = f'{name}.json.gz'
+        (out_policy / filename).write_bytes(gz)
+        policy_shard_meta[name] = {
+            'file': f'data/policies/{filename}?v={digest}',
+            'count': count,
+            'bytes': len(gz),
+            'v': digest,
+        }
+
     for key, arr in pol_data.items():
         arr = [dict(d, **taxonomy.classify_scope(d)) for d in arr]
         keys = []
@@ -116,22 +147,36 @@ def main():
                 if k not in seen:
                     seen.add(k)
                     keys.append(k)
-        pol_packed_obj[key] = {'k': keys, 'r': [[d.get(k) for k in keys] for d in arr]}
+        packed = {'k': keys, 'r': [[d.get(k) for k in keys] for d in arr]}
+        pol_packed_obj[key] = packed
+        if key != 'POLICY_ARCHIVE':
+            write_policy_pack(key, packed, len(arr))
+            continue
+        genre_groups = {}
+        for index, item in enumerate(arr):
+            genre = str(item.get('archiveCollection') or '02')
+            genre_groups.setdefault(genre, []).append(packed['r'][index])
+        for genre in sorted(genre_groups):
+            write_policy_pack(f'{key}_{genre}', {'k': keys, 'r': genre_groups[genre]}, len(genre_groups[genre]))
+    expected_policy_files = {Path(meta['file'].split('?')[0]).name for meta in policy_shard_meta.values()}
+    for old_file in out_policy.glob('*.json.gz'):
+        if old_file.name not in expected_policy_files:
+            old_file.unlink()
     pol_raw = json.dumps(pol_packed_obj, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     pol_gz = gzip.compress(pol_raw, compresslevel=9, mtime=0)
     pol_v = hashlib.sha256(pol_raw).hexdigest()[:10]
     (REPO / 'data' / 'policies.json.gz').write_bytes(pol_gz)
-    print(f'  policies bundle: {sum(len(v) for v in pol_data.values())} items, {len(pol_raw)//1024}KB -> {len(pol_gz)/1024:.1f}KB gz (v={pol_v})')
+    print(f'  policies: {sum(len(v) for v in pol_data.values())} items, {len(policy_shard_meta)} parallel packs + {len(pol_gz)/1024:.1f}KB fallback (v={pol_v})')
 
     # 3. Also refresh compact columnar full library_bundle.json.gz as fallback/prefetch
     lib_all_raw, lib_all_gz = pack_columnar(all_lib)
     lib_all_v = hashlib.sha256(lib_all_raw).hexdigest()[:10]
-    # Keep legacy library_bundle.json.gz schema intact? No, we write manifest.
     manifest = {
         'libTotal': len(all_lib),
         'libVersion': lib_all_v,
         'shards': shard_meta,
         'policiesFile': f'data/policies.json.gz?v={pol_v}',
+        'policyShards': policy_shard_meta,
         'policiesVersion': pol_v,
         'policiesTotal': sum(len(v) for v in pol_data.values()),
     }
@@ -151,8 +196,9 @@ def main():
     inline_css = '<style id="app-styles" data-version="' + css_v + '">' + minified + '</style>'
     for html_path in REPO.glob('*.html'):
         html = html_path.read_text(encoding='utf-8')
-        html = re.sub(r"assets/site\.js\?v=[^\"']+", 'assets/site.js?v=20261227-rel2', html)
+        html = re.sub(r"assets/site\.js\?v=[^\"']+", 'assets/site.js?v=20261227-shards1', html)
         html = re.sub(r"assets/library\.js\?v=[^\"']+", 'assets/library.js?v=20261227-rel2', html)
+        html = re.sub(r"assets/search\.js\?v=[^\"']+", 'assets/search.js?v=20261227-fuzzy1', html)
         html = re.sub(r"assets/home\.js\?v=[^\"']+", 'assets/home.js?v=20261227-rel2', html)
         if 'id="app-styles"' in html:
             html = re.sub(r'<style id="app-styles"[^>]*>[\s\S]*?</style>', inline_css, html, count=1)
@@ -162,8 +208,16 @@ def main():
 
     policies_path = REPO / 'policies.html'
     html = policies_path.read_text(encoding='utf-8')
+    shard_declaration = 'window.POLICY_BUNDLE_SHARDS=' + json.dumps(policy_shard_meta, separators=(',', ':')) + ';'
+    if 'window.POLICY_BUNDLE_SHARDS=' in html:
+        html = re.sub(r'window\.POLICY_BUNDLE_SHARDS=\{[^;]+;', shard_declaration, html)
+    else:
+        html = html.replace("window.POLICY_BUNDLE_URL=", shard_declaration + "\nwindow.POLICY_BUNDLE_URL=", 1)
     html = re.sub(r"window\.POLICY_BUNDLE_URL='[^']*'", "window.POLICY_BUNDLE_URL='data/policies.json.gz?v=" + pol_v + "'", html)
     html = re.sub(r'data/policies\.json\.gz\?v=[^"\']+', 'data/policies.json.gz?v=' + pol_v, html)
+    html = re.sub(r'assets/policy_loader\.js\?v=[^"\']+', 'assets/policy_loader.js?v=20261227-shards1', html)
+    preloads = ''.join('<link rel="preload" href="' + meta['file'] + '" as="fetch" crossorigin>' for meta in policy_shard_meta.values())
+    html = re.sub(r'(?:<link rel="preload" href="data/policies(?:\.json\.gz|/)[^"]*" as="fetch" crossorigin>)+', preloads, html)
     fallback = json.dumps([name + '.js?v=' + pol_v for name in ['data', 'legal_data', 'leadership_data', 'policy_data']], separators=(',', ':'))
     html = re.sub(r'window\.POLICY_FALLBACK=\[[^;]+;', 'window.POLICY_FALLBACK=' + fallback + ';', html)
     policies_path.write_text(html, encoding='utf-8')
@@ -172,8 +226,12 @@ def main():
     html = library_path.read_text(encoding='utf-8')
     shard_urls = {coll: meta['file'] for coll, meta in shard_meta.items()}
     html = re.sub(r'window\.LIBRARY_SHARDS=\{[^;]+;', 'window.LIBRARY_SHARDS=' + json.dumps(shard_urls, separators=(',', ':')) + ';', html)
-    dynamic_preload = '''<script>(function(){var c=new URLSearchParams(location.search).get('coll')||'01';var u=window.LIBRARY_SHARDS[c]||window.LIBRARY_SHARDS['01'];if(!u)return;var l=document.createElement('link');l.rel='preload';l.as='fetch';l.href=u;l.crossOrigin='anonymous';document.head.appendChild(l);})();</script>'''
+    html = re.sub(r'assets/library_loader\.js\?v=[^"\']+', 'assets/library_loader.js?v=20261227-chunks1', html)
+    dynamic_preload = '''<script>(function(){var c=new URLSearchParams(location.search).get('coll')||'01';var u=window.LIBRARY_SHARDS[c]||window.LIBRARY_SHARDS['01'];if(!u)return;(Array.isArray(u)?u:[u]).forEach(function(h){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.href=h;l.crossOrigin='anonymous';document.head.appendChild(l);});})();</script>'''
     html = re.sub(r'<link rel="preload" href="data/lib/01\.json\.gz\?v=[^"]+" as="fetch" crossorigin>', dynamic_preload, html)
+    old_preload = "if(u){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.href=u;l.crossOrigin='anonymous';document.head.appendChild(l);}"
+    new_preload = "if(u){(Array.isArray(u)?u:[u]).forEach(function(h){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.href=h;l.crossOrigin='anonymous';document.head.appendChild(l);});}"
+    html = html.replace(old_preload, new_preload)
     library_path.write_text(html, encoding='utf-8')
     print(f'SUMMARY: CSS_V={css_v} POL_V={pol_v} LIB_V={lib_all_v}')
 

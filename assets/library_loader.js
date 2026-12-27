@@ -74,8 +74,20 @@
   }
 
   async function loadShard(url, lowPriority) {
-    var data = await decodeGzipJSON(await readBytes(url, lowPriority));
-    return Array.isArray(data) ? data : unpackColumnar(data);
+    if (!Array.isArray(url)) {
+      var data = await decodeGzipJSON(await readBytes(url, lowPriority));
+      return Array.isArray(data) ? data : unpackColumnar(data);
+    }
+    var chunks;
+    if (lowPriority) {
+      chunks = [];
+      for (var i = 0; i < url.length; i++) chunks.push(await loadShard(url[i], true));
+    } else {
+      chunks = await Promise.all(url.map(function (u) { return loadShard(u, false); }));
+    }
+    var merged = [];
+    chunks.forEach(function (items) { merged = merged.concat(items); });
+    return merged;
   }
 
   function assignGlobals(items) {

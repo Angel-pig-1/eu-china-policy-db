@@ -322,12 +322,20 @@
         return response.text();
       }).then(function (html) {
         if (!html) return;
-        var match = html.match(/window\.POLICY_BUNDLE_URL='([^']+)'/);
+        var match = html.match(/window\.POLICY_BUNDLE_SHARDS=(\{[^;]+\});/);
+        if (match) {
+          var policyShards = JSON.parse(match[1]);
+          return Promise.all(Object.keys(policyShards).map(function (key) {
+            return fetch(policyShards[key].file, { cache: 'force-cache', priority: 'low' });
+          }));
+        }
+        match = html.match(/window\.POLICY_BUNDLE_URL='([^']+)'/);
         if (match) return fetch(match[1], { cache: 'force-cache', priority: 'low' });
         match = html.match(/window\.LIBRARY_SHARDS=(\{[^;]+\});/);
         if (match) {
           var shards = JSON.parse(match[1]);
-          return fetch(shards['01'], { cache: 'force-cache', priority: 'low' });
+          var primary = Array.isArray(shards['01']) ? shards['01'][0] : shards['01'];
+          return fetch(primary, { cache: 'force-cache', priority: 'low' });
         }
         match = html.match(/src="(assets\/stats\.js[^"]*)"/);
         if (match) return fetch(match[1], { cache: 'force-cache', priority: 'low' });
@@ -645,13 +653,18 @@
       if (!a) return;
       var href = a.getAttribute('href') || '';
       if (href.indexOf('policies.html') !== -1) {
-        getManifest().then(function (m) { if (m && m.policiesFile) warmUrl(m.policiesFile); });
+        getManifest().then(function (m) {
+          if (m && m.policyShards) {
+            Object.keys(m.policyShards).forEach(function (key) { warmUrl(m.policyShards[key].file); });
+          } else if (m && m.policiesFile) warmUrl(m.policiesFile);
+        });
       } else if (href.indexOf('library.html') !== -1) {
         var mColl = href.match(/[?&]coll=([0-9]{2})/);
         var shardKey = mColl ? mColl[1] : '01';
         getManifest().then(function (m) {
           if (m && m.shards && m.shards[shardKey] && m.shards[shardKey].file) {
-            warmUrl(m.shards[shardKey].file);
+            var files = m.shards[shardKey].file;
+            (Array.isArray(files) ? files : [files]).forEach(warmUrl);
           }
         });
       }

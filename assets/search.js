@@ -109,7 +109,7 @@
       });
     }
 
-    // 为拼写容错模糊回退准备候选词（含概念词与原始自由词）
+    // 拼写容错只使用原始查询词，避免自动切分出的常见二字词制造伪相关。
     var fuzzyTokens = [];
     var seen = {};
     var addFuzzy = function (w) {
@@ -119,13 +119,6 @@
     };
     for (var fi = 0; fi < tokens.length; fi++) addFuzzy(tokens[fi]);
     if (!tokens.length) addFuzzy(q.replace(/\s+/g, ''));
-    for (var gi = 0; gi < groups.length; gi++) {
-      var gTerms = groups[gi].terms;
-      for (var ti = 0; ti < Math.min(gTerms.length, 6); ti++) {
-        var cand = gTerms[ti].t;
-        if (cand.indexOf(' ') === -1) addFuzzy(cand);
-      }
-    }
 
     return { q: q, groups: groups, fuzzyTokens: fuzzyTokens };
   }
@@ -173,6 +166,13 @@
     if (len < 2 || !text) return -1;
     var minHits = len <= 2 ? 2 : (len <= 4 ? len - 1 : Math.ceil(len * 0.67));
     var maxSpan = len <= 3 ? len + 2 : len * 2 + 2;
+    if (len >= 4) {
+      var anchored = false;
+      for (var a = 0; a < len - 1; a++) {
+        if (text.indexOf(token.slice(a, a + 2)) !== -1) { anchored = true; break; }
+      }
+      if (!anchored) return -1;
+    }
     // 1) 正向严格有序子序列（允许跳过中间字）
     var pos = 0;
     var hits = 0;

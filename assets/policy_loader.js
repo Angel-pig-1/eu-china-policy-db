@@ -70,6 +70,26 @@
   }
 
   async function load() {
+    var shards = window.POLICY_BUNDLE_SHARDS;
+    if (shards && window.fetch && window.DecompressionStream && window.Response && window.Blob) {
+      try {
+        var keys = Object.keys(shards);
+        var chunks = await Promise.all(keys.map(async function (key) {
+          return decodeGzipJSON(await readBytes(shards[key].file));
+        }));
+        keys.forEach(function (key, index) {
+          var items = unpackColumnar(chunks[index]);
+          if (key.indexOf('POLICY_ARCHIVE_') === 0) {
+            window.POLICY_ARCHIVE = (window.POLICY_ARCHIVE || []).concat(items);
+          } else {
+            window[key] = items;
+          }
+        });
+        return;
+      } catch (e) {
+        console.warn('并行政策分片不可用，改用完整压缩包。', e);
+      }
+    }
     var url = window.POLICY_BUNDLE_URL;
     if (url && window.fetch && window.DecompressionStream && window.Response && window.Blob) {
       try {
