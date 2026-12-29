@@ -1,6 +1,6 @@
 {
   "libTotal": 8769,
-  "libVersion": "83ff88abf1",
+  "libVersion": "354420688e",
   "shards": {
     "01": {
       "file": [
@@ -14,13 +14,13 @@
     },
     "02": {
       "file": [
-        "data/lib/02-1.json.gz?v=53354a33fd",
+        "data/lib/02-1.json.gz?v=39b4f4b421",
         "data/lib/02-2.json.gz?v=7f1a13a163"
       ],
       "count": 1234,
       "name": "官方政策文件",
-      "bytes": 142084,
-      "v": "d76757ae9f"
+      "bytes": 142742,
+      "v": "883206691b"
     },
     "03": {
       "file": "data/lib/03.json.gz?v=d3197c9a37",
@@ -30,11 +30,11 @@
       "v": "37a4e7abb4"
     },
     "04": {
-      "file": "data/lib/04.json.gz?v=53f63bc46a",
+      "file": "data/lib/04.json.gz?v=3f6b45495e",
       "count": 1074,
       "name": "领导讲话与声明",
-      "bytes": 105383,
-      "v": "53f63bc46a"
+      "bytes": 107919,
+      "v": "3f6b45495e"
     },
     "05": {
       "file": "data/lib/05.json.gz?v=090e0e444b",
@@ -105,10 +105,10 @@
       "v": "08143090c9"
     },
     "POLICY_ARCHIVE_02": {
-      "file": "data/policies/POLICY_ARCHIVE_02.json.gz?v=023f87bd95",
+      "file": "data/policies/POLICY_ARCHIVE_02.json.gz?v=e00a0a145c",
       "count": 1185,
-      "bytes": 134031,
-      "v": "023f87bd95"
+      "bytes": 134652,
+      "v": "e00a0a145c"
     },
     "POLICY_ARCHIVE_03": {
       "file": "data/policies/POLICY_ARCHIVE_03.json.gz?v=796279c0e3",
@@ -117,12 +117,12 @@
       "v": "796279c0e3"
     },
     "POLICY_ARCHIVE_04": {
-      "file": "data/policies/POLICY_ARCHIVE_04.json.gz?v=1fb7abca51",
+      "file": "data/policies/POLICY_ARCHIVE_04.json.gz?v=46759c71e1",
       "count": 1066,
-      "bytes": 111486,
-      "v": "1fb7abca51"
+      "bytes": 113609,
+      "v": "46759c71e1"
     }
   },
-  "policiesVersion": "6d60f4f985",
+  "policiesVersion": "243459d6e7",
   "policiesTotal": 4237
 }
