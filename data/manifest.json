@@ -1,6 +1,6 @@
 {
-  "libTotal": 8457,
-  "libVersion": "01e852313d",
+  "libTotal": 8562,
+  "libVersion": "16584d7307",
   "shards": {
     "01": {
       "file": [
@@ -30,11 +30,11 @@
       "v": "37a4e7abb4"
     },
     "04": {
-      "file": "data/lib/04.json.gz?v=7bfd86f247",
-      "count": 970,
+      "file": "data/lib/04.json.gz?v=446da83803",
+      "count": 1075,
       "name": "领导讲话与声明",
-      "bytes": 86338,
-      "v": "7bfd86f247"
+      "bytes": 108408,
+      "v": "446da83803"
     },
     "05": {
       "file": "data/lib/05.json.gz?v=090e0e444b",
@@ -117,12 +117,12 @@
       "v": "796279c0e3"
     },
     "POLICY_ARCHIVE_04": {
-      "file": "data/policies/POLICY_ARCHIVE_04.json.gz?v=1e587fe050",
-      "count": 962,
-      "bytes": 76746,
-      "v": "1e587fe050"
+      "file": "data/policies/POLICY_ARCHIVE_04.json.gz?v=314bab1ec9",
+      "count": 1067,
+      "bytes": 110338,
+      "v": "314bab1ec9"
     }
   },
-  "policiesVersion": "51cceae5d2",
-  "policiesTotal": 3925
+  "policiesVersion": "d9c09b1651",
+  "policiesTotal": 4030
 }
