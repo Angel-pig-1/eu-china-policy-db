@@ -1,4 +1,4 @@
-const CACHE = 'cea-runtime-v43';
+const CACHE = 'cea-runtime-v44';
 
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(
@@ -19,23 +19,8 @@ self.addEventListener('fetch', event => {
   const isVersionedAsset = ['script', 'style'].includes(request.destination) && url.searchParams.has('v');
   const isImage = request.destination === 'image';
 
-  if (isImage) {
-    event.respondWith(caches.match(request).then(cached => {
-      const network = fetch(request).then(response => {
-        if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
-        return response;
-      }).catch(() => null);
-      if (cached) {
-        event.waitUntil(network);
-        return cached;
-      }
-      return network.then(response => response || Response.error());
-    }));
-    return;
-  }
-
-  /* 带 ?v= 的 CSS/JS 与分片包：Cache-First */
-  if (isGz || isVersionedAsset) {
+  /* 图片与带 ?v= 的 CSS/JS 与分片包：纯 Cache-First，避免重复后台重下抢占带宽 */
+  if (isImage || isGz || isVersionedAsset) {
     event.respondWith(caches.match(request).then(cached => {
       if (cached) return cached;
       return fetch(request).then(response => {

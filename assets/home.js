@@ -242,40 +242,17 @@
     start();
   })();
 
-  /* 首页空闲时静默预缓存政策包与高频专题分片，点击进入可接近秒开 */
-  function prefetchArchives() {
+  /* 避免在首页加载后立即批量下载全部文献/政策分片抢占图片带宽；改为仅在空闲时轻量预热清单 */
+  function warmManifest() {
     var conn = navigator.connection;
-    if (!window.fetch || !('caches' in window)) return;
+    if (!window.fetch) return;
     if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
-    fetch('data/manifest.json').then(function (r) {
-      return r.ok ? r.json() : null;
-    }).then(function (m) {
-      if (!m) return;
-      var queue = [];
-      if (m.policiesFile) queue.push(m.policiesFile);
-      if (m.shards) {
-        Object.keys(m.shards).sort().forEach(function (k) {
-          if (m.shards[k] && m.shards[k].file) queue.push(m.shards[k].file);
-        });
-      }
-      return caches.open('cea-bundle-v8').then(function (cache) {
-        return queue.reduce(function (chain, url) {
-          return chain.then(function () {
-            return cache.match(url).then(function (hit) {
-              if (hit && hit.ok) return;
-              return fetch(url, { cache: 'force-cache', priority: 'low' }).then(function (res) {
-                if (res && res.ok) return cache.put(url, res);
-              });
-            });
-          });
-        }, Promise.resolve());
-      });
-    }).catch(function () { /* silent optional prefetch */ });
+    fetch('data/manifest.json', { cache: 'default', priority: 'low' }).catch(function () {});
   }
   window.addEventListener('load', function () {
     setTimeout(function () {
-      if ('requestIdleCallback' in window) requestIdleCallback(prefetchArchives, { timeout: 1500 });
-      else prefetchArchives();
-    }, 600);
+      if ('requestIdleCallback' in window) requestIdleCallback(warmManifest, { timeout: 2500 });
+      else warmManifest();
+    }, 1500);
   }, { once: true });
 })();

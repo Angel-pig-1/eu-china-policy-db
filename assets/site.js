@@ -654,9 +654,9 @@
       var href = a.getAttribute('href') || '';
       if (href.indexOf('policies.html') !== -1) {
         getManifest().then(function (m) {
-          if (m && m.policyShards) {
-            Object.keys(m.policyShards).forEach(function (key) { warmUrl(m.policyShards[key].file); });
-          } else if (m && m.policiesFile) warmUrl(m.policiesFile);
+          if (m && m.policyShards && m.policyShards.DATA && m.policyShards.DATA.file) {
+            warmUrl(m.policyShards.DATA.file);
+          }
         });
       } else if (href.indexOf('library.html') !== -1) {
         var mColl = href.match(/[?&]coll=([0-9]{2})/);
@@ -664,7 +664,7 @@
         getManifest().then(function (m) {
           if (m && m.shards && m.shards[shardKey] && m.shards[shardKey].file) {
             var files = m.shards[shardKey].file;
-            (Array.isArray(files) ? files : [files]).forEach(warmUrl);
+            warmUrl(Array.isArray(files) ? files[0] : files);
           }
         });
       }
