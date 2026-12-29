@@ -1,6 +1,6 @@
 {
-  "libTotal": 8589,
-  "libVersion": "1b96d75b6a",
+  "libTotal": 8715,
+  "libVersion": "fccdd29092",
   "shards": {
     "01": {
       "file": [
@@ -14,13 +14,13 @@
     },
     "02": {
       "file": [
-        "data/lib/02-1.json.gz?v=a5d180841e",
-        "data/lib/02-2.json.gz?v=282f7fb1ab"
+        "data/lib/02-1.json.gz?v=c409792cda",
+        "data/lib/02-2.json.gz?v=e6e77f9c8e"
       ],
-      "count": 1054,
+      "count": 1180,
       "name": "官方政策文件",
-      "bytes": 130558,
-      "v": "da758f1bfa"
+      "bytes": 140997,
+      "v": "4479a1b00b"
     },
     "03": {
       "file": "data/lib/03.json.gz?v=d3197c9a37",
@@ -105,10 +105,10 @@
       "v": "08143090c9"
     },
     "POLICY_ARCHIVE_02": {
-      "file": "data/policies/POLICY_ARCHIVE_02.json.gz?v=7151c2041e",
-      "count": 1005,
-      "bytes": 119730,
-      "v": "7151c2041e"
+      "file": "data/policies/POLICY_ARCHIVE_02.json.gz?v=5cdcee116a",
+      "count": 1131,
+      "bytes": 135485,
+      "v": "5cdcee116a"
     },
     "POLICY_ARCHIVE_03": {
       "file": "data/policies/POLICY_ARCHIVE_03.json.gz?v=796279c0e3",
@@ -123,6 +123,6 @@
       "v": "1fb7abca51"
     }
   },
-  "policiesVersion": "d26d7a5208",
-  "policiesTotal": 4057
+  "policiesVersion": "fb8074ce59",
+  "policiesTotal": 4183
 }
