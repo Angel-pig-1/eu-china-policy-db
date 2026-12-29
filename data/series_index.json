@@ -1,19 +1,23 @@
 {
   "version": "2026-12-30",
-  "totalSeries": 21,
-  "totalItems": 298,
-  "newTopics": [
-    {
-      "id": "MACRO_DEBT",
-      "name": "宏观经济与主权债务",
-      "description": "欧盟财政规则、过度赤字程序（EDP）、欧洲学期、IMF/OECD欧元区报告与央行月报"
-    },
-    {
-      "id": "EU_DEFENCE",
-      "name": "欧盟防务与安全工业",
-      "description": "《2030战备》白皮书、SAFE共同防务贷款、EDIP/EDIS与北约国防支出基准"
-    }
-  ],
+  "totalSeries": 25,
+  "totalItems": 334,
+  "orderingFramework": {
+    "tiers": [
+      "制度规则 (88-100)",
+      "战略纲领 (80-99)",
+      "年度评估 (82-90)",
+      "动态政策 (55-65)"
+    ],
+    "axes": [
+      "财政与主权债务",
+      "防务与再军事化",
+      "工业竞争与经济安全",
+      "区域传导与中东欧转型",
+      "中欧关系与多边治理"
+    ],
+    "rule": "displayRank DESC, date DESC"
+  },
   "series": [
     {
       "seriesId": "DE-GOV-DECLARATION",
@@ -22,6 +26,7 @@
       "yearFrom": "2010",
       "yearTo": "2026",
       "collection": "04",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "DE-GOVERNMENT-DECLARATION-2026-10-14",
         "DE-001",
@@ -40,12 +45,35 @@
       ]
     },
     {
+      "seriesId": "EU-CHINA-HLED",
+      "seriesName": "中欧经贸高层对话（HLED）",
+      "count": 11,
+      "yearFrom": "2008",
+      "yearTo": "2025",
+      "collection": "02",
+      "analyticalAxis": "中欧关系与多边治理",
+      "ids": [
+        "EU-CHINA-HLED-11-2025",
+        "EU-CHINA-HLED-10-2023",
+        "EU-CHINA-HLED-09-2022",
+        "EU-CHINA-HLED-08-2020",
+        "EU-CHINA-HLED-07-2018",
+        "EU-CHINA-HLED-06-2016",
+        "EU-CHINA-HLED-05-2015",
+        "EU-CHINA-HLED-04-2013",
+        "EU-CHINA-HLED-03-2010",
+        "EU-CHINA-HLED-02-2009",
+        "EU-CHINA-HLED-01-2008"
+      ]
+    },
+    {
       "seriesId": "EU-CHINA-SUMMIT",
       "seriesName": "中欧领导人会晤联合声明",
       "count": 19,
       "yearFrom": "1998",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "中欧关系与多边治理",
       "ids": [
         "EU-CHINA-SUMMIT-26-2026",
         "EU-CHINA-SUMMIT-18-2016",
@@ -75,6 +103,7 @@
       "yearFrom": "2013",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "EU-CLIMATE-ACTION-2026",
         "EU-CLIMATE-ACTION-2025",
@@ -93,12 +122,40 @@
       ]
     },
     {
+      "seriesId": "EU-COMPETITION-REPORT",
+      "seriesName": "欧盟竞争政策年度报告",
+      "count": 16,
+      "yearFrom": "2011",
+      "yearTo": "2026",
+      "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
+      "ids": [
+        "EU-COMP-REPORT-2025",
+        "EU-COMP-REPORT-2024",
+        "EU-COMP-REPORT-2023",
+        "EU-COMP-REPORT-2022",
+        "EU-COMP-REPORT-2021",
+        "EU-COMP-REPORT-2020",
+        "EU-COMP-REPORT-2019",
+        "EU-COMP-REPORT-2018",
+        "EU-COMP-REPORT-2017",
+        "EU-COMP-REPORT-2016",
+        "EU-COMP-REPORT-2015",
+        "EU-COMP-REPORT-2014",
+        "EU-COMP-REPORT-2013",
+        "EU-COMP-REPORT-2012",
+        "EU-COMP-REPORT-2011",
+        "EU-COMP-REPORT-2010"
+      ]
+    },
+    {
       "seriesId": "EU-CWP",
       "seriesName": "欧盟委员会年度工作计划",
       "count": 17,
       "yearFrom": "2009",
       "yearTo": "2025",
       "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "EU-CWP-2026",
         "EU-CWP-2025",
@@ -120,12 +177,28 @@
       ]
     },
     {
+      "seriesId": "EU-DIGITAL-DECADE",
+      "seriesName": "欧盟数字十年状况报告",
+      "count": 4,
+      "yearFrom": "2023",
+      "yearTo": "2026",
+      "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
+      "ids": [
+        "EU-DIGITAL-DECADE-2026",
+        "EU-DIGITAL-DECADE-2025",
+        "EU-DIGITAL-DECADE-2024",
+        "EU-DIGITAL-DECADE-2023"
+      ]
+    },
+    {
       "seriesId": "EU-ENERGY-UNION",
       "seriesName": "欧盟能源联盟状况报告",
       "count": 12,
       "yearFrom": "2015",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "EU-ENERGY-UNION-2026",
         "EU-ENERGY-UNION-2025",
@@ -148,6 +221,7 @@
       "yearFrom": "2015",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "EU-EC-ENL-2026",
         "EU-EC-ENL-2025",
@@ -169,6 +243,7 @@
       "yearFrom": "2011",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "财政与主权债务",
       "ids": [
         "EU-SEMESTER-2026",
         "EU-SEMESTER-2021",
@@ -185,12 +260,29 @@
       ]
     },
     {
+      "seriesId": "EU-GLOBAL-GATEWAY",
+      "seriesName": "欧盟“全球门户”年度报告",
+      "count": 5,
+      "yearFrom": "2022",
+      "yearTo": "2026",
+      "collection": "02",
+      "analyticalAxis": "中欧关系与多边治理",
+      "ids": [
+        "EU-GLOBAL-GATEWAY-2026",
+        "EU-GLOBAL-GATEWAY-2025",
+        "EU-GLOBAL-GATEWAY-2024",
+        "EU-GLOBAL-GATEWAY-2023",
+        "EU-GLOBAL-GATEWAY-2022"
+      ]
+    },
+    {
       "seriesId": "EU-MTFSP",
       "seriesName": "欧盟成员国中期财政结构计划（MTFSP）",
       "count": 27,
       "yearFrom": "2024",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "财政与主权债务",
       "ids": [
         "MTFSP-CZ-2026",
         "MTFSP-NL-2026",
@@ -228,6 +320,7 @@
       "yearFrom": "2020",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "EU-EC-ROL-2026",
         "EU-EC-ROL-2025",
@@ -245,6 +338,7 @@
       "yearFrom": "2021",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "EU-ASMCR-2026",
         "EU-ASMCR-2025",
@@ -260,6 +354,7 @@
       "yearFrom": "2010",
       "yearTo": "2026",
       "collection": "04",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "EU-EC-SOTEU-2026",
         "EU-EC-002",
@@ -284,6 +379,7 @@
       "yearFrom": "2022",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "EU-SFR-2026",
         "EU-SFR-2025",
@@ -299,6 +395,7 @@
       "yearFrom": "2011",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "EU-TRADE-BARRIERS-2026",
         "EU-TRADE-BARRIERS-2025",
@@ -325,6 +422,7 @@
       "yearFrom": "2009",
       "yearTo": "2025",
       "collection": "04",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "FR-NEW-YEAR-ADDRESS-2026",
         "FR-NEW-YEAR-ADDRESS-2025",
@@ -352,6 +450,7 @@
       "yearFrom": "2009",
       "yearTo": "2026",
       "collection": "04",
+      "analyticalAxis": "财政与主权债务",
       "ids": [
         "IE-BUDGET-HARRIS-2027",
         "IE-BUDGET-SPEECH-2026",
@@ -380,6 +479,7 @@
       "yearFrom": "2010",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "财政与主权债务",
       "ids": [
         "IMF-EUROAREA-ART4-2026",
         "IMF-EUROAREA-ART4-2025",
@@ -407,6 +507,7 @@
       "yearFrom": "2010",
       "yearTo": "2025",
       "collection": "04",
+      "analyticalAxis": "财政与主权债务",
       "ids": [
         "NL-BUDGET-SPEECH-2026",
         "NL-PRINSJESDAG-2025",
@@ -434,6 +535,7 @@
       "yearFrom": "2010",
       "yearTo": "2025",
       "collection": "02",
+      "analyticalAxis": "财政与主权债务",
       "ids": [
         "OECD-EUROAREA-2025",
         "OECD-EUROAREA-2023",
@@ -453,6 +555,7 @@
       "yearFrom": "2010",
       "yearTo": "2026",
       "collection": "02",
+      "analyticalAxis": "财政与主权债务",
       "ids": [
         "SE-BUDGET-STATEMENT-2026",
         "SE-BUDGET-STATEMENT-2027",
@@ -481,6 +584,7 @@
       "yearFrom": "2010",
       "yearTo": "2026",
       "collection": "04",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "SE-FOREIGN-POLICY-2026",
         "SE-FOREIGN-POLICY-2023",
@@ -506,6 +610,7 @@
       "yearFrom": "2010",
       "yearTo": "2026",
       "collection": "04",
+      "analyticalAxis": "工业竞争与经济安全",
       "ids": [
         "UK-KINGS-SPEECH-2026",
         "UK-KINGS-SPEECH-2024",
