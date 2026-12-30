@@ -671,4 +671,15 @@
     document.addEventListener('pointerenter', onIntent, { capture: true, passive: true });
     document.addEventListener('touchstart', onIntent, { capture: true, passive: true });
   })();
+
+  /* 延迟加载访问统计脚本，避免阻塞首屏关键资源与 DOMContentLoaded */
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (document.querySelector('script[src*="telemetry.js"]')) return;
+      var s = document.createElement('script');
+      s.src = 'assets/telemetry.js?v=20261221-an3';
+      s.async = true;
+      document.body.appendChild(s);
+    }, 1200);
+  }, { once: true });
 })();

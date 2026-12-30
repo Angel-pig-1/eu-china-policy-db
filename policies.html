@@ -31,7 +31,7 @@
 <link rel="dns-prefetch" href="//github.com"><link rel="preconnect" href="https://github.com" crossorigin></head>
 <body class="page-app page-policy">
 <a class="skip-link" href="#main">跳至主要内容</a>
-<div id="site-header"></div>
+<div id="site-header" class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="CEA 中欧档案，返回首页"><img class="brand-mark" src="assets/brand-color-128.webp" alt="" width="60" height="60" loading="eager" decoding="sync"><span class="brand-text"><span class="brand-name">CEA</span><span class="brand-sub">中欧档案</span></span></a><nav class="main-nav" aria-label="主导航"><ul><li><a class="nav-link" href="index.html"><span>首页</span></a></li><li><a class="nav-link" href="policies.html" aria-current="page"><span>政策库</span></a></li><li><a class="nav-link" href="library.html"><span>文献库</span></a></li><li><a class="nav-link" href="stats.html"><span>数据总览</span></a></li><li><a class="nav-link" href="about.html"><span>关于</span></a></li><li><a class="nav-link" href="director.html"><span>中心主任</span></a></li></ul></nav><form class="header-search" action="policies.html" method="get" role="search"><input type="search" name="q" placeholder="搜索档案" aria-label="站内政策检索" enterkeyhint="search"><button type="submit" aria-label="提交检索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button></form><div class="header-actions"><button type="button" class="icon-btn menu-btn" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button></div></div><div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div><div class="cea-nav-progress" aria-hidden="true"></div></div>
 
 <main id="main" class="app">
   <div class="app-head">
@@ -114,10 +114,9 @@ window.POLICY_FALLBACK=["data.js?v=8cbcb14a21","legal_data.js?v=8cbcb14a21","lea
 </script>
 <link rel="preload" href="data/policies/DATA.json.gz?v=1edd70c3db" as="fetch" crossorigin><link rel="preload" href="data/policies/POLICY_ARCHIVE_02.json.gz?v=cf156fa352" as="fetch" crossorigin>
 <link rel="preload" href="assets/policies.js?v=20261230-relfix2" as="script">
-<script src="assets/site.js?v=20261230-perf2"></script>
+<script src="assets/site.js?v=20261231-fast1"></script>
 <script src="assets/search.js?v=20261228-or1"></script>
 <script src="assets/policy_loader.js?v=20261230-perf2"></script>
-<script src="assets/telemetry.js?v=20261221-an3" defer></script>
 <script>
 (function () {
   var countEl = document.getElementById('result-count');

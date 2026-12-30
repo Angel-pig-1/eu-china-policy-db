@@ -10,8 +10,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png?v=20261223-1">
 <link rel="icon" type="image/x-icon" href="favicon.ico?v=20261223-1">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=20261223-1">
-<link rel="preload" as="image" href="assets/brand-color-128.webp" type="image/webp">
-<link rel="preload" as="image" href="assets/photos/europa-building.webp" imagesrcset="assets/photos/europa-building-640.webp 640w, assets/photos/europa-building.webp 960w" imagesizes="100vw" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/photos/eu-flags.webp" imagesrcset="assets/photos/eu-flags-640.webp 640w, assets/photos/eu-flags-960.webp 960w, assets/photos/eu-flags.webp 1080w" imagesizes="100vw" type="image/webp" fetchpriority="high">
+<link rel="preload" as="script" href="assets/site.js?v=20261231-fast1">
 <style id="cea-critical">:root{--paper:#f5f5f7;--surface:#fff;--ink:#1d1d1f;--archive-blue:#1f6193;--archive-navy:#111c24;--header-h:76px}html{overflow-x:clip}body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}</style><link rel="stylesheet" href="assets/app.min.css?v=20261230-w9">
 <link rel="canonical" href="https://eu-policy.cn/">
 <meta property="og:type" content="website">
@@ -31,14 +31,14 @@
 </head>
 <body>
 <a class="skip-link" href="#main">跳至主要内容</a>
-<div id="site-header"></div>
+<div id="site-header" class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="CEA 中欧档案，返回首页"><img class="brand-mark" src="data:image/webp;base64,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" alt="" width="60" height="60" loading="eager" decoding="sync"><span class="brand-text"><span class="brand-name">CEA</span><span class="brand-sub">中欧档案</span></span></a><nav class="main-nav" aria-label="主导航"><ul><li><a class="nav-link" href="index.html" aria-current="page"><span>首页</span></a></li><li><a class="nav-link" href="policies.html"><span>政策库</span></a></li><li><a class="nav-link" href="library.html"><span>文献库</span></a></li><li><a class="nav-link" href="stats.html"><span>数据总览</span></a></li><li><a class="nav-link" href="about.html"><span>关于</span></a></li><li><a class="nav-link" href="director.html"><span>中心主任</span></a></li></ul></nav><form class="header-search" action="policies.html" method="get" role="search"><input type="search" name="q" placeholder="搜索档案" aria-label="站内政策检索" enterkeyhint="search"><button type="submit" aria-label="提交检索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button></form><div class="header-actions"><button type="button" class="icon-btn menu-btn" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button></div></div><div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div><div class="cea-nav-progress" aria-hidden="true"></div></div>
 
 <main id="main">
   <section class="hero-carousel" id="hero-carousel" aria-roledescription="carousel" aria-label="近一年中欧重要磋商与会晤">
     <div class="hc-track" id="hc-track">
       <article class="hc-slide is-active" data-index="0" data-hydrated="1" aria-hidden="false">
-        <div class="hc-media">
-          <img src="assets/photos/eu-flags.webp" srcset="assets/photos/eu-flags-640.webp 640w, assets/photos/eu-flags-960.webp 960w, assets/photos/eu-flags.webp 1080w" sizes="100vw" width="1080" height="675" alt="布鲁塞尔欧盟机构总部前悬挂的欧盟旗帜" loading="eager" decoding="async" fetchpriority="high" style="object-position:center 42%">
+        <div class="hc-media" style="background:url('data:image/webp;base64,UklGRsAAAABXRUJQVlA4ILQAAAAQBQCdASogABQAPt1orVEopaQiqAgBEBuJQBf9ithz7+/jeznYSwVrx3zjD+g7erEAAP78EhB/IvHBWhVH1VMopDPsRZs5CwNjqneJyPE3ihQZqRDxmIn665NtGqyZhwL2ZpU1yc1NaJd1NZbXVndXB+a/qojGMm8+zuwkzbxDt7vbDPIhMfOMgUJqR0+c6BLfcOUuxTu2DsPSSaxs1F1EZxqkEGiJMN9znqgat1FNKwD58AA=') center/cover no-repeat">
+          <img src="assets/photos/eu-flags.webp" srcset="assets/photos/eu-flags-640.webp 640w, assets/photos/eu-flags-960.webp 960w, assets/photos/eu-flags.webp 1080w" sizes="100vw" width="1080" height="675" alt="布鲁塞尔欧盟机构总部前悬挂的欧盟旗帜" loading="eager" decoding="async" fetchpriority="high" style="object-position:center 42%" onerror="var c=this.dataset.r|0;if(!c){this.dataset.r='1';var s=this.currentSrc||this.src;setTimeout(function(el,u){el.src=u+(u.indexOf('?')<0?'?':'&')+'r=1';},600,this,s);return;}this.style.visibility='hidden'">
         </div>
         <div class="hc-caption">
           <p class="hc-meta">2026.12.21 · 日内瓦 / 布鲁塞尔 / 北京</p>
@@ -146,7 +146,7 @@
 
       <aside class="hw-right" aria-label="档案索引">
         <div class="hero-index-head"><h2>档案索引</h2></div>
-        <div class="index-stats" id="index-stats"></div>
+        <div class="index-stats" id="index-stats"><div class="index-stat"><div class="num">5154</div><div class="lbl">政策索引</div></div><div class="index-stat"><div class="num">10969</div><div class="lbl">文献档案</div></div><div class="index-stat"><div class="num">9</div><div class="lbl">文献专题</div></div><div class="index-stat"><div class="num">12.28</div><div class="lbl">最近收录 2026</div></div></div>
         <div class="index-actions">
           <a href="policies.html">政策原文 <span>→</span></a>
           <a href="library.html">专题文献 <span>→</span></a>
@@ -220,8 +220,266 @@
 <div id="site-footer"></div>
 <script>const ARCHIVE_SUMMARY={"policies":{"total":5154,"EU":3514,"CN":63,"INTL":344,"years":[{"year":"0200","EU":1,"CN":0},{"year":"1854","EU":1,"CN":0},{"year":"1857","EU":1,"CN":0},{"year":"1884","EU":1,"CN":0},{"year":"1896","EU":1,"CN":0},{"year":"1912","EU":1,"CN":0},{"year":"1914","EU":1,"CN":0},{"year":"1921","EU":2,"CN":0},{"year":"1927","EU":3,"CN":0},{"year":"1930","EU":1,"CN":0},{"year":"1935","EU":1,"CN":0},{"year":"1936","EU":1,"CN":0},{"year":"1939","EU":1,"CN":0},{"year":"1942","EU":2,"CN":0},{"year":"1946","EU":1,"CN":0},{"year":"1949","EU":1,"CN":0},{"year":"1950","EU":1,"CN":0},{"year":"1951","EU":2,"CN":0},{"year":"1956","EU":0,"CN":0},{"year":"1957","EU":1,"CN":0},{"year":"1961","EU":2,"CN":0},{"year":"1962","EU":1,"CN":0},{"year":"1963","EU":3,"CN":0},{"year":"1964","EU":1,"CN":0},{"year":"1965","EU":2,"CN":0},{"year":"1967","EU":2,"CN":0},{"year":"1968","EU":0,"CN":0},{"year":"1969","EU":3,"CN":0},{"year":"1970","EU":3,"CN":0},{"year":"1971","EU":1,"CN":0},{"year":"1972","EU":1,"CN":0},{"year":"1973","EU":2,"CN":0},{"year":"1974","EU":1,"CN":0},{"year":"1975","EU":3,"CN":0},{"year":"1976","EU":4,"CN":0},{"year":"1977","EU":1,"CN":0},{"year":"1978","EU":2,"CN":0},{"year":"1979","EU":2,"CN":0},{"year":"1980","EU":1,"CN":0},{"year":"1981","EU":5,"CN":0},{"year":"1982","EU":3,"CN":0},{"year":"1983","EU":1,"CN":0},{"year":"1984","EU":4,"CN":0},{"year":"1985","EU":4,"CN":0},{"year":"1986","EU":9,"CN":0},{"year":"1987","EU":7,"CN":0},{"year":"1988","EU":3,"CN":0},{"year":"1989","EU":7,"CN":0},{"year":"1990","EU":7,"CN":0},{"year":"1991","EU":4,"CN":0},{"year":"1992","EU":6,"CN":0},{"year":"1993","EU":6,"CN":0},{"year":"1994","EU":10,"CN":0},{"year":"1995","EU":5,"CN":0},{"year":"1996","EU":8,"CN":0},{"year":"1997","EU":6,"CN":0},{"year":"1998","EU":10,"CN":0},{"year":"1999","EU":16,"CN":0},{"year":"2000","EU":20,"CN":0},{"year":"2001","EU":23,"CN":0},{"year":"2002","EU":22,"CN":0},{"year":"2003","EU":21,"CN":1},{"year":"2004","EU":27,"CN":0},{"year":"2005","EU":17,"CN":0},{"year":"2006","EU":29,"CN":0},{"year":"2007","EU":21,"CN":0},{"year":"2008","EU":16,"CN":0},{"year":"2009","EU":27,"CN":0},{"year":"2010","EU":29,"CN":0},{"year":"2011","EU":21,"CN":0},{"year":"2012","EU":37,"CN":0},{"year":"2013","EU":21,"CN":1},{"year":"2014","EU":18,"CN":1},{"year":"2015","EU":44,"CN":0},{"year":"2016","EU":60,"CN":0},{"year":"2017","EU":54,"CN":0},{"year":"2018","EU":70,"CN":1},{"year":"2019","EU":126,"CN":0},{"year":"2020","EU":272,"CN":2},{"year":"2021","EU":336,"CN":1},{"year":"2022","EU":295,"CN":0},{"year":"2023","EU":407,"CN":2},{"year":"2024","EU":392,"CN":0},{"year":"2025","EU":400,"CN":14},{"year":"2026","EU":529,"CN":40}]},"library":{"total":10969,"collections":[{"no":"01","name":"法律法规与条约","count":1377},{"no":"02","name":"官方政策文件","count":1747},{"no":"03","name":"会议公报与纪要","count":606},{"no":"04","name":"领导讲话与声明","count":1423},{"no":"05","name":"中文学术论文","count":487},{"no":"06","name":"外语学术论文","count":1350},{"no":"07","name":"智库报告与社会评论","count":2501},{"no":"08","name":"法律实务与案例资料","count":1406},{"no":"09","name":"公开数据与索引","count":72}]},"latestDate":"2026-12-28","latest":[{"id":"EC-PC-STATEMENT_26_2928","date":"2026-12-28","side":"EU","title":"欧盟委员会主席冯德莱恩关于古巴局势的声明","subtitle":"Statement by President von der Leyen on Cuba (STATEMENT/26/2928)","page":"policies"},{"id":"EC-PC-IP_26_2892","date":"2026-12-28","side":"EU","title":"欧委会向意大利、罗马尼亚等成员国拨付逾330亿欧元“下一代欧盟”收官款项","subtitle":"Commission disburses more than €33 billion in final payments to Italy, Romania and Slovakia, closing a landmark chapter in Europe's recovery and transformation (IP/26/2892)","page":"policies"},{"id":"EC-TRADE-2026-WTO-DAIRY","date":"2026-12-21","side":"EU","title":"欧委会就中国对欧盟乳制品征收反补贴终裁税在世贸组织发起争端磋商请求","subtitle":"Commission launches WTO dispute against China’s imposition of definitive countervailing duties on dairy","page":"policies"},{"id":"MERICS-2026-BATTERY-COMMENT","date":"2026-12-21","side":"EU","title":"MERICS评论：《从规划到动力电池：中国进一步巩固电池技术全球主导地位》","subtitle":"From plan to power packs: China moves to cement its dominance in battery technology","page":"library"},{"id":"EC-TRADE-2026-IMPORT-SURGES","date":"2026-12-18","side":"EU","title":"欧盟贸易监测报告：进口激增对欧盟产业的压力及防御响应","subtitle":"EU industry under growing pressure from import surges","page":"policies"},{"id":"MOFCOM-2026-EU-ROUNDTABLE","date":"2026-12-17","side":"CN","title":"中国商务部副部长凌激主持召开欧盟企业圆桌会","subtitle":"商务部副部长凌激主持召开欧盟企业圆桌会","page":"policies"},{"id":"ECB-MP-20261217","date":"2026-12-17","side":"EU","title":"欧洲央行管理委员会2026年12月17日货币政策决议（基准利率上调25个基点）","subtitle":"Monetary policy decisions (17 December 2026)","page":"policies"},{"id":"EC-TRADE-2026-WELDING-WIRE-CN","date":"2026-12-17","side":"EU","title":"欧委会对原产于中国的硅锰焊丝进口采取贸易防御反倾销措施","subtitle":"Commission acts against imports of silico-manganese welding wire from China","page":"policies"},{"id":"BRUEGEL-2026-HOW-ENSURE-EUROPEAN-ENERGY-SECUR","date":"2026-12-16","side":"EU","title":"布鲁盖尔研究报告：《超越危机应急：如何制度性保障欧洲能源安全》","subtitle":"How to ensure European energy security beyond the current crisis","page":"library"},{"id":"EC-PC-STATEMENT_26_2925","date":"2026-12-23","side":"EU","title":"欧委会主席、欧洲理事会主席与法德意波英七方领导人年末联合声明","subtitle":"Statement by the President of the European Commission, the President of the European Council, the President of France, the Chancellor of Germany, the President of the Council of Ministers of Italy, and the Prime Ministers of Poland and the United Kingdom (STATEMENT/26/2925)","page":"policies"}],"latest6":[{"id":"EC-PC-STATEMENT_26_2928","date":"2026-12-28","side":"EU","title":"欧盟委员会主席冯德莱恩关于古巴局势的声明","subtitle":"Statement by President von der Leyen on Cuba (STATEMENT/26/2928)","page":"policies"},{"id":"EC-PC-IP_26_2892","date":"2026-12-28","side":"EU","title":"欧委会向意大利、罗马尼亚等成员国拨付逾330亿欧元“下一代欧盟”收官款项","subtitle":"Commission disburses more than €33 billion in final payments to Italy, Romania and Slovakia, closing a landmark chapter in Europe's recovery and transformation (IP/26/2892)","page":"policies"},{"id":"EC-TRADE-2026-WTO-DAIRY","date":"2026-12-21","side":"EU","title":"欧委会就中国对欧盟乳制品征收反补贴终裁税在世贸组织发起争端磋商请求","subtitle":"Commission launches WTO dispute against China’s imposition of definitive countervailing duties on dairy","page":"policies"},{"id":"MERICS-2026-BATTERY-COMMENT","date":"2026-12-21","side":"EU","title":"MERICS评论：《从规划到动力电池：中国进一步巩固电池技术全球主导地位》","subtitle":"From plan to power packs: China moves to cement its dominance in battery technology","page":"library"},{"id":"EC-TRADE-2026-IMPORT-SURGES","date":"2026-12-18","side":"EU","title":"欧盟贸易监测报告：进口激增对欧盟产业的压力及防御响应","subtitle":"EU industry under growing pressure from import surges","page":"policies"},{"id":"MOFCOM-2026-EU-ROUNDTABLE","date":"2026-12-17","side":"CN","title":"中国商务部副部长凌激主持召开欧盟企业圆桌会","subtitle":"商务部副部长凌激主持召开欧盟企业圆桌会","page":"policies"}],"themes":[{"name":"法律版本","count":870},{"name":"Press Corner","count":803},{"name":"知识产权","count":746},{"name":"欧洲各国知识产权法律","count":726},{"name":"欧洲法律","count":506},{"name":"官方溯源","count":422},{"name":"会议纪要","count":416},{"name":"全体会议","count":416}],"sectors":[{"name":"C26","count":30},{"name":"C20","count":26},{"name":"C30","count":25},{"name":"C39","count":25},{"name":"C24","count":23},{"name":"I65","count":23},{"name":"C27","count":21},{"name":"L72","count":20},{"name":"P84","count":18},{"name":"C35","count":17},{"name":"F51","count":17},{"name":"I64","count":17}]};</script>
 <script>window.CEA_BRAND_INLINE="data:image/webp;base64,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";</script>
-<script src="assets/site.js?v=20261230-perf2" defer></script>
-<script src="assets/home.js?v=20261230-perf2" defer></script>
-<script src="assets/telemetry.js?v=20261221-an3" defer></script>
+<script src="assets/site.js?v=20261231-fast1" defer></script>
+<script>window.addEventListener("DOMContentLoaded",function(){if(!window.Site)return;
+/* 首页只消费预计算摘要，避免下载与解析全量档案。 */
+(function () {
+  'use strict';
+  var esc = Site.escapeHTML;
+  var summary = typeof ARCHIVE_SUMMARY !== 'undefined' ? ARCHIVE_SUMMARY : null;
+  if (!summary) return;
+  var policies = summary.policies;
+  var library = summary.library;
+  var latestDate = summary.latestDate;
+
+  Site.initHeader('home');
+  Site.initFooter({
+    stats: '政策 ' + policies.total + ' 条（EU ' + policies.EU + ' / CN ' + policies.CN + (policies.INTL ? ' / INTL ' + policies.INTL : '') + '）· 文献 ' + library.total + ' 条',
+    latestYear: latestDate
+  });
+  document.getElementById('hero-search-icon').innerHTML = Site.icon('search');
+
+  var indexStats = [
+    { num: policies.total, lbl: '政策索引' },
+    { num: library.total, lbl: '文献档案' },
+    { num: library.collections.length, lbl: '文献专题' },
+    { num: latestDate.slice(5).replace('-', '.'), lbl: '最近收录 ' + latestDate.slice(0, 4) }
+  ];
+  document.getElementById('index-stats').innerHTML = indexStats.map(function (s) {
+    return '<div class="index-stat"><div class="num">' + esc(String(s.num)) + '</div><div class="lbl">' + esc(s.lbl) + '</div></div>';
+  }).join('');
+
+  var maxCount = Math.max(1, Math.max.apply(null, policies.years.map(function (d) { return Math.max(d.EU, d.CN); })));
+  var yearlyEl = document.getElementById('yearly-chart');
+  if (yearlyEl) {
+    yearlyEl.innerHTML = policies.years.map(function (d) {
+      return '<div class="yearly-row">' +
+        '<a class="y-label" href="policies.html?year=' + esc(d.year) + '">' + esc(d.year) + '</a>' +
+        '<div class="yearly-bars">' +
+          '<a class="yearly-bar-link" href="policies.html?year=' + esc(d.year) + '&side=EU" aria-label="' + esc(d.year) + ' 年 EU 政策 ' + d.EU + ' 条">' +
+            '<div class="yearly-bar" style="--w:' + (d.EU / maxCount * 100).toFixed(1) + '%"></div></a>' +
+          '<a class="yearly-bar-link" href="policies.html?year=' + esc(d.year) + '&side=CN" aria-label="' + esc(d.year) + ' 年 CN 政策 ' + d.CN + ' 条">' +
+            '<div class="yearly-bar cn" style="--w:' + (d.CN / maxCount * 100).toFixed(1) + '%"></div></a>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  var dataKpisEl = document.getElementById('data-feature-kpis');
+  if (dataKpisEl) {
+    dataKpisEl.innerHTML = [
+      { num: policies.total, lbl: '政策记录' },
+      { num: library.total, lbl: '文献档案' },
+      { num: library.collections.length, lbl: '研究专题' }
+    ].map(function (k) {
+      return '<div class="df-kpi"><span class="df-num">' + esc(String(k.num)) + '</span><span class="df-lbl">' + esc(k.lbl) + '</span></div>';
+    }).join('');
+  }
+
+  if (!Site.reduceMotion && 'requestAnimationFrame' in window) {
+    var numNodes = document.querySelectorAll('.index-stat .num, .df-kpi .df-num');
+    Array.prototype.forEach.call(numNodes, function (node) {
+      var raw = (node.textContent || '').trim();
+      if (!/^\d+$/.test(raw)) return;
+      var target = parseInt(raw, 10);
+      if (target < 10) return;
+      var start = performance.now();
+      var dur = 680;
+      node.textContent = '0';
+      function tick(now) {
+        var p = Math.min(1, (now - start) / dur);
+        var eased = 1 - Math.pow(1 - p, 3);
+        node.textContent = String(Math.round(target * eased));
+        if (p < 1) requestAnimationFrame(tick);
+        else node.textContent = raw;
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+
+  var seenLatest = {};
+  var uniqueLatest = summary.latest.filter(function (d) {
+    var k = d.date + '|' + d.title;
+    if (seenLatest[k]) return false;
+    seenLatest[k] = true;
+    return true;
+  });
+  document.getElementById('latest-list').innerHTML = uniqueLatest.map(function (d) {
+    var badgeClass = d.side === 'EU' ? 'badge-eu' : d.side === 'CN' ? 'badge-cn' : 'badge-src';
+    return '<li><a class="latest-item" href="' + d.page + '.html?id=' + encodeURIComponent(d.id) + '">' +
+      '<span class="li-date">' + esc(Site.formatDate(d.date)) + '</span>' +
+      '<span class="row-badge-slot"><span class="badge ' + badgeClass + '">' + esc(d.side) + '</span></span>' +
+      '<span><span class="li-title">' + esc(d.title) + '</span>' +
+      '<span class="li-sub">' + esc(d.subtitle || '') + '</span></span></a></li>';
+  }).join('');
+
+  document.getElementById('coll-grid').innerHTML = library.collections.map(function (d) {
+    return '<a class="coll-cell" href="library.html?coll=' + esc(d.no) + '">' +
+      '<span class="coll-no">专题 ' + esc(d.no) + '</span><h3>' + esc(d.name) + '</h3>' +
+      '<span class="coll-count">' + d.count + ' 条文献</span><span class="coll-arrow">进入专题 →</span></a>';
+  }).join('');
+
+  /* CIA 风格极简首屏轮播：支持箭头、底栏切换、键盘左右键、触摸/鼠标滑动与按需加载 */
+  (function initHeroCarousel() {
+    var root = document.getElementById('hero-carousel');
+    if (!root) return;
+    var slides = Array.prototype.slice.call(root.querySelectorAll('.hc-slide'));
+    var dots = Array.prototype.slice.call(root.querySelectorAll('.hc-dot'));
+    var prevBtn = document.getElementById('hc-prev');
+    var nextBtn = document.getElementById('hc-next');
+    if (slides.length < 2) return;
+
+    function bindImgReveal(imgEl) {
+      if (!imgEl || imgEl.getAttribute('data-reveal-bound') === '1') return;
+      imgEl.setAttribute('data-reveal-bound', '1');
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        imgEl.classList.add('is-loaded');
+        return;
+      }
+      var retried = false;
+      imgEl.addEventListener('load', function () {
+        imgEl.classList.add('is-loaded');
+      });
+      imgEl.addEventListener('error', function () {
+        if (retried) return;
+        var src = imgEl.getAttribute('src');
+        if (!src) return;
+        retried = true;
+        setTimeout(function () {
+          var sep = src.indexOf('?') === -1 ? '?' : '&';
+          imgEl.setAttribute('src', src + sep + 'r=1');
+        }, 700);
+      });
+    }
+
+    slides.forEach(function (s) {
+      var im = s.querySelector('img');
+      if (im) bindImgReveal(im);
+    });
+
+    function hydrateSlide(slideEl) {
+      if (!slideEl || slideEl.getAttribute('data-hydrated') === '1') return;
+      var srcEl = slideEl.querySelector('source[data-srcset]');
+      if (srcEl) {
+        srcEl.setAttribute('srcset', srcEl.getAttribute('data-srcset'));
+        srcEl.removeAttribute('data-srcset');
+      }
+      var imgEl = slideEl.querySelector('img[data-src]');
+      if (imgEl) {
+        bindImgReveal(imgEl);
+        imgEl.decoding = 'async';
+        imgEl.setAttribute('src', imgEl.getAttribute('data-src'));
+        imgEl.removeAttribute('data-src');
+        if (imgEl.decode) imgEl.decode().then(function () { imgEl.classList.add('is-loaded'); }).catch(function () {});
+      }
+      slideEl.setAttribute('data-hydrated', '1');
+    }
+
+    function hydrateAround(index) {
+      hydrateSlide(slides[index]);
+      hydrateSlide(slides[(index + 1) % slides.length]);
+    }
+
+    var cur = 0;
+    var timer = null;
+    var paused = false;
+
+    function go(nextIdx) {
+      var idx = (nextIdx + slides.length) % slides.length;
+      if (idx === cur) return;
+      hydrateAround(idx);
+      slides[cur].classList.remove('is-active');
+      slides[cur].setAttribute('aria-hidden', 'true');
+      dots[cur].classList.remove('is-active');
+      dots[cur].setAttribute('aria-selected', 'false');
+
+      cur = idx;
+      var active = slides[cur];
+      hydrateSlide(active);
+      active.classList.add('is-active');
+      active.setAttribute('aria-hidden', 'false');
+      dots[cur].classList.add('is-active');
+      dots[cur].setAttribute('aria-selected', 'true');
+    }
+
+    function stop() {
+      if (timer) { clearInterval(timer); timer = null; }
+    }
+    function start() {
+      stop();
+      if (paused || Site.reduceMotion || document.hidden) return;
+      timer = setInterval(function () { go(cur + 1); }, 6500);
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { go(cur - 1); start(); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { go(cur + 1); start(); });
+    dots.forEach(function (dot) {
+      dot.addEventListener('click', function () {
+        var to = parseInt(dot.getAttribute('data-to'), 10);
+        if (!isNaN(to)) { go(to); start(); }
+      });
+    });
+
+    root.addEventListener('mouseenter', function () { paused = true; stop(); });
+    root.addEventListener('mouseleave', function () { paused = false; start(); });
+    root.addEventListener('focusin', function () { paused = true; stop(); });
+    root.addEventListener('focusout', function () { paused = false; start(); });
+    root.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); start(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); go(cur + 1); start(); }
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stop(); else start();
+    });
+
+    var startX = null;
+    root.addEventListener('touchstart', function (e) {
+      startX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
+    }, { passive: true });
+    root.addEventListener('touchend', function (e) {
+      if (startX === null) return;
+      var endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : startX;
+      var dx = endX - startX;
+      startX = null;
+      if (Math.abs(dx) > 48) { go(dx < 0 ? cur + 1 : cur - 1); start(); }
+    }, { passive: true });
+
+    // Silently upgrade Slide 1 from instant inline preview to full 1280px HD on desktop/tablet
+    var firstImg = slides[0].querySelector('img');
+    var hdSrc = firstImg && firstImg.getAttribute('data-hd-src');
+    if (hdSrc && window.matchMedia && window.matchMedia('(min-width: 721px)').matches) {
+      var hd = new Image();
+      hd.decoding = 'async';
+      hd.onload = function () {
+        if (hd.naturalWidth > 0) firstImg.src = hdSrc;
+      };
+      hd.src = hdSrc;
+    }
+
+    var warmed = false;
+    function warmNext() {
+      if (warmed) return;
+      warmed = true;
+      hydrateAround(cur);
+    }
+    setTimeout(warmNext, 350);
+
+    start();
+  })();
+
+  /* 避免在首页加载后立即批量下载全部文献/政策分片抢占图片带宽；改为仅在空闲时轻量预热清单 */
+  function warmManifest() {
+    var conn = navigator.connection;
+    if (!window.fetch) return;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ''))) return;
+    fetch('data/manifest.json', { cache: 'default', priority: 'low' }).catch(function () {});
+  }
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if ('requestIdleCallback' in window) requestIdleCallback(warmManifest, { timeout: 2500 });
+      else warmManifest();
+    }, 1500);
+  }, { once: true });
+})();
+});</script>
 </body>
 </html>

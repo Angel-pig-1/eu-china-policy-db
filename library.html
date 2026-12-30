@@ -31,7 +31,7 @@
 <link rel="dns-prefetch" href="//github.com"><link rel="preconnect" href="https://github.com" crossorigin></head>
 <body class="page-app page-library">
 <a class="skip-link" href="#main">跳至主要内容</a>
-<div id="site-header"></div>
+<div id="site-header" class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="CEA 中欧档案，返回首页"><img class="brand-mark" src="assets/brand-color-128.webp" alt="" width="60" height="60" loading="eager" decoding="sync"><span class="brand-text"><span class="brand-name">CEA</span><span class="brand-sub">中欧档案</span></span></a><nav class="main-nav" aria-label="主导航"><ul><li><a class="nav-link" href="index.html"><span>首页</span></a></li><li><a class="nav-link" href="policies.html"><span>政策库</span></a></li><li><a class="nav-link" href="library.html" aria-current="page"><span>文献库</span></a></li><li><a class="nav-link" href="stats.html"><span>数据总览</span></a></li><li><a class="nav-link" href="about.html"><span>关于</span></a></li><li><a class="nav-link" href="director.html"><span>中心主任</span></a></li></ul></nav><form class="header-search" action="policies.html" method="get" role="search"><input type="search" name="q" placeholder="搜索档案" aria-label="站内政策检索" enterkeyhint="search"><button type="submit" aria-label="提交检索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button></form><div class="header-actions"><button type="button" class="icon-btn menu-btn" data-menu-toggle aria-expanded="false" aria-controls="mobile-menu" aria-label="打开菜单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.5 7h17M3.5 12h17M3.5 17h17"/></svg></button></div></div><div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div><div class="cea-nav-progress" aria-hidden="true"></div></div>
 
 <main id="main" class="app">
   <div class="app-head">
@@ -116,13 +116,12 @@ window.LIBRARY_SHARDS={"01":["data/lib/01-1.json.gz?v=677be373e8","data/lib/01-2
 window.LIBRARY_FALLBACK=['library_data.js?v=0e8f804cda','era_data.js?v=0e8f804cda','longterm_data.js?v=0e8f804cda','leadership_data.js?v=0e8f804cda','country_data.js?v=0e8f804cda'];
 </script>
 <script>(function(){var p=new URLSearchParams(location.search),c=p.get('coll')||'02',u=window.LIBRARY_SHARDS[c]||window.LIBRARY_SHARDS['02'];if(u){(Array.isArray(u)?u:[u]).forEach(function(h){var l=document.createElement('link');l.rel='preload';l.as='fetch';l.href=h;l.crossOrigin='anonymous';document.head.appendChild(l);});}var images={'01':'european-parliament.webp','02':'eu-flags.webp','03':'eu-china-summit-2025.webp','04':'eu-china-summit-2025.webp','05':'research-library.webp','06':'research-library.webp','07':'europa-building.webp','08':'european-parliament.webp','09':'europa-building.webp'},widths={'01':800,'02':1080,'03':1600,'04':1600,'05':800,'06':800,'07':960,'08':800,'09':960},name=images[c];if(name){var base='assets/photos/'+name.replace(/\.webp$/,''),set=base+'-640.webp 640w, assets/photos/'+name+' '+widths[c]+'w';if(widths[c]>960&&c!=='07'&&c!=='09')set=base+'-640.webp 640w, '+base+'-960.webp 960w, assets/photos/'+name+' '+widths[c]+'w';var img=document.createElement('link');img.rel='preload';img.as='image';img.href='assets/photos/'+name;img.setAttribute('imagesrcset',set);img.setAttribute('imagesizes','100vw');document.head.appendChild(img);}})();</script>
-<script src="assets/site.js?v=20261230-perf2"></script>
+<script src="assets/site.js?v=20261231-fast1"></script>
 <script src="assets/library_preview.js?v=20261230-relfix1" defer></script>
 <script src="assets/library_shell.js?v=20261230-perf2" defer></script>
 <link rel="preload" href="assets/library.js?v=20261230-perf2" as="script">
 <script src="assets/library_loader.js?v=20261230-perf2" defer></script>
 <script src="assets/search.js?v=20261228-or1"></script>
-<script src="assets/telemetry.js?v=20261221-an3" defer></script>
 <script>
 window.addEventListener('DOMContentLoaded', function () {
   var countEl = document.getElementById('result-count');
