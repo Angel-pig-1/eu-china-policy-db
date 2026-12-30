@@ -697,7 +697,7 @@
 
   mobileQuery.addEventListener('change', function () {
     syncDetailMode();
-    observeListSentinel();
+    if (typeof observeListSentinel === 'function') observeListSentinel();
   });
   Site.enableSwipeDismiss(elDetail, { axis: 'y', onDismiss: requestCloseDetail });
 

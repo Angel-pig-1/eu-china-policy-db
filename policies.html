@@ -113,7 +113,7 @@ window.POLICY_BUNDLE_URL='data/policies.json.gz?v=8cbcb14a21';
 window.POLICY_FALLBACK=["data.js?v=8cbcb14a21","legal_data.js?v=8cbcb14a21","leadership_data.js?v=8cbcb14a21","policy_data.js?v=8cbcb14a21"];
 </script>
 <link rel="preload" href="data/policies/DATA.json.gz?v=1edd70c3db" as="fetch" crossorigin><link rel="preload" href="data/policies/POLICY_ARCHIVE_02.json.gz?v=cf156fa352" as="fetch" crossorigin>
-<link rel="preload" href="assets/policies.js?v=20261230-relfix1" as="script">
+<link rel="preload" href="assets/policies.js?v=20261230-relfix2" as="script">
 <script src="assets/site.js?v=20261230-perf2"></script>
 <script src="assets/search.js?v=20261228-or1"></script>
 <script src="assets/policy_loader.js?v=20261230-perf2"></script>
@@ -129,7 +129,7 @@ window.POLICY_FALLBACK=["data.js?v=8cbcb14a21","legal_data.js?v=8cbcb14a21","lea
     }).join('');
   }
   PolicyData.load().then(function () {
-    return PolicyData.loadScript('assets/policies.js?v=20261230-relfix1');
+    return PolicyData.loadScript('assets/policies.js?v=20261230-relfix2');
   }).then(function () {
     var rail = document.getElementById('policy-facet-rail');
     var selSort = document.getElementById('f-sort');
