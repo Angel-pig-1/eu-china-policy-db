@@ -1,6 +1,6 @@
 {
-  "libTotal": 8769,
-  "libVersion": "f66983b7d7",
+  "libTotal": 8813,
+  "libVersion": "1493685f6c",
   "shards": {
     "01": {
       "file": [
@@ -14,13 +14,13 @@
     },
     "02": {
       "file": [
-        "data/lib/02-1.json.gz?v=2b9f1a3035",
-        "data/lib/02-2.json.gz?v=7f1a13a163"
+        "data/lib/02-1.json.gz?v=d229498c07",
+        "data/lib/02-2.json.gz?v=3038c5f225"
       ],
-      "count": 1234,
+      "count": 1268,
       "name": "官方政策文件",
-      "bytes": 142866,
-      "v": "ee38f98d89"
+      "bytes": 144471,
+      "v": "8b65a317ec"
     },
     "03": {
       "file": "data/lib/03.json.gz?v=d3197c9a37",
@@ -52,13 +52,13 @@
     },
     "07": {
       "file": [
-        "data/lib/07-1.json.gz?v=27bca229d2",
-        "data/lib/07-2.json.gz?v=43a2c6ba71"
+        "data/lib/07-1.json.gz?v=aad198829e",
+        "data/lib/07-2.json.gz?v=13815a93b4"
       ],
-      "count": 1824,
+      "count": 1834,
       "name": "智库报告与社会评论",
-      "bytes": 198009,
-      "v": "c2bd10d002"
+      "bytes": 216003,
+      "v": "dd547753b2"
     },
     "08": {
       "file": [
@@ -105,10 +105,10 @@
       "v": "08143090c9"
     },
     "POLICY_ARCHIVE_02": {
-      "file": "data/policies/POLICY_ARCHIVE_02.json.gz?v=418b7364ef",
-      "count": 1185,
-      "bytes": 134647,
-      "v": "418b7364ef"
+      "file": "data/policies/POLICY_ARCHIVE_02.json.gz?v=7891db3c00",
+      "count": 1219,
+      "bytes": 138245,
+      "v": "7891db3c00"
     },
     "POLICY_ARCHIVE_03": {
       "file": "data/policies/POLICY_ARCHIVE_03.json.gz?v=796279c0e3",
@@ -123,6 +123,6 @@
       "v": "d4d79c75a8"
     }
   },
-  "policiesVersion": "632b0ac9d9",
-  "policiesTotal": 4237
+  "policiesVersion": "8cbcb14a21",
+  "policiesTotal": 4271
 }

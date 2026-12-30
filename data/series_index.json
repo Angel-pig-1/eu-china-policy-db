@@ -1,24 +1,26 @@
 {
   "version": "2026-12-30",
-  "totalSeries": 25,
-  "totalItems": 334,
-  "orderingFramework": {
-    "tiers": [
-      "制度规则 (88-100)",
-      "战略纲领 (80-99)",
-      "年度评估 (82-90)",
-      "动态政策 (55-65)"
-    ],
-    "axes": [
-      "财政与主权债务",
-      "防务与再军事化",
-      "工业竞争与经济安全",
-      "区域传导与中东欧转型",
-      "中欧关系与多边治理"
-    ],
-    "rule": "displayRank DESC, date DESC"
-  },
+  "totalSeries": 28,
+  "totalItems": 359,
   "series": [
+    {
+      "seriesId": "DE-BUNDESBANK-AR",
+      "seriesName": "德国联邦银行年度报告系列",
+      "count": 7,
+      "yearFrom": "2017",
+      "yearTo": "2023",
+      "collection": "02",
+      "analyticalAxis": "财政与主权债务",
+      "ids": [
+        "DE-BUNDESBANK-AR-2022",
+        "DE-BUNDESBANK-AR-2021",
+        "DE-BUNDESBANK-AR-2020",
+        "DE-BUNDESBANK-AR-2019",
+        "DE-BUNDESBANK-AR-2018",
+        "DE-BUNDESBANK-AR-2017",
+        "DE-BUNDESBANK-AR-2016"
+      ]
+    },
     {
       "seriesId": "DE-GOV-DECLARATION",
       "seriesName": "德国政府声明",
@@ -42,6 +44,46 @@
         "DE-GOV-DECL-2012-06-27",
         "DE-GOV-DECL-2011-06-09",
         "DE-GOV-DECL-2010-05-19"
+      ]
+    },
+    {
+      "seriesId": "ECB-ECONOMIC-BULLETIN",
+      "seriesName": "欧洲中央银行《经济公报》系列",
+      "count": 1,
+      "yearFrom": "2026",
+      "yearTo": "2026",
+      "collection": "02",
+      "analyticalAxis": "财政与主权债务",
+      "ids": [
+        "ECB-EB-2026-06"
+      ]
+    },
+    {
+      "seriesId": "ECB-FSR",
+      "seriesName": "欧洲中央银行《金融稳定评估》系列",
+      "count": 17,
+      "yearFrom": "2018",
+      "yearTo": "2026",
+      "collection": "02",
+      "analyticalAxis": "财政与主权债务",
+      "ids": [
+        "ECB-FSR-2026-05",
+        "ECB-FSR-2025-11",
+        "ECB-FSR-2025-05",
+        "ECB-FSR-2024-11",
+        "ECB-FSR-2024-05",
+        "ECB-FSR-2023-11",
+        "ECB-FSR-2023-05",
+        "ECB-FSR-2022-11",
+        "ECB-FSR-2022-05",
+        "ECB-FSR-2021-11",
+        "ECB-FSR-2021-05",
+        "ECB-FSR-2020-11",
+        "ECB-FSR-2020-05",
+        "ECB-FSR-2019-11",
+        "ECB-FSR-2019-05",
+        "ECB-FSR-2018-11",
+        "ECB-FSR-2018-05"
       ]
     },
     {
