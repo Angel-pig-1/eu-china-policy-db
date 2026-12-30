@@ -99,7 +99,7 @@
 
   function loadRemainingShards(shards, skipColl) {
     if (fullPromise) return fullPromise;
-    var keys = Object.keys(shards).filter(function (k) { return k !== skipColl; });
+    var skipMap = (typeof skipColl === 'object' && skipColl) ? skipColl : (skipColl ? (function(){ var o={}; o[skipColl]=1; return o; })() : {}); var keys = Object.keys(shards).filter(function (k) { return !skipMap[k]; });
     if (!keys.length) {
       fullLoaded = true;
       return Promise.resolve(window.LIB || []);
@@ -137,18 +137,29 @@
         var params = new URLSearchParams(location.search);
         var coll = params.get('coll');
         var hasFilter = !!(params.get('id') || params.get('q') || params.get('side') || params.get('cat') || params.get('type') || params.get('year'));
-        var primaryColl = (coll && coll !== 'all' && shards[coll]) ? coll : (!hasFilter && shards['01'] ? '01' : null);
+        var primaryColl = (coll && coll !== 'all' && shards[coll]) ? coll : null;
         if (primaryColl) {
-          /* 分片极速首屏：仅下载当前压缩分片，立即进入完全可交互状态 */
+          /* 单专题极速首屏：仅下载当前压缩分片 */
           var primary = await loadShard(shards[primaryColl], false);
           assignGlobals(primary);
           document.documentElement.dataset.libraryReady = 'true';
           document.documentElement.dataset.libraryPartial = 'true';
           window.dispatchEvent(new CustomEvent('libraryready', { detail: { total: primary.length, partial: true, coll: primaryColl } }));
-          /* 浏览器空闲后以最多两个并发补全其余分片 */
-          var idle = window.requestIdleCallback || function (cb) { return setTimeout(cb, 1200); };
-          idle(function () { loadRemainingShards(shards, primaryColl); }, { timeout: 2500 });
+          var idle = window.requestIdleCallback || function (cb) { return setTimeout(cb, 800); };
+          idle(function () { loadRemainingShards(shards, primaryColl); }, { timeout: 1800 });
           return { partial: true, coll: primaryColl };
+        }
+        if (!hasFilter && shards['02'] && shards['01']) {
+          /* 全部专题首屏：并行预载核心 02（官方政策与一揽子/里程碑）与 01（法律法规），确保学理置顶立刻可见 */
+          var topPair = await Promise.all([loadShard(shards['02'], false), loadShard(shards['01'], false)]);
+          var primaryPair = topPair[0].concat(topPair[1]);
+          assignGlobals(primaryPair);
+          document.documentElement.dataset.libraryReady = 'true';
+          document.documentElement.dataset.libraryPartial = 'true';
+          window.dispatchEvent(new CustomEvent('libraryready', { detail: { total: primaryPair.length, partial: true, coll: 'all' } }));
+          var idleAll = window.requestIdleCallback || function (cb) { return setTimeout(cb, 400); };
+          idleAll(function () { loadRemainingShards(shards, {'01': 1, '02': 1}); }, { timeout: 1200 });
+          return { partial: true, coll: 'all' };
         }
         /* 全量模式：9 个分片通过 HTTP/2 并行下载（复用已缓存分片） */
         var allKeys = Object.keys(shards);
