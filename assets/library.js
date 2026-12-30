@@ -676,7 +676,7 @@
           (d.inst ? '<div class="detail-meta-cell"><dt>机构 / 来源</dt><dd>' + esc(d.inst) + '</dd></div>' : '') +
           (d.cat ? '<div class="detail-meta-cell"><dt>类目</dt><dd>' + esc(d.cat) + '</dd></div>' : '') +
         '</dl>' +
-        '<section class="detail-section detail-summary" id="detail-summary"' + (d.summaryZh ? '' : ' hidden') + '><h3>' + (d.summaryBasis === 'original' ? '内容摘要' : '编目摘要') + '</h3><p>' + esc(d.summaryZh || '') + '</p></section>' +
+        '<section class="detail-section detail-summary" id="detail-summary"' + ((d.summaryZh || d.summ) ? '' : ' hidden') + '><h3>' + (d.summaryBasis === 'original' ? '内容摘要' : '编目摘要') + '</h3><p>' + esc(d.summaryZh || d.summ || '') + '</p></section>' +
         (tags ? '<div class="detail-section"><div class="detail-tags-block"><div class="detail-tags-row"><span class="detail-tags-label">标签</span>' + tags + '</div></div></div>' : '') +
         '<section class="detail-section related-section" id="related-docs" aria-label="关联文献" hidden></section>' +
       '</div>' +
@@ -830,7 +830,9 @@
     syncSelectedRows();
     currentItem = d;
     originalLoaded = false;
+    elDetailInner.classList.remove('is-entering');
     elDetailInner.innerHTML = detailHTML(d);
+    if (!Site.reduceMotion) { void elDetailInner.offsetWidth; elDetailInner.classList.add('is-entering'); }
     initTabs(d);
     if (userInitiated || new URLSearchParams(location.search).has('id')) loadRelated(d);
     else relatedVersion++;
@@ -983,12 +985,23 @@
     state.side = b.dataset.val;
     applyFilters();
   });
+  function renderLoadingSkeleton() {
+    elList.innerHTML = Array.from({ length: 8 }).map(function () {
+      return '<li class="skeleton-row"><span class="skeleton-line w-35"></span><span class="skeleton-line w-85"></span><span class="skeleton-line w-55"></span></li>';
+    }).join('');
+  }
   elColl.addEventListener('change', function () {
     state.coll = elColl.value;
     state.cat = 'all';
-    if (window.LibraryData && !window.LibraryData.isFull() && !LIB_ALL.some(function (d) { return state.coll === 'all' || d.coll === state.coll; })) {
-      elCount.textContent = '正在加载该专题…';
-      window.LibraryData.ensureFull().then(function () { fillCats(); applyFilters(); });
+    if (window.LibraryData && !window.LibraryData.isFull() && state.coll !== 'all' && !LIB_ALL.some(function (d) { return d.coll === state.coll; })) {
+      elCount.textContent = '正在极速加载专题 ' + state.coll + '…';
+      renderLoadingSkeleton();
+      var reqColl = state.coll;
+      var fn = window.LibraryData.ensureColl ? window.LibraryData.ensureColl(reqColl) : window.LibraryData.ensureFull();
+      fn.then(function (items) {
+        if (Array.isArray(items)) { rebuildIndexes(items); HAY = {}; TITLE_NORM = {}; }
+        if (state.coll === reqColl) { fillCats(); applyFilters(); }
+      });
       return;
     }
     fillCats();

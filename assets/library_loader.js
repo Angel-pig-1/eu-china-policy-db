@@ -50,7 +50,7 @@
         if (!response.ok) throw new Error('文献分片请求失败：' + response.status);
         var copy = response.clone();
         var bytes = new Uint8Array(await response.arrayBuffer());
-        if ('caches' in window) {
+        if ('caches' in window && !(navigator.serviceWorker && navigator.serviceWorker.controller)) {
           caches.open(BUNDLE_CACHE).then(function (cache) { return cache.put(url, copy); }).catch(function () {});
         }
         return bytes;
@@ -188,6 +188,33 @@
     return { partial: false };
   }
 
+
+  var collPromises = {};
+  function ensureColl(collKey) {
+    if (fullLoaded) return Promise.resolve(window.LIB || []);
+    if (!collKey || collKey === 'all') return ensureFull();
+    var existing = window.LIB || [];
+    for (var i = 0; i < existing.length; i++) {
+      if (existing[i].coll === collKey) return Promise.resolve(existing);
+    }
+    var shards = window.LIBRARY_SHARDS;
+    if (!shards || !shards[collKey]) return ensureFull();
+    if (collPromises[collKey]) return collPromises[collKey];
+    collPromises[collKey] = loadShard(shards[collKey], false).then(function (rows) {
+      var cur = window.LIB || [];
+      var seen = Object.create(null);
+      for (var j = 0; j < cur.length; j++) seen[cur[j].id] = 1;
+      var merged = cur.slice();
+      for (var k = 0; k < rows.length; k++) {
+        if (!seen[rows[k].id]) { seen[rows[k].id] = 1; merged.push(rows[k]); }
+      }
+      assignGlobals(merged);
+      window.dispatchEvent(new CustomEvent('librarycoll', { detail: { coll: collKey, items: merged } }));
+      return merged;
+    });
+    return collPromises[collKey];
+  }
+
   function isFull() { return fullLoaded; }
   function ensureFull() {
     if (fullLoaded) return Promise.resolve(window.LIB || []);
@@ -198,6 +225,7 @@
     load: load,
     loadScript: loadScript,
     isFull: isFull,
-    ensureFull: ensureFull
+    ensureFull: ensureFull,
+    ensureColl: ensureColl
   };
 })();

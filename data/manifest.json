@@ -1,6 +1,6 @@
 {
-  "libTotal": 10879,
-  "libVersion": "82b8045e69",
+  "libTotal": 10900,
+  "libVersion": "de3ebdd185",
   "shards": {
     "01": {
       "file": [
@@ -14,13 +14,13 @@
     },
     "02": {
       "file": [
-        "data/lib/02-1.json.gz?v=38c9a49713",
-        "data/lib/02-2.json.gz?v=c326734c1b"
+        "data/lib/02-1.json.gz?v=c2b031e998",
+        "data/lib/02-2.json.gz?v=512d49c080"
       ],
-      "count": 1733,
+      "count": 1740,
       "name": "官方政策文件",
-      "bytes": 185234,
-      "v": "312ecb09f3"
+      "bytes": 186875,
+      "v": "ab70dba4ff"
     },
     "03": {
       "file": "data/lib/03.json.gz?v=d3197c9a37",
@@ -31,13 +31,13 @@
     },
     "04": {
       "file": [
-        "data/lib/04-1.json.gz?v=26200bf157",
-        "data/lib/04-2.json.gz?v=aad0027223"
+        "data/lib/04-1.json.gz?v=b97eecbd06",
+        "data/lib/04-2.json.gz?v=0771f7c7c7"
       ],
-      "count": 1408,
+      "count": 1417,
       "name": "领导讲话与声明",
-      "bytes": 139995,
-      "v": "89123d634c"
+      "bytes": 141660,
+      "v": "31a169b957"
     },
     "05": {
       "file": "data/lib/05.json.gz?v=090e0e444b",
@@ -58,14 +58,14 @@
     },
     "07": {
       "file": [
-        "data/lib/07-1.json.gz?v=7b3ff05dbe",
-        "data/lib/07-2.json.gz?v=1c4ccb22cb",
-        "data/lib/07-3.json.gz?v=83c431f201"
+        "data/lib/07-1.json.gz?v=e95839066b",
+        "data/lib/07-2.json.gz?v=03372cd73a",
+        "data/lib/07-3.json.gz?v=02b5891a01"
       ],
-      "count": 2495,
+      "count": 2500,
       "name": "智库报告与社会评论",
-      "bytes": 298778,
-      "v": "9acd63a990"
+      "bytes": 300368,
+      "v": "ee5445b3ed"
     },
     "08": {
       "file": [
@@ -112,10 +112,10 @@
       "v": "08143090c9"
     },
     "POLICY_ARCHIVE_02": {
-      "file": "data/policies/POLICY_ARCHIVE_02.json.gz?v=8da73d34ff",
-      "count": 1684,
-      "bytes": 162848,
-      "v": "8da73d34ff"
+      "file": "data/policies/POLICY_ARCHIVE_02.json.gz?v=83c097441c",
+      "count": 1691,
+      "bytes": 163770,
+      "v": "83c097441c"
     },
     "POLICY_ARCHIVE_03": {
       "file": "data/policies/POLICY_ARCHIVE_03.json.gz?v=796279c0e3",
@@ -124,12 +124,12 @@
       "v": "796279c0e3"
     },
     "POLICY_ARCHIVE_04": {
-      "file": "data/policies/POLICY_ARCHIVE_04.json.gz?v=5d619f10d6",
-      "count": 1400,
-      "bytes": 134104,
-      "v": "5d619f10d6"
+      "file": "data/policies/POLICY_ARCHIVE_04.json.gz?v=4e0297c4e1",
+      "count": 1409,
+      "bytes": 134990,
+      "v": "4e0297c4e1"
     }
   },
-  "policiesVersion": "cacba630c0",
-  "policiesTotal": 5070
+  "policiesVersion": "a36d96d447",
+  "policiesTotal": 5086
 }

@@ -46,7 +46,7 @@
         if (!res.ok) throw new Error('请求失败 ' + res.status);
         var copy = res.clone();
         var buf = new Uint8Array(await res.arrayBuffer());
-        if ('caches' in window) {
+        if ('caches' in window && !(navigator.serviceWorker && navigator.serviceWorker.controller)) {
           caches.open(CACHE_NAME).then(function (c) { return c.put(url, copy); }).catch(function () {});
         }
         return buf;

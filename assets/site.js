@@ -344,9 +344,8 @@
     mount.querySelectorAll('.main-nav a').forEach(function (link) {
       var href = link.getAttribute('href');
       if (!href) return;
-      link.addEventListener('pointerenter', function () { prefetchNav(href); }, { once: true });
+      link.addEventListener('pointerenter', function (ev) { if (!ev || ev.pointerType !== 'touch') prefetchNav(href); }, { once: true });
       link.addEventListener('focus', function () { prefetchNav(href); }, { once: true });
-      link.addEventListener('touchstart', function () { prefetchNav(href); }, { once: true, passive: true });
       link.addEventListener('click', function () { document.body.classList.add('cea-nav-loading'); });
     });
     window.addEventListener('pageshow', function () { document.body.classList.remove('cea-nav-loading'); });
@@ -660,7 +659,7 @@
         });
       } else if (href.indexOf('library.html') !== -1) {
         var mColl = href.match(/[?&]coll=([0-9]{2})/);
-        var shardKey = mColl ? mColl[1] : '01';
+        var shardKey = mColl ? mColl[1] : '02';
         getManifest().then(function (m) {
           if (m && m.shards && m.shards[shardKey] && m.shards[shardKey].file) {
             var files = m.shards[shardKey].file;
