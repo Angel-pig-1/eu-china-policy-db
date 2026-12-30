@@ -45,20 +45,38 @@
 
   var COLL_ORDER = ['01', '02', '03', '04', '05', '06', '07', '08', '09'];
   var EVIDENCE_ORDER = {'01': 0, '02': 1, '03': 2, '04': 3, '07': 4, '05': 5, '06': 6, '08': 7, '09': 8};
+  var AXIS_ORDER = {'工业竞争与经济安全': 0, '财政与主权债务': 1, '防务与再军事化': 2, '区域传导与中东欧转型': 3, '中欧关系与多边治理': 4};
   function topicKey(d) { return String(d.cat || d.topic || d.collName || '其他').trim().toLowerCase(); }
   function genreRank(d) { var rank = EVIDENCE_ORDER[String(d.coll)]; return rank === undefined ? 99 : rank; }
+  function scholarlyScore(d) {
+    if (d.displayRank !== undefined && d.displayRank !== null) return Number(d.displayRank) || 0;
+    var title = String(d.title || '') + ' ' + String(d.originalTitle || '');
+    if (/DiversifyEU|多元化一揽子/i.test(title)) return 100;
+    if (d.coll === '01' && /Regulation|Directive|Treaty|条例|指令|条约|法案/i.test(title + ' ' + (d.legalType || ''))) return 89;
+    return 70 - genreRank(d) * 3;
+  }
+  function axisRank(d) { var r = AXIS_ORDER[d.analyticalAxis]; return r === undefined ? 9 : r; }
   function browseGroup(d) {
+    if (d.policyTier && d.analyticalAxis) return d.policyTier + ' · ' + d.analyticalAxis;
     if (d.coll === '01' || d.coll === '02') return (d.region || '国际与多边机制') + ' · ' + (d.jurisdiction || '未标明法域') + ' · ' + (d.legalType || d.type || '其他文件');
-    if (d.coll === '03' || d.coll === '04') return (d.region || '国际与多边机制') + ' · ' + (d.jurisdiction || d.inst || '未标明机构');
+    if (d.coll === '03' || d.coll === '04') return (d.region || '国际与多边机制') + ' · ' + (d.jurisdiction || '未标明机构');
     if (d.coll === '07') return String(d.inst || d.cat || d.topic || '其他研究');
     return String(d.cat || d.topic || d.collName || '其他主题');
   }
   var REGION_ORDER = {'欧盟机构': 0, '欧盟成员国': 1, '非欧盟欧洲': 2, '中国': 3, '国际与多边机制': 4};
   function browseRegionRank(d) { var rank = REGION_ORDER[d.region]; return rank === undefined ? 9 : rank; }
   function browseCompare(a, b) {
+    var scoreDiff = scholarlyScore(b) - scholarlyScore(a);
+    if (scoreDiff) return scoreDiff;
+    var axDiff = axisRank(a) - axisRank(b);
+    if (axDiff) return axDiff;
+    var dateDiff = compareDescDate(a, b);
+    if (dateDiff) return dateDiff;
     var rank = state.coll === 'all' ? genreRank(a) - genreRank(b) : 0;
-    var ga = browseGroup(a), gb = browseGroup(b);
-    return rank || (browseRegionRank(a) - browseRegionRank(b)) || cmpZh(ga, gb) || compareDescDate(a, b) || cmpZh(a.title || '', b.title || '');
+    if (rank) return rank;
+    var regDiff = browseRegionRank(a) - browseRegionRank(b);
+    if (regDiff) return regDiff;
+    return cmpZh(a.title || '', b.title || '');
   }
   var COLL_DEFS = {};
   var TOTAL_EXPECTED = (window.LIBRARY_PREVIEW && window.LIBRARY_PREVIEW.total) || LIB_ALL.length;
@@ -216,7 +234,7 @@
   }
   fillScopeControls();
   fillSelect(elSort, [
-    { v: 'topic', t: '分类整理（推荐）' },
+    { v: 'topic', t: '学理层级 · 重要性（推荐）' },
     { v: 'desc', t: '日期 ↓ 新→旧' },
     { v: 'asc', t: '日期 ↑ 旧→新' },
     { v: 'title', t: '标题字母' }

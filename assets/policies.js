@@ -49,7 +49,17 @@
   function policyTopic(d) {
     return String((d.themes && d.themes[0]) || d.archiveType || d.backgroundZh || d.background || '其他政策').trim().toLowerCase();
   }
+  var AXIS_ORDER = {'工业竞争与经济安全': 0, '财政与主权债务': 1, '防务与再军事化': 2, '区域传导与中东欧转型': 3, '中欧关系与多边治理': 4};
+  function scholarlyScore(d) {
+    if (d.displayRank !== undefined && d.displayRank !== null) return Number(d.displayRank) || 0;
+    var label = String(d.nameZh || d.cnLabel || d.name || '');
+    if (/DiversifyEU|多元化一揽子/i.test(label)) return 100;
+    if (d.source === 'core') return 90;
+    return 70 - policyGenre(d) * 3;
+  }
+  function axisRank(d) { var r = AXIS_ORDER[d.analyticalAxis]; return r === undefined ? 9 : r; }
   function browseGroup(d) {
+    if (d.policyTier && d.analyticalAxis) return d.policyTier + ' · ' + d.analyticalAxis;
     var coll = String(d.archiveCollection || '');
     if (coll === '01' || coll === '02') return (d.region || '国际与多边机制') + ' · ' + (d.jurisdiction || '未标明法域') + ' · ' + (d.legalType || d.archiveType || '其他文件');
     if (coll === '03' || coll === '04') return (d.region || '国际与多边机制') + ' · ' + (d.jurisdiction || '未标明机构');
@@ -58,9 +68,17 @@
   var REGION_ORDER = {'欧盟机构': 0, '欧盟成员国': 1, '非欧盟欧洲': 2, '中国': 3, '国际与多边机制': 4};
   function browseRegionRank(d) { var rank = REGION_ORDER[d.region]; return rank === undefined ? 9 : rank; }
   function browseCompare(a, b) {
-    var ga = browseGroup(a), gb = browseGroup(b);
-    return (policyGenre(a) - policyGenre(b)) || (browseRegionRank(a) - browseRegionRank(b)) || cmpZh(ga, gb) ||
-      (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)) || cmpZh(a.nameZh || a.name, b.nameZh || b.name);
+    var scoreDiff = scholarlyScore(b) - scholarlyScore(a);
+    if (scoreDiff) return scoreDiff;
+    var axDiff = axisRank(a) - axisRank(b);
+    if (axDiff) return axDiff;
+    var da = String(a.date || ''), db = String(b.date || '');
+    if (da !== db) return da < db ? 1 : -1;
+    var gDiff = policyGenre(a) - policyGenre(b);
+    if (gDiff) return gDiff;
+    var rDiff = browseRegionRank(a) - browseRegionRank(b);
+    if (rDiff) return rDiff;
+    return cmpZh(a.nameZh || a.name, b.nameZh || b.name);
   }
 
   /* ---------- DOM ---------- */
@@ -108,7 +126,7 @@
     { v: 'ext', t: '延伸收录' }
   ], 'all');
   fillSelect(elSort, [
-    { v: 'topic', t: '分类整理（推荐）' },
+    { v: 'topic', t: '学理层级 · 重要性（推荐）' },
     { v: 'desc', t: '日期 ↓ 新→旧' },
     { v: 'asc', t: '日期 ↑ 旧→新' },
     { v: 'title', t: '按标题排序' }
@@ -779,7 +797,7 @@
   });
 
   function resetFilters() {
-    state.q = ''; state.side = 'all'; state.coll = 'all'; state.year = 'all'; state.source = 'all'; state.jurisdiction = 'all'; state.legalType = 'all'; state.china = 'all'; state.sort = 'desc';
+    state.q = ''; state.side = 'all'; state.coll = 'all'; state.year = 'all'; state.source = 'all'; state.jurisdiction = 'all'; state.legalType = 'all'; state.china = 'all'; state.sort = 'topic';
     applyFilters();
   }
   btnReset.addEventListener('click', resetFilters);
@@ -857,7 +875,7 @@
 
   window.addEventListener('popstate', function () {
     closeDetail(true);
-    state.q = ''; state.side = 'all'; state.coll = 'all'; state.year = 'all'; state.source = 'all'; state.jurisdiction = 'all'; state.legalType = 'all'; state.china = 'all'; state.sort = 'desc';
+    state.q = ''; state.side = 'all'; state.coll = 'all'; state.year = 'all'; state.source = 'all'; state.jurisdiction = 'all'; state.legalType = 'all'; state.china = 'all'; state.sort = 'topic';
     state.selectedId = null; state.rows = [];
     fromURL();
     syncControls();

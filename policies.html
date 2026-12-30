@@ -112,7 +112,7 @@ window.POLICY_BUNDLE_URL='data/policies.json.gz?v=632b0ac9d9';
 window.POLICY_FALLBACK=["data.js?v=632b0ac9d9","legal_data.js?v=632b0ac9d9","leadership_data.js?v=632b0ac9d9","policy_data.js?v=632b0ac9d9"];
 </script>
 <link rel="preload" href="data/policies/DATA.json.gz?v=1edd70c3db" as="fetch" crossorigin><link rel="preload" href="data/policies/LEGAL.json.gz?v=ef0a048979" as="fetch" crossorigin><link rel="preload" href="data/policies/LEAD_POLICY.json.gz?v=3f7ece27b7" as="fetch" crossorigin><link rel="preload" href="data/policies/POLICY_ARCHIVE_01.json.gz?v=08143090c9" as="fetch" crossorigin><link rel="preload" href="data/policies/POLICY_ARCHIVE_02.json.gz?v=418b7364ef" as="fetch" crossorigin><link rel="preload" href="data/policies/POLICY_ARCHIVE_03.json.gz?v=796279c0e3" as="fetch" crossorigin><link rel="preload" href="data/policies/POLICY_ARCHIVE_04.json.gz?v=d4d79c75a8" as="fetch" crossorigin>
-<link rel="preload" href="assets/policies.js?v=20261227-facets1" as="script">
+<link rel="preload" href="assets/policies.js?v=20261230-scholar1" as="script">
 <script src="assets/site.js?v=20261229-imgfast1"></script>
 <script src="assets/search.js?v=20261228-or1"></script>
 <script src="assets/policy_loader.js?v=20261227-shards1"></script>
@@ -122,7 +122,7 @@ window.POLICY_FALLBACK=["data.js?v=632b0ac9d9","legal_data.js?v=632b0ac9d9","lea
   var countEl = document.getElementById('result-count');
   if (countEl) countEl.innerHTML = '<span class="sync-hint">正在加载政策库…</span>';
   PolicyData.load().then(function () {
-    return PolicyData.loadScript('assets/policies.js?v=20261227-facets1');
+    return PolicyData.loadScript('assets/policies.js?v=20261230-scholar1');
   }).then(function () {
     var rail = document.getElementById('policy-facet-rail');
     var selSort = document.getElementById('f-sort');

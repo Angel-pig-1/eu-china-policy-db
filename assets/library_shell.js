@@ -10,7 +10,15 @@
   var groups = coll === 'all' ? Object.keys(preview.collections).sort() : [coll];
   var rows = [];
   groups.forEach(function (key) { rows = rows.concat(preview.collections[key].rows); });
-  if (coll === 'all') rows = rows.slice(0, 24);
+  if (coll === 'all') {
+    rows.sort(function (a, b) {
+      var sa = a.displayRank || (a.coll === '01' ? 89 : 70), sb = b.displayRank || (b.coll === '01' ? 89 : 70);
+      if (sb !== sa) return sb - sa;
+      var da = String(a.date || ''), db = String(b.date || '');
+      return da < db ? 1 : (da > db ? -1 : 0);
+    });
+    rows = rows.slice(0, 24);
+  }
   var count = coll === 'all' ? preview.total : preview.collections[coll].count;
   var list = document.getElementById('result-list');
   document.getElementById('result-count').textContent = '结果 ' + count + ' / ' + preview.total + ' 条';
@@ -24,7 +32,7 @@
     return '<option value="' + esc(key) + '"' + (key === coll ? ' selected' : '') + '>' + esc(key + ' ' + c.name + '（' + c.count + '）') + '</option>';
   }).join('');
   ['f-cat', 'f-type', 'f-year'].forEach(function (id) { document.getElementById(id).innerHTML = '<option value="all">全部</option>'; });
-  document.getElementById('f-sort').innerHTML = '<option value="topic">分类别 · 分时间</option>';
+  document.getElementById('f-sort').innerHTML = '<option value="topic">学理层级 · 重要性（推荐）</option>';
   collSelect.addEventListener('change', function () {
     if (window.LIBRARY_SHELL_ACTIVE) location.href = 'library.html' + (collSelect.value === 'all' ? '' : '?coll=' + encodeURIComponent(collSelect.value));
   });
