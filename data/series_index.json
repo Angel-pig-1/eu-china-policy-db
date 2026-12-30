@@ -1,7 +1,7 @@
 {
   "version": "2026-12-30",
-  "totalSeries": 28,
-  "totalItems": 359,
+  "totalSeries": 29,
+  "totalItems": 361,
   "series": [
     {
       "seriesId": "DE-BUNDESBANK-AR",
@@ -319,7 +319,7 @@
     },
     {
       "seriesId": "EU-MTFSP",
-      "seriesName": "欧盟成员国中期财政结构计划（MTFSP）",
+      "seriesName": "EU-MTFSP",
       "count": 27,
       "yearFrom": "2024",
       "yearTo": "2026",
@@ -371,6 +371,19 @@
         "EU-EC-ROL-2022",
         "EU-EC-ROL-2021",
         "EU-EC-ROL-2020"
+      ]
+    },
+    {
+      "seriesId": "EU-SFR",
+      "seriesName": "欧盟战略前瞻年度报告（Strategic Foresight Report）",
+      "count": 2,
+      "yearFrom": "2020",
+      "yearTo": "2021",
+      "collection": "02",
+      "analyticalAxis": "工业竞争与经济安全",
+      "ids": [
+        "EC-SFR-2021",
+        "EC-SFR-2020"
       ]
     },
     {
