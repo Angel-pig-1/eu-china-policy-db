@@ -420,11 +420,8 @@
     var src = 'assets/photos/' + cfg.file;
     if (banner.getAttribute('src') !== src) {
       banner.src = src;
-      var base = src.replace(/\.webp$/, '');
-      var srcset = base + '-640.webp 640w, ' + src + ' ' + cfg.w + 'w';
-      if (cfg.w > 960 && cfg.file !== 'europa-building.webp') srcset = base + '-640.webp 640w, ' + base + '-960.webp 960w, ' + src + ' ' + cfg.w + 'w';
-      banner.srcset = srcset;
-      banner.sizes = '100vw';
+      banner.removeAttribute('srcset');
+      banner.fetchPriority = 'high';
     }
     banner.dataset.coll = state.coll;
     banner.style.objectPosition = cfg.pos;
