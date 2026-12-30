@@ -1,4 +1,4 @@
-const CACHE = 'cea-runtime-v66';
+const CACHE = 'cea-runtime-v67';
 
 self.addEventListener('install', event => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(
@@ -7,9 +7,16 @@ self.addEventListener('activate', event => event.waitUntil(
     .then(() => self.clients.claim())
 ));
 
+function fetchWithTimeout(request, ms) {
+  if (typeof AbortController === 'undefined') return fetch(request);
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  return fetch(request, { signal: ctrl.signal }).finally(() => clearTimeout(id));
+}
+
 function fetchWithRetry(request, delayMs) {
-  return fetch(request).catch(() =>
-    new Promise(resolve => setTimeout(resolve, delayMs || 350)).then(() => fetch(request))
+  return fetchWithTimeout(request, 8000).catch(() =>
+    new Promise(resolve => setTimeout(resolve, delayMs || 400)).then(() => fetchWithTimeout(request, 10000))
   );
 }
 
@@ -25,11 +32,11 @@ self.addEventListener('fetch', event => {
   const isVersionedAsset = ['script', 'style'].includes(request.destination) && url.searchParams.has('v');
   const isImage = request.destination === 'image';
 
-  /* 图片与带 ?v= 的 CSS/JS 与分片包：Cache-First，失败时自动重试一次，避免偶发断流显示裂图 */
+  /* 图片与带 ?v= 的 CSS/JS 与分片包：Cache-First，8 秒超时自动断流重试，杜绝 30 秒卡死或裂图 */
   if (isImage || isGz || isVersionedAsset) {
     event.respondWith(caches.match(request).then(cached => {
       if (cached) return cached;
-      return fetchWithRetry(request, 350).then(response => {
+      return fetchWithRetry(request, 400).then(response => {
         if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
         return response;
       }).catch(() => {
@@ -43,7 +50,7 @@ self.addEventListener('fetch', event => {
   /* HTML 文档与数据清单：网络优先；若已有本地缓存且网络超过 3 秒未响应，立即回退缓存并继续后台更新 */
   if (isNav || isManifest) {
     event.respondWith(caches.match(request).then(cached => {
-      const net = fetch(request).then(response => {
+      const net = fetchWithTimeout(request, 12000).then(response => {
         if (response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(request, response.clone())));
         return response;
       });

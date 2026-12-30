@@ -578,7 +578,7 @@
       '<div class="footer-inner">' +
         '<div class="footer-main">' +
           '<div class="footer-identity">' +
-            '<a class="footer-seal-link" href="index.html" aria-label="返回中欧档案首页"><img class="footer-seal" src="assets/brand-color-256.webp" width="124" height="124" alt="北外欧洲研究徽章"></a>' +
+            '<a class="footer-seal-link" href="index.html" aria-label="返回中欧档案首页"><img class="footer-seal" src="' + (window.CEA_BRAND_INLINE || 'assets/brand-color-128.webp') + '" width="124" height="124" alt="北外欧洲研究徽章"></a>' +
             '<div><a class="footer-site-name" href="index.html">中欧档案</a>' +
             '<p class="footer-institution">北京外国语大学<br>欧盟与区域发展研究中心</p></div>' +
           '</div>' +
