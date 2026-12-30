@@ -20,13 +20,13 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:url" content="https://eu-policy.cn/policies.html">
 <meta property="og:title" content="政策库 · CEA 中欧档案">
-<meta property="og:description" content="检索欧盟、中国及多边/国际（INTL）5,157 条政策文件、条约与联合声明，支持中英对照与原始来源核验。">
+<meta property="og:description" content="检索欧盟、中国及多边/国际（INTL）5,154 条政策文件、条约与联合声明，支持中英对照与原始来源核验。">
 <meta property="og:image" content="https://eu-policy.cn/assets/og-cover.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="政策库 · CEA 中欧档案">
-<meta name="twitter:description" content="检索欧盟、中国及多边/国际（INTL）5,157 条政策文件、条约与联合声明，支持中英对照与原始来源核验。">
+<meta name="twitter:description" content="检索欧盟、中国及多边/国际（INTL）5,154 条政策文件、条约与联合声明，支持中英对照与原始来源核验。">
 <meta name="twitter:image" content="https://eu-policy.cn/assets/og-cover.jpg">
 <link rel="dns-prefetch" href="//github.com"><link rel="preconnect" href="https://github.com" crossorigin></head>
 <body class="page-app page-policy">
@@ -107,12 +107,13 @@
 
 <div id="site-footer"></div>
 <script>
-window.POLICY_BUNDLE_SHARDS={"DATA":{"file":"data/policies/DATA.json.gz?v=1edd70c3db","count":103,"bytes":75454,"v":"1edd70c3db"},"LEGAL":{"file":"data/policies/LEGAL.json.gz?v=ef0a048979","count":26,"bytes":8488,"v":"ef0a048979"},"LEAD_POLICY":{"file":"data/policies/LEAD_POLICY.json.gz?v=3f7ece27b7","count":14,"bytes":3954,"v":"3f7ece27b7"},"POLICY_ARCHIVE_01":{"file":"data/policies/POLICY_ARCHIVE_01.json.gz?v=08143090c9","count":1296,"bytes":125020,"v":"08143090c9"},"POLICY_ARCHIVE_02":{"file":"data/policies/POLICY_ARCHIVE_02.json.gz?v=0348c994c3","count":1701,"bytes":165012,"v":"0348c994c3"},"POLICY_ARCHIVE_03":{"file":"data/policies/POLICY_ARCHIVE_03.json.gz?v=6da2436cab","count":602,"bytes":35504,"v":"6da2436cab"},"POLICY_ARCHIVE_04":{"file":"data/policies/POLICY_ARCHIVE_04.json.gz?v=bfca8e39f3","count":1415,"bytes":135693,"v":"bfca8e39f3"}};
+window.RELATIONS_URL='data/relations.json.gz?v=f45ff1bcba';
+window.POLICY_BUNDLE_SHARDS={"DATA":{"file":"data/policies/DATA.json.gz?v=1edd70c3db","count":103,"bytes":75454,"v":"1edd70c3db"},"LEGAL":{"file":"data/policies/LEGAL.json.gz?v=ef0a048979","count":26,"bytes":8488,"v":"ef0a048979"},"LEAD_POLICY":{"file":"data/policies/LEAD_POLICY.json.gz?v=3f7ece27b7","count":14,"bytes":3954,"v":"3f7ece27b7"},"POLICY_ARCHIVE_01":{"file":"data/policies/POLICY_ARCHIVE_01.json.gz?v=08143090c9","count":1296,"bytes":125020,"v":"08143090c9"},"POLICY_ARCHIVE_02":{"file":"data/policies/POLICY_ARCHIVE_02.json.gz?v=cf156fa352","count":1698,"bytes":164701,"v":"cf156fa352"},"POLICY_ARCHIVE_03":{"file":"data/policies/POLICY_ARCHIVE_03.json.gz?v=3783db529f","count":602,"bytes":35701,"v":"3783db529f"},"POLICY_ARCHIVE_04":{"file":"data/policies/POLICY_ARCHIVE_04.json.gz?v=bfca8e39f3","count":1415,"bytes":135693,"v":"bfca8e39f3"}};
 window.POLICY_BUNDLE_URL='data/policies.json.gz?v=8cbcb14a21';
 window.POLICY_FALLBACK=["data.js?v=8cbcb14a21","legal_data.js?v=8cbcb14a21","leadership_data.js?v=8cbcb14a21","policy_data.js?v=8cbcb14a21"];
 </script>
-<link rel="preload" href="data/policies/DATA.json.gz?v=1edd70c3db" as="fetch" crossorigin><link rel="preload" href="data/policies/POLICY_ARCHIVE_02.json.gz?v=0348c994c3" as="fetch" crossorigin>
-<link rel="preload" href="assets/policies.js?v=20261230-perf2" as="script">
+<link rel="preload" href="data/policies/DATA.json.gz?v=1edd70c3db" as="fetch" crossorigin><link rel="preload" href="data/policies/POLICY_ARCHIVE_02.json.gz?v=cf156fa352" as="fetch" crossorigin>
+<link rel="preload" href="assets/policies.js?v=20261230-relfix1" as="script">
 <script src="assets/site.js?v=20261230-perf2"></script>
 <script src="assets/search.js?v=20261228-or1"></script>
 <script src="assets/policy_loader.js?v=20261230-perf2"></script>
@@ -128,7 +129,7 @@ window.POLICY_FALLBACK=["data.js?v=8cbcb14a21","legal_data.js?v=8cbcb14a21","lea
     }).join('');
   }
   PolicyData.load().then(function () {
-    return PolicyData.loadScript('assets/policies.js?v=20261230-perf2');
+    return PolicyData.loadScript('assets/policies.js?v=20261230-relfix1');
   }).then(function () {
     var rail = document.getElementById('policy-facet-rail');
     var selSort = document.getElementById('f-sort');

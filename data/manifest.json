@@ -1,6 +1,6 @@
 {
-  "libTotal": 10980,
-  "libVersion": "d00d8b9005",
+  "libTotal": 10969,
+  "libVersion": "acd6a14faf",
   "shards": {
     "01": {
       "file": [
@@ -14,20 +14,20 @@
     },
     "02": {
       "file": [
-        "data/lib/02-1.json.gz?v=487ade48a1",
-        "data/lib/02-2.json.gz?v=2a657db9a3"
+        "data/lib/02-1.json.gz?v=045d304bb4",
+        "data/lib/02-2.json.gz?v=e803849e20"
       ],
-      "count": 1750,
+      "count": 1747,
       "name": "官方政策文件",
-      "bytes": 189711,
-      "v": "c26dead37d"
+      "bytes": 189280,
+      "v": "07e51d5b14"
     },
     "03": {
-      "file": "data/lib/03.json.gz?v=2479d88053",
+      "file": "data/lib/03.json.gz?v=fb9ab99838",
       "count": 606,
       "name": "会议公报与纪要",
-      "bytes": 40246,
-      "v": "2479d88053"
+      "bytes": 40236,
+      "v": "fb9ab99838"
     },
     "04": {
       "file": [
@@ -58,14 +58,14 @@
     },
     "07": {
       "file": [
-        "data/lib/07-1.json.gz?v=e344292a0c",
-        "data/lib/07-2.json.gz?v=2ae1f37d23",
-        "data/lib/07-3.json.gz?v=a9290785fa"
+        "data/lib/07-1.json.gz?v=ec6a86b277",
+        "data/lib/07-2.json.gz?v=eb5f6456cb",
+        "data/lib/07-3.json.gz?v=4dd8713011"
       ],
-      "count": 2509,
+      "count": 2501,
       "name": "智库报告与社会评论",
-      "bytes": 302848,
-      "v": "ca0e289137"
+      "bytes": 302267,
+      "v": "f40531faa5"
     },
     "08": {
       "file": [
@@ -112,16 +112,16 @@
       "v": "08143090c9"
     },
     "POLICY_ARCHIVE_02": {
-      "file": "data/policies/POLICY_ARCHIVE_02.json.gz?v=0348c994c3",
-      "count": 1701,
-      "bytes": 165012,
-      "v": "0348c994c3"
+      "file": "data/policies/POLICY_ARCHIVE_02.json.gz?v=cf156fa352",
+      "count": 1698,
+      "bytes": 164701,
+      "v": "cf156fa352"
     },
     "POLICY_ARCHIVE_03": {
-      "file": "data/policies/POLICY_ARCHIVE_03.json.gz?v=6da2436cab",
+      "file": "data/policies/POLICY_ARCHIVE_03.json.gz?v=3783db529f",
       "count": 602,
-      "bytes": 35504,
-      "v": "6da2436cab"
+      "bytes": 35701,
+      "v": "3783db529f"
     },
     "POLICY_ARCHIVE_04": {
       "file": "data/policies/POLICY_ARCHIVE_04.json.gz?v=bfca8e39f3",
@@ -130,6 +130,6 @@
       "v": "bfca8e39f3"
     }
   },
-  "policiesVersion": "a761526913",
-  "policiesTotal": 5157
+  "policiesVersion": "cd03e0d115",
+  "policiesTotal": 5154
 }
