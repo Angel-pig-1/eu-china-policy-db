@@ -81,7 +81,12 @@
   var COLL_DEFS = {};
   var TOTAL_EXPECTED = (window.LIBRARY_PREVIEW && window.LIBRARY_PREVIEW.total) || LIB_ALL.length;
   function rebuildIndexes(items) {
-    LIB_ALL = items;
+    var _seen = Object.create(null), _uniq = [];
+    for (var _i = 0; _i < items.length; _i++) {
+      var _it = items[_i];
+      if (_it && _it.id && !_seen[_it.id]) { _seen[_it.id] = 1; _uniq.push(_it); }
+    }
+    LIB_ALL = _uniq;
     buildFastFields(LIB_ALL);
     LIB_ALL.sort(browseCompare);
     NUM = {};

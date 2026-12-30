@@ -97,6 +97,23 @@
     window.LEAD = [];
   }
 
+  function mergeUnique(base, extra) {
+    var seen = Object.create(null);
+    var out = [];
+    var lists = [base || [], extra || []];
+    for (var l = 0; l < lists.length; l++) {
+      var arr = lists[l];
+      for (var i = 0; i < arr.length; i++) {
+        var item = arr[i];
+        if (item && item.id && !seen[item.id]) {
+          seen[item.id] = 1;
+          out.push(item);
+        }
+      }
+    }
+    return out;
+  }
+
   function loadRemainingShards(shards, skipColl) {
     if (fullPromise) return fullPromise;
     var skipMap = (typeof skipColl === 'object' && skipColl) ? skipColl : (skipColl ? (function(){ var o={}; o[skipColl]=1; return o; })() : {}); var keys = Object.keys(shards).filter(function (k) { return !skipMap[k]; });
@@ -110,12 +127,19 @@
       async function worker() {
         while (next < keys.length) {
           var index = next++;
-          chunks[index] = await loadShard(shards[keys[index]], true);
+          var key = keys[index];
+          if (collPromises[key]) {
+            await collPromises[key];
+            chunks[index] = [];
+          } else {
+            chunks[index] = await loadShard(shards[key], true);
+          }
         }
       }
       await Promise.all([worker(), worker()]);
-      var merged = (window.LIB || []).slice();
-      chunks.forEach(function (arr) { merged = merged.concat(arr); });
+      var flat = [];
+      chunks.forEach(function (arr) { if (arr && arr.length) flat = flat.concat(arr); });
+      var merged = mergeUnique(window.LIB || [], flat);
       assignGlobals(merged);
       fullLoaded = true;
       document.documentElement.dataset.libraryFull = 'true';
@@ -201,13 +225,7 @@
     if (!shards || !shards[collKey]) return ensureFull();
     if (collPromises[collKey]) return collPromises[collKey];
     collPromises[collKey] = loadShard(shards[collKey], false).then(function (rows) {
-      var cur = window.LIB || [];
-      var seen = Object.create(null);
-      for (var j = 0; j < cur.length; j++) seen[cur[j].id] = 1;
-      var merged = cur.slice();
-      for (var k = 0; k < rows.length; k++) {
-        if (!seen[rows[k].id]) { seen[rows[k].id] = 1; merged.push(rows[k]); }
-      }
+      var merged = mergeUnique(window.LIB || [], rows);
       assignGlobals(merged);
       window.dispatchEvent(new CustomEvent('librarycoll', { detail: { coll: collKey, items: merged } }));
       return merged;
